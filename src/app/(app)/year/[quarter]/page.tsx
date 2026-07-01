@@ -16,6 +16,10 @@ export default function YearQuarterPage() {
 
     const { items, completionMap, setItems, updateItem, getFlatItems } = useHierarchyStore()
     const [loading, setLoading] = useState(true)
+
+    const [addingGoal, setAddingGoal] = useState<string | null>(null)
+    const [newGoalTitle, setNewGoalTitle] = useState('')
+
     const [reflectionText, setReflectionText] = useState('')
     const [reflectionTimer, setReflectionTimer] = useState<NodeJS.Timeout | null>(null)
 
@@ -26,53 +30,8 @@ export default function YearQuarterPage() {
         Q4: ['October', 'November', 'December'],
     }
 
-    useEffect(() => {
-        fetch('/api/items').then(r => r.json()).then(data => {
-            if (data.items) {
-                const itemMap = new Map()
-                data.items.forEach((item: any) => itemMap.set(item.id, { ...item, children: [], tasks: item.tasks || [] }))
-                const tree: any[] = []
-                data.items.forEach((item: any) => {
-                    if (item.parentId) { const parent = itemMap.get(item.parentId); if (parent) parent.children.push(itemMap.get(item.id)) }
-                    else { tree.push(itemMap.get(item.id)) }
-                })
-                setItems(tree)
-            }
-        }).finally(() => setLoading(false))
-    }, [setItems])
-
-    const findItem = (id: string): Item | undefined => {
-        const search = (nodes: Item[]): Item | undefined => {
-            for (const n of nodes) { if (n.id === id) return n; if (n.children) { const f = search(n.children); if (f) return f } }
-            return undefined
-        }
-        return search(items)
-    }
-
-    const flatItems = getFlatItems()
-    const matchingQuarters = flatItems.filter(i => i.layer === 3 && i.title.includes(quarterLabel))
-    const quarterItem = matchingQuarters[0]
-
-    // Get all months that are children of this quarter
-    const monthlyGoals = quarterItem?.children?.filter(c => c.layer === 4) || []
-    const monthWeightSum = monthlyGoals.reduce((s, m) => s + (m.weight || 0), 0)
-
-    // Auto-create months if none exist
-    const ensureMonths = useCallback(async () => {
-        if (!quarterItem || monthlyGoals.length > 0) return
-        const monthNames = quarterMonthNames[quarterLabel] || ['Month 1', 'Month 2', 'Month 3']
-        const qStart = new Date(quarterItem.startDate || new Date())
-        const perWeight = Math.round((100 / 3) * 10) / 10
-
-        for (let m = 0; m < 3; m++) {
-            const mStart = addMonths(qStart, m)
-            await fetch('/api/items', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ layer: 4, parentId: quarterItem.id, title: monthNames[m], weight: perWeight, startDate: mStart.toISOString(), endDate: addMonths(mStart, 1).toISOString() })
-            })
-        }
-        // Refresh
-        const res = await fetch('/api/items')
+    const fetchItems = useCallback(async () => {
+        const res = await fetch('/api/items?t=' + Date.now())
         const data = await res.json()
         if (data.items) {
             const itemMap = new Map()
@@ -84,27 +43,127 @@ export default function YearQuarterPage() {
             })
             setItems(tree)
         }
-    }, [quarterItem, monthlyGoals.length, quarterLabel, setItems])
+    }, [setItems])
 
     useEffect(() => {
-        if (!loading && quarterItem && monthlyGoals.length === 0) {
-            ensureMonths()
-        }
-    }, [loading, quarterItem, monthlyGoals.length, ensureMonths])
+        fetchItems().finally(() => setLoading(false))
+    }, [fetchItems])
 
-    // Initialize reflection
-    useEffect(() => {
-        if (quarterItem?.reflection && reflectionText === '') {
-            setReflectionText(quarterItem.reflection)
+    const flatItems = getFlatItems()
+    
+    const yearItem = flatItems.find(i => i.layer === 0)
+    const categories = flatItems.filter(i => i.layer === 1 && i.parentId === yearItem?.id)
+    const yearlyGoals = flatItems.filter(i => i.layer === 2)
+    const matchingQuarters = flatItems.filter(i => i.layer === 3 && i.title.includes(quarterLabel))
+
+    // Auto-create months if none exist for each quarter
+    const ensureMonths = useCallback(async () => {
+        let changed = false
+        for (const quarterItem of matchingQuarters) {
+            const monthlyGoals = quarterItem.children?.filter(c => c.layer === 4) || []
+            if (monthlyGoals.length === 0) {
+                changed = true
+                const monthNames = quarterMonthNames[quarterLabel] || ['Month 1', 'Month 2', 'Month 3']
+                const qStart = new Date(quarterItem.startDate || new Date())
+                const perWeight = Math.round((100 / 3) * 10) / 10
+
+                for (let m = 0; m < 3; m++) {
+                    const mStart = addMonths(qStart, m)
+                    await fetch('/api/items', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ layer: 4, parentId: quarterItem.id, title: monthNames[m], weight: perWeight, startDate: mStart.toISOString(), endDate: addMonths(mStart, 1).toISOString() })
+                    })
+                }
+            }
         }
-    }, [quarterItem, reflectionText])
+        
+        if (changed) {
+            await fetchItems()
+        }
+    }, [matchingQuarters, quarterLabel, fetchItems])
+
+    useEffect(() => {
+        if (!loading && matchingQuarters.length > 0) {
+            const needsMonths = matchingQuarters.some(q => (q.children?.filter(c => c.layer === 4) || []).length === 0)
+            if (needsMonths) {
+                ensureMonths()
+            }
+        }
+    }, [loading, matchingQuarters, ensureMonths])
+
+    // Reflection — use the first matching quarter's reflection field
+    useEffect(() => {
+        if (matchingQuarters.length > 0 && matchingQuarters[0].reflection && reflectionText === '') {
+            setReflectionText(matchingQuarters[0].reflection)
+        }
+    }, [matchingQuarters, reflectionText])
 
     const saveReflection = useCallback((text: string) => {
-        if (!quarterItem) return
+        if (matchingQuarters.length === 0) return
         if (reflectionTimer) clearTimeout(reflectionTimer)
-        const timer = setTimeout(() => { updateItem(quarterItem.id, { reflection: text }) }, 800)
+        const timer = setTimeout(() => {
+            updateItem(matchingQuarters[0].id, { reflection: text })
+        }, 800)
         setReflectionTimer(timer)
-    }, [quarterItem, updateItem, reflectionTimer])
+    }, [matchingQuarters, updateItem, reflectionTimer])
+
+    const handleAddGoal = async (categoryId: string) => {
+        if (!newGoalTitle.trim()) return
+        try {
+            const existingGoals = yearlyGoals.filter(g => g.parentId === categoryId)
+            const newCount = existingGoals.length + 1
+            const equalWeight = Math.round((100 / newCount) * 10) / 10
+
+            const goalRes = await fetch('/api/items', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    layer: 2,
+                    parentId: categoryId,
+                    title: newGoalTitle.trim(),
+                    weight: equalWeight,
+                    startDate: yearItem?.startDate || new Date().toISOString(),
+                    endDate: yearItem?.endDate || new Date().toISOString(),
+                })
+            })
+            const goalData = await goalRes.json()
+
+            const allGoals = [...existingGoals]
+            if (goalData.success && goalData.item) {
+                allGoals.push(goalData.item)
+            }
+            const perGoal = Math.round((100 / allGoals.length) * 10) / 10
+            allGoals.forEach(g => {
+                updateItem(g.id, { weight: perGoal })
+            })
+
+            if (goalData.success && goalData.item) {
+                const quartersToCreate = [
+                    { title: 'Q1 Objective', startMonth: 0, endMonth: 2 },
+                    { title: 'Q2 Objective', startMonth: 3, endMonth: 5 },
+                    { title: 'Q3 Objective', startMonth: 6, endMonth: 8 },
+                    { title: 'Q4 Objective', startMonth: 9, endMonth: 11 },
+                ]
+                const year = new Date(yearItem?.startDate || new Date()).getFullYear()
+                await Promise.all(quartersToCreate.map(q => {
+                    const qStart = new Date(year, q.startMonth, 1)
+                    const qEnd = new Date(year, q.endMonth + 1, 0)
+                    return fetch('/api/items', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            layer: 3, parentId: goalData.item.id, title: q.title, weight: 25,
+                            startDate: qStart.toISOString(), endDate: qEnd.toISOString(),
+                        })
+                    })
+                }))
+            }
+
+            await fetchItems()
+            setNewGoalTitle('')
+            setAddingGoal(null)
+        } catch (e) { console.error(e) }
+    }
 
     const handleDelete = async (e: React.MouseEvent, id: string) => {
         e.stopPropagation()
@@ -113,31 +172,26 @@ export default function YearQuarterPage() {
             const res = await fetch(`/api/items/${id}`, { method: 'DELETE' })
             if (!res.ok) { alert('Failed to delete item') }
             else {
-                if (id === quarterItem?.id) { router.push('/year') }
-                else {
-                    fetch('/api/items').then(r => r.json()).then(data => {
-                        if (data.items) {
-                            const itemMap = new Map()
-                            data.items.forEach((item: any) => itemMap.set(item.id, { ...item, children: [], tasks: item.tasks || [] }))
-                            const tree: any[] = []
-                            data.items.forEach((item: any) => {
-                                if (item.parentId) { const parent = itemMap.get(item.parentId); if (parent) parent.children.push(itemMap.get(item.id)) }
-                                else { tree.push(itemMap.get(item.id)) }
-                            })
-                            setItems(tree)
-                            const remaining = data.items.filter((i: any) => i.parentId === quarterItem?.id)
-                            if (remaining.length > 0) { const eq = Math.round((100 / remaining.length) * 10) / 10; remaining.forEach((m: any) => updateItem(m.id, { weight: eq })) }
-                        }
-                    })
-                }
+                await fetchItems()
             }
         } catch (e) { console.error(e) }
     }
+    
+    // Average score across all matching quarters
+    const avgScore = matchingQuarters.length > 0 
+        ? matchingQuarters.reduce((s, q) => s + (completionMap[q.id] || 0), 0) / matchingQuarters.length 
+        : 0
 
     if (loading) return <div className="flex justify-center items-center h-full"><span className="text-ink/60">Loading...</span></div>
-    if (!quarterItem) return <div className="p-6 text-ink/60">Quarter not found.</div>
+    if (categories.length === 0) return <div className="p-6 text-ink/60">No categories found. Seed the framework first.</div>
 
-    const qScore = completionMap[quarterItem.id] || 0
+    // Group months by label for the months section
+    const defaultMonthNames = quarterMonthNames[quarterLabel] || ['Month 1', 'Month 2', 'Month 3']
+    const monthGroups = defaultMonthNames.map(label => {
+        const mItems = matchingQuarters.flatMap(q => q.children?.filter(c => c.layer === 4 && c.title === label) || [])
+        const avgMonthScore = mItems.length > 0 ? mItems.reduce((s, m) => s + (completionMap[m.id] || 0), 0) / mItems.length : 0
+        return { label, items: mItems, avgScore: avgMonthScore }
+    })
 
     return (
         <div className="space-y-8 max-w-full pb-12">
@@ -148,89 +202,160 @@ export default function YearQuarterPage() {
                 <span className="text-ink font-bold">{quarterLabel}</span>
             </div>
 
-            {/* Quarter Header */}
-            <div className="bg-surface border border-mist rounded-2xl p-8 relative">
-                <button onClick={(e) => handleDelete(e, quarterItem.id)} className="absolute top-4 right-4 p-2 text-ink/30 hover:text-red-500 hover:bg-red-50 rounded-lg transition" title="Delete Quarter">
-                    <Trash2 className="w-5 h-5" />
-                </button>
+            {/* Quarter Aggregation Header */}
+            <div className="bg-surface border border-mist rounded-2xl p-8">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-display font-bold text-ink">{quarterItem.title}</h1>
+                        <h1 className="text-3xl font-display font-bold text-ink">{quarterLabel} Overview</h1>
                         <p className="text-sm text-ink/50 mt-2 font-mono">
-                            {quarterItem.startDate && format(new Date(quarterItem.startDate), 'MMM d')} – {quarterItem.endDate && format(new Date(quarterItem.endDate), 'MMM d, yyyy')}
+                            Showing all goals across your Yearly Categories for {quarterLabel}
                         </p>
                     </div>
-                    <ProgressRing progress={qScore} size={72} />
+                    <ProgressRing progress={avgScore} size={72} />
                 </div>
             </div>
 
-            {/* Months Section */}
+            {/* Categories & Goals Section */}
             <div>
                 <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-2xl font-display font-bold text-ink">Months</h2>
+                    <h2 className="text-2xl font-display font-bold text-ink">Categories & Goals</h2>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {monthlyGoals.map((month, idx) => {
-                        const mScore = completionMap[month.id] || 0
-                        const monthLabel = month.startDate ? format(new Date(month.startDate), 'MMMM') : `Month ${idx + 1}`
+                <div className="space-y-6">
+                    {categories.map(category => {
+                        const catScore = completionMap[category.id] || 0
+                        const catYearlyGoals = yearlyGoals.filter(g => g.parentId === category.id)
+                        const catQuarters = matchingQuarters.filter(q => catYearlyGoals.some(yg => yg.id === q.parentId))
+                        const goalWeightSum = catQuarters.reduce((s, g) => s + (g.weight || 0), 0)
+
                         return (
-                            <Card key={month.id} className="p-5 hover:border-gold transition-colors cursor-pointer group relative" onClick={() => router.push(`/month/${month.id}`)}>
-                                <button onClick={(e) => handleDelete(e, month.id)} className="absolute top-2 right-2 p-1.5 bg-paper/80 opacity-0 group-hover:opacity-100 hover:bg-red-50 rounded-lg transition text-ink/30 hover:text-red-500 z-10" title="Delete Month">
-                                    <Trash2 className="w-4 h-4" />
-                                </button>
-                                <div className="flex items-center justify-between mb-3 pr-6">
+                            <Card key={category.id} className="p-5 space-y-4">
+                                {/* Category Header */}
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between">
+                                        <h3 className="text-lg font-bold text-ink">{category.title}</h3>
+                                        <div className="flex items-center space-x-3">
+                                            <div className="flex items-center space-x-1">
+                                                <span className="text-[9px] text-ink/50 uppercase tracking-wider">Score:</span>
+                                                <input type="number" min="0" max="100" value={Math.round(catScore)}
+                                                    onChange={e => updateItem(category.id, { progress: parseFloat(e.target.value) || 0 })}
+                                                    className="w-12 px-1 py-0.5 text-[9px] bg-mist/30 rounded border border-transparent hover:border-mist focus:bg-paper focus:border-gold outline-none" />
+                                                <span className="text-[9px] text-ink/50">%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <ProgressBar progress={catScore} colorClass="bg-sage" />
+                                </div>
+
+                                {/* Goals */}
+                                <div className="space-y-3 pt-2 border-t border-mist">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-xs font-bold uppercase text-ink/50">Goals</span>
+                                        <div className="flex items-center space-x-2">
+                                            <span className={`text-[10px] font-mono ${Math.round(goalWeightSum) === 100 ? 'text-sage' : 'text-coral'}`}>
+                                                Total Q-Weight: {Math.round(goalWeightSum)}%
+                                            </span>
+                                            <button onClick={() => setAddingGoal(addingGoal === category.id ? null : category.id)} className="p-1 hover:bg-mist rounded-lg transition text-ink/50 hover:text-gold">
+                                                {addingGoal === category.id ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {addingGoal === category.id && (
+                                        <div className="flex items-center space-x-2">
+                                            <input type="text" value={newGoalTitle} onChange={e => setNewGoalTitle(e.target.value)}
+                                                onKeyDown={e => e.key === 'Enter' && handleAddGoal(category.id)}
+                                                placeholder={`New annual goal in ${category.title}...`} className="flex-1 px-3 py-2 text-sm bg-paper border border-mist rounded-lg focus:outline-none focus:ring-2 focus:ring-gold/30" autoFocus />
+                                            <button onClick={() => handleAddGoal(category.id)} className="px-3 py-2 bg-gold text-surface text-sm font-semibold rounded-lg hover:bg-gold/90 transition">Add</button>
+                                        </div>
+                                    )}
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        {catQuarters.map(qItem => {
+                                            const qScore = completionMap[qItem.id] || 0
+                                            const parentYearlyGoal = catYearlyGoals.find(yg => yg.id === qItem.parentId)
+
+                                            return (
+                                                <Card key={qItem.id} className="p-4 hover:border-gold transition-colors group relative cursor-pointer" onClick={() => router.push(`/quarter/${qItem.id}`)}>
+                                                    <div className="flex items-center justify-between mb-2">
+                                                        <h4 className="font-bold text-ink text-sm truncate pr-6">{parentYearlyGoal?.title}</h4>
+                                                        <div className="flex items-center space-x-2">
+                                                            <ProgressRing progress={qScore} size={32} />
+                                                            <span className="text-base font-mono font-bold">{Math.round(qScore)}%</span>
+                                                        </div>
+                                                    </div>
+                                                    <div className="flex items-center gap-4" onClick={e => e.stopPropagation()}>
+                                                        <div className="flex-1">
+                                                            <span className="text-[9px] text-ink/50 uppercase tracking-wider block mb-0.5">Weight (in Year)</span>
+                                                            <input type="range" min="0" max="100" step={1} value={qItem.weight}
+                                                                onChange={e => updateItem(qItem.id, { weight: parseFloat(e.target.value) || 0 })}
+                                                                className="w-full h-1.5 bg-mist rounded-full appearance-none cursor-pointer accent-gold" />
+                                                            <span className="text-[9px] font-mono text-ink/50">{Math.round(qItem.weight || 0)}%</span>
+                                                        </div>
+                                                        <div className="flex-1">
+                                                            <span className="text-[9px] text-ink/50 uppercase tracking-wider block mb-0.5">Score</span>
+                                                            <input type="range" min="0" max="100" step={1} value={Math.round(qScore)}
+                                                                onChange={e => updateItem(qItem.id, { progress: parseFloat(e.target.value) || 0 })}
+                                                                className="w-full h-1.5 bg-mist rounded-full appearance-none cursor-pointer accent-sage" />
+                                                            <span className="text-[9px] font-mono text-ink/50">{Math.round(qScore)}%</span>
+                                                        </div>
+                                                    </div>
+                                                    <button onClick={(e) => handleDelete(e, qItem.id)} className="absolute top-2 right-2 p-1.5 bg-paper/80 opacity-0 group-hover:opacity-100 hover:bg-red-50 rounded-lg transition text-ink/30 hover:text-red-500 z-10" title="Delete Goal">
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </Card>
+                                            )
+                                        })}
+                                    </div>
+                                    {catQuarters.length === 0 && !addingGoal && (
+                                        <p className="text-xs text-ink/40 italic">No goals yet. Click + to add one.</p>
+                                    )}
+                                </div>
+                            </Card>
+                        )
+                    })}
+                </div>
+            </div>
+
+            {/* Quarter Reflection */}
+            <div>
+                <div className="flex items-center space-x-2 mb-4">
+                    <BookOpen className="w-5 h-5 text-gold" />
+                    <h2 className="text-2xl font-display font-bold text-ink">{quarterLabel} Reflection</h2>
+                </div>
+                <Card className="p-5">
+                    <textarea value={reflectionText}
+                        onChange={(e) => { setReflectionText(e.target.value); saveReflection(e.target.value) }}
+                        placeholder={`Reflect on ${quarterLabel} so far... What's working? What needs to change?`}
+                        className="w-full h-48 bg-paper border border-mist rounded-lg p-4 text-sm text-ink resize-none focus:outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-ink/30" />
+                    <p className="text-[10px] text-ink/40 mt-2">Auto-saves as you type</p>
+                </Card>
+            </div>
+
+            {/* Months Section - below reflection */}
+            <div>
+                <h2 className="text-2xl font-display font-bold text-ink mb-4">Months</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {monthGroups.map(({ label, items: mItems, avgScore }) => {
+                        return (
+                            <Card key={label} className="p-5 transition-colors group hover:border-gold cursor-pointer"
+                                onClick={() => router.push(`/year/${quarterLabel}/${label}`)}>
+                                <div className="flex items-center justify-between mb-3">
                                     <div>
-                                        <p className="text-sm font-bold text-ink">{monthLabel}</p>
+                                        <p className="text-xs font-bold uppercase tracking-widest text-gold">{label}</p>
                                     </div>
-                                    <ChevronRight className="w-4 h-4 text-ink/30 group-hover:text-gold transition" />
                                 </div>
-                                <div className="flex items-center justify-between mb-2">
-                                    <ProgressRing progress={mScore} size={40} />
-                                    <span className="text-lg font-mono font-bold">{Math.round(mScore)}%</span>
-                                </div>
-                                <div className="flex items-center gap-4" onClick={e => e.stopPropagation()}>
-                                    <div className="flex-1">
-                                        <span className="text-[9px] text-ink/50 uppercase tracking-wider block mb-0.5">Weight</span>
-                                        <input type="range" min="0" max="100" step={1} value={month.weight || 0}
-                                            onChange={e => updateItem(month.id, { weight: parseFloat(e.target.value) || 0 })}
-                                            className="w-full h-1.5 bg-mist rounded-full appearance-none cursor-pointer accent-gold" />
-                                        <span className="text-[9px] font-mono text-ink/50">{Math.round(month.weight || 0)}%</span>
-                                    </div>
-                                    <div className="flex-1">
-                                        <span className="text-[9px] text-ink/50 uppercase tracking-wider block mb-0.5">Score</span>
-                                        <input type="range" min="0" max="100" step={1} value={Math.round(mScore)}
-                                            onChange={e => updateItem(month.id, { progress: parseFloat(e.target.value) || 0 })}
-                                            className="w-full h-1.5 bg-mist rounded-full appearance-none cursor-pointer accent-sage" />
-                                        <span className="text-[9px] font-mono text-ink/50">{Math.round(mScore)}%</span>
+                                <div className="flex items-end justify-between">
+                                    <ProgressRing progress={avgScore} size={48} />
+                                    <div className="text-right">
+                                        <p className="text-xl font-mono font-bold">{Math.round(avgScore)}%</p>
+                                        <p className="text-[10px] text-ink/40">{mItems.length} active goals</p>
                                     </div>
                                 </div>
                             </Card>
                         )
                     })}
                 </div>
-                {monthlyGoals.length > 0 && (
-                    <div className="flex justify-end mt-2">
-                        <span className={`text-[10px] font-mono ${Math.round(monthWeightSum) === 100 ? 'text-sage' : 'text-coral'}`}>
-                            Total: {Math.round(monthWeightSum)}%
-                        </span>
-                    </div>
-                )}
-            </div>
-
-            {/* Reflection Section */}
-            <div>
-                <div className="flex items-center space-x-2 mb-4">
-                    <BookOpen className="w-5 h-5 text-gold" />
-                    <h2 className="text-2xl font-display font-bold text-ink">Quarter Reflection</h2>
-                </div>
-                <Card className="p-5">
-                    <textarea value={reflectionText}
-                        onChange={(e) => { setReflectionText(e.target.value); saveReflection(e.target.value) }}
-                        placeholder="Reflect on this quarter..."
-                        className="w-full h-48 bg-paper border border-mist rounded-lg p-4 text-sm text-ink resize-none focus:outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-ink/30" />
-                    <p className="text-[10px] text-ink/40 mt-2">Auto-saves as you type</p>
-                </Card>
             </div>
         </div>
     )
