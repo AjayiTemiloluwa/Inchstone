@@ -2906,3 +2906,17 @@ html[data-paint-flood]::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 html[data-paint-flood]::view-transition-new(root) { z-index: 2; }
+
+/* Auth pages (components/fun/AuthShell.tsx): Clerk's box follows the accent the visitor
+   picked on the paint wheel before logging in. */
+.auth-shell .cl-formButtonPrimary {
+  background: rgb(var(--gold-rgb)) !important;
+  color: rgb(var(--on-gold-rgb, 10 9 8)) !important;
+  box-shadow: none !important;
+}
+.auth-shell .cl-formButtonPrimary:hover { background: rgb(var(--gold-dim-rgb)) !important; }
+.auth-shell .cl-footerActionLink,
+.auth-shell .cl-formFieldAction,
+.auth-shell .cl-identityPreviewEditButton { color: rgb(var(--gold-rgb)) !important; }
+.auth-shell .cl-formFieldInput:focus { border-color: rgb(var(--gold-rgb)) !important; box-shadow: 0 0 0 2px rgb(var(--gold-rgb) / 0.3) !important; }
+.auth-shell .cl-card { border: 1px solid rgb(var(--gold-rgb) / 0.25); }
