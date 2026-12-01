@@ -8,6 +8,7 @@ import { Draggable, gsap, prefersReducedMotion } from '@/lib/gsap'
 import { applyAccent } from '@/lib/accent'
 import { PALETTES, applyPalette, readPalette, type PaletteId } from '@/lib/palette'
 import { EMBLEMS, setEmblem, useEmblem, type EmblemId } from '@/lib/emblem'
+import { GameModeSwitch, useGameMode } from '@/lib/gameMode'
 import { isPushSubscribed, subscribeToPush } from '@/lib/pushSubscribe'
 import { ThemeSwitch } from '@/components/ui/ThemeToggle'
 
@@ -18,7 +19,7 @@ import { ThemeSwitch } from '@/components/ui/ThemeToggle'
  *   2 Mood       pick the colour mood: the app re-colours live behind the card
  *   3 Emblem     pick the icon that stands for you (it lives in your level ring)
  *   4 Alerts     turn on live notifications, so deed timers reach you with the app closed
- *   5 Ready      Level 1 · Spark, and how XP, combos and records work
+ *   5 Ready      optional game layer: XP, levels, combos (off unless switched on here or in Settings)
  *
  * Replay any time from Settings → Appearance (WELCOME_OPEN event).
  */
@@ -164,7 +165,7 @@ function Hello({ name }: { name: string | null }) {
         <Chars text="let's get moving." className="text-gold" />
       </h2>
       <p data-in className="mt-5 max-w-[40ch] text-[15px] leading-relaxed text-parchment/65">
-        Inchstone turns big goals into small daily deeds. Finish deeds, earn XP, level up and beat your own records.
+        Inchstone turns big goals into small daily deeds. Plan the day, finish what matters, and watch small wins compound.
       </p>
       <p data-in className="mt-4 flex items-center gap-2 text-[13px] text-parchment/45">
         <Sparkles className="h-4 w-4 text-gold" /> Three quick choices and you&apos;re in. Try flinging the shapes.
@@ -251,7 +252,7 @@ function EmblemStep() {
           <Chars text="Pick your mark." />
         </h2>
       </div>
-      <p data-in className="mt-2 text-[13px] text-parchment/55">It sits in your level ring and leads your level-ups.</p>
+      <p data-in className="mt-2 text-[13px] text-parchment/55">It stands for you around the app, and in your level ring if you turn on XP.</p>
       <div role="radiogroup" aria-label="Emblem" className="mt-4 grid grid-cols-4 gap-2.5 sm:grid-cols-8">
         {EMBLEMS.map(({ id, label, Icon }) => {
           const on = current.id === id
@@ -335,6 +336,7 @@ function Alerts() {
 /* ── 5 · Ready ── */
 function Ready() {
   const { Icon } = useEmblem()
+  const game = useGameMode()
   const ring = useRef<SVGCircleElement>(null)
   useEffect(() => {
     import('@/components/ui/Confetti').then((m) => m.fireConfetti()).catch(() => {})
@@ -349,10 +351,10 @@ function Ready() {
           <circle ref={ring} cx="50" cy="50" r="42" fill="none" stroke="rgb(var(--gold-rgb))" strokeWidth="7" strokeLinecap="round" strokeDasharray="264" strokeDashoffset="250" />
         </svg>
         <Icon className="h-11 w-11 text-gold" strokeWidth={2} />
-        <span className="absolute -bottom-1 right-1 rounded-full bg-gold px-2 py-0.5 font-mono text-[11px] font-bold text-ink">Lv 1</span>
+        {game && <span className="absolute -bottom-1 right-1 rounded-full bg-gold px-2 py-0.5 font-mono text-[11px] font-bold text-ink">Lv 1</span>}
       </div>
       <h2 className="mt-5 font-display text-[2.2rem] font-black leading-tight text-parchment">
-        <Chars text="You're a Spark." />
+        <Chars text={game ? "You're a Spark." : "You're all set."} />
       </h2>
       <div className="mx-auto mt-5 grid max-w-[380px] grid-cols-3 gap-2 text-left">
         {[
@@ -366,7 +368,13 @@ function Ready() {
           </div>
         ))}
       </div>
-      <p data-in className="mt-5 text-[13px] text-parchment/50">Your level ring sits in the top bar. Tap it any time for the scoreboard.</p>
+      <div data-in className="mx-auto mt-5 flex max-w-[380px] items-center justify-between gap-4 rounded-xl border border-gold/15 p-3 text-left">
+        <div className="min-w-0">
+          <p className="text-[14px] font-semibold text-parchment">Play it as a game?</p>
+          <p className="mt-0.5 text-[12px] leading-snug text-parchment/55">{game ? 'Your level ring sits in the top bar. Tap it for the scoreboard.' : 'Off by default. You can switch it on later in Settings → Game.'}</p>
+        </div>
+        <GameModeSwitch />
+      </div>
     </div>
   )
 }

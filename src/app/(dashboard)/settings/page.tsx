@@ -9,8 +9,10 @@ import { ThemeSwitch } from '@/components/ui/ThemeToggle'
 import { AccentPicker } from '@/components/ui/AccentPicker'
 import { PalettePicker } from '@/components/ui/PalettePicker'
 import { EmblemPicker } from '@/components/fun/EmblemPicker'
+import { WELCOME_OPEN } from '@/components/fun/Welcome'
+import { GameModeSwitch, useGameMode } from '@/lib/gameMode'
 import { useState, useEffect } from 'react'
-import { CheckCircle, XCircle, Smartphone, Database, ChevronDown, RotateCcw } from 'lucide-react'
+import { CheckCircle, XCircle, Smartphone, Database, ChevronDown, RotateCcw, Play } from 'lucide-react'
 import { Loader } from '@/components/ui/Loader'
 import { GoogleCalendarCard } from '@/components/ui/GoogleCalendarCard'
 import { WidgetCard } from '@/components/ui/WidgetCard'
@@ -42,12 +44,25 @@ function SettingRow({ label, description, children, className }: {
 /** Hairline between rows inside one Panel. */
 const Divider = () => <div aria-hidden="true" className="h-px bg-gold/10" />
 
+/** The page's groups, in order; the jump bar at the top links to each. */
+const GROUPS = [
+  { id: 'settings-profile', label: 'Profile' },
+  { id: 'settings-appearance', label: 'Look & feel' },
+  { id: 'settings-game', label: 'Game' },
+  { id: 'settings-notifications', label: 'Alerts' },
+  { id: 'settings-connections', label: 'Connections' },
+  { id: 'settings-devices', label: 'Phone' },
+  { id: 'settings-danger', label: 'Data' },
+]
+
 export default function SettingsPage() {
   const { user, isLoaded } = useUser()
   const { promptInstall, installHint, dismissInstallHint } = useInstallPrompt()
   const { showToast, confirm } = useToast()
   const [seeding, setSeeding] = useState(false)
   const [dangerOpen, setDangerOpen] = useState(false)
+  const [emailOpen, setEmailOpen] = useState(false)
+  const game = useGameMode()
   const [emailStatus, setEmailStatus] = useState<{
     ready: boolean
     apiKey: boolean
@@ -128,9 +143,22 @@ export default function SettingsPage() {
         description="How Inchstone looks, reaches you, and connects to the rest of your day."
       />
 
+      {/* Jump bar — every group one tap away (scrolls sideways on phones) */}
+      <nav aria-label="Settings sections" className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1">
+        {GROUPS.map(g => (
+          <a
+            key={g.id}
+            href={`#${g.id}`}
+            className="shrink-0 rounded-full border border-gold/20 px-3.5 py-1.5 text-caption font-medium text-parchment/70 transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+          >
+            {g.label}
+          </a>
+        ))}
+      </nav>
+
       {/* Profile */}
       <Section id="settings-profile" title="Profile">
-        <Panel>
+        <Panel className="space-y-5">
           <div className="flex items-center gap-4">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gold/15 bg-mist font-display text-heading text-parchment/50">
               {user?.imageUrl ? (
@@ -145,11 +173,17 @@ export default function SettingsPage() {
               <p className="mt-1 text-caption text-parchment/40">Account managed via Clerk</p>
             </div>
           </div>
+          <Divider />
+          <SettingRow label="Welcome tour" description="Replay the first-login setup: mood, emblem, alerts.">
+            <Button variant="secondary" size="sm" icon={Play} onClick={() => window.dispatchEvent(new Event(WELCOME_OPEN))}>
+              Replay
+            </Button>
+          </SettingRow>
         </Panel>
       </Section>
 
-      {/* Appearance — the Light/Dark switch */}
-      <Section id="settings-appearance" title="Appearance">
+      {/* Look & feel — theme, colour mood, accent */}
+      <Section id="settings-appearance" title="Look & feel">
         <Panel className="space-y-5">
           <SettingRow label="Theme" description="Dark is the classic midnight look. Light is warm paper.">
             <ThemeSwitch />
@@ -157,14 +191,32 @@ export default function SettingsPage() {
           <Divider />
           <PalettePicker />
           <Divider />
-          <EmblemPicker />
-          <Divider />
           <AccentPicker />
         </Panel>
       </Section>
 
-      {/* Notifications + alarms */}
-      <Section id="settings-notifications" title="Notifications">
+      {/* Game — the optional XP layer; off unless switched on */}
+      <Section id="settings-game" title="Game">
+        <Panel className="space-y-5">
+          <SettingRow
+            label="XP & levels"
+            description={game
+              ? 'On: +10 XP per finished deed, combos, levels and records. Your level ring sits in the top bar.'
+              : 'Off. Turn on to earn XP for finished deeds, build combos, level up and chase your best day.'}
+          >
+            <GameModeSwitch />
+          </SettingRow>
+          {game && (
+            <>
+              <Divider />
+              <EmblemPicker />
+            </>
+          )}
+        </Panel>
+      </Section>
+
+      {/* Alerts — push notifications + alarms */}
+      <Section id="settings-notifications" title="Alerts">
         <div className="space-y-4">
           <Panel>
             <SettingRow label="Push notifications" description="Get notified for nudges and reminders.">
@@ -181,15 +233,12 @@ export default function SettingsPage() {
         </div>
       </Section>
 
-      {/* Google Calendar — pull / two-way sync (the card carries its own surface) */}
-      <Section id="settings-calendar" title="Calendar">
+      {/* Connections — Google Calendar sync + partner-invite email */}
+      <Section id="settings-connections" title="Connections">
+        <div className="space-y-4">
         <GoogleCalendarCard />
-      </Section>
-
-      {/* Email delivery — partner invites */}
-      <Section id="settings-email" title="Email delivery">
         <Panel>
-          <SettingRow label="Partner invites" description="How partner invites reach their inbox.">
+          <SettingRow label="Partner invite emails" description="How partner invites reach their inbox.">
             {emailStatus === null ? (
               <Badge>Checking…</Badge>
             ) : emailStatus.ready ? (
@@ -197,9 +246,20 @@ export default function SettingsPage() {
             ) : (
               <Badge tone="ember">{!emailStatus.apiKey ? 'Off' : 'Needs domain'}</Badge>
             )}
+            {emailStatus !== null && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setEmailOpen(o => !o)}
+                aria-expanded={emailOpen}
+                className="text-gold"
+              >
+                {emailOpen ? 'Hide details' : 'Details'}
+              </Button>
+            )}
           </SettingRow>
 
-          {emailStatus !== null && (
+          {emailStatus !== null && emailOpen && (
             <div className="mt-4 space-y-2 border-t border-gold/10 pt-4 text-body text-parchment/55">
               {emailStatus.ready ? (
                 <p className="flex items-start gap-2 text-moss">
@@ -243,10 +303,11 @@ export default function SettingsPage() {
             </div>
           )}
         </Panel>
+        </div>
       </Section>
 
-      {/* Devices — install + home-screen widget */}
-      <Section id="settings-devices" title="Devices">
+      {/* Phone — install + home-screen widget */}
+      <Section id="settings-devices" title="Phone & devices">
         <div className="space-y-4">
           <Panel className="space-y-4">
             <SettingRow label="Add to home screen" description="Install Inchstone for quick access.">
