@@ -9,6 +9,7 @@ import { YearPickerChip } from "@/components/ui/YearPicker";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { NotificationBell } from "@/components/ui/NotificationBell";
 import { MomentumChip } from "@/components/fun/MomentumChip";
+import { useGameMode } from "@/lib/gameMode";
 import { PaintDrops } from "@/components/fun/PaintDrops";
 import { routeMeta } from "@/components/ds/nav";
 import { useLayoutStore } from "@/stores/layoutStore";
@@ -25,6 +26,7 @@ const iconBtn = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg te
 
 export function Topbar() {
   const pathname = usePathname()
+  const game = useGameMode() // XP chip only when the person opted in (Settings → Game)
   const { title, group } = routeMeta(pathname)
   const { hidden, toggleHidden, drawerOpen, setDrawer } = useLayoutStore()
   const toggleSidebar = () => {
@@ -76,7 +78,7 @@ export function Topbar() {
           <Sparkles className="h-4 w-4 text-gold" strokeWidth={1.8} aria-hidden />
           <span className="hidden sm:inline">Ask AI</span>
         </button>
-        <MomentumChip />
+        {game && <MomentumChip />}
         <YearPickerChip />
         <NotificationBell />
         <PaintDrops className={iconBtn} />
