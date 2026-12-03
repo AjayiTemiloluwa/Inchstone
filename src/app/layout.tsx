@@ -5,6 +5,7 @@ import Script from 'next/script'
 import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { OfflineSync } from '@/components/ui/OfflineSync'
 import { CursorGlow } from '@/components/ui/CursorGlow'
+import ScrollEffects from '@/components/ui/ScrollEffects'
 import "./globals.css";
 
 // Type system: Playfair Display for titles (with its real italic, not a
@@ -127,6 +128,7 @@ export default function RootLayout({
           <InstallPrompt />
           <OfflineSync />
           <CursorGlow />
+          <ScrollEffects />
           {children}
         </body>
       </html>

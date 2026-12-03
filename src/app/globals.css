@@ -2920,3 +2920,89 @@ html[data-paint-flood]::view-transition-new(root) { z-index: 2; }
 .auth-shell .cl-identityPreviewEditButton { color: rgb(var(--gold-rgb)) !important; }
 .auth-shell .cl-formFieldInput:focus { border-color: rgb(var(--gold-rgb)) !important; box-shadow: 0 0 0 2px rgb(var(--gold-rgb) / 0.3) !important; }
 .auth-shell .cl-card { border: 1px solid rgb(var(--gold-rgb) / 0.25); }
+/* ── Pull-cord theme toggle: glass shatter + silk pull ── */
+.glass-shard {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 2px;
+  filter: blur(0.5px);
+  transform-origin: 50% 50%;
+  animation: glass-shatter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+@keyframes glass-shatter {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)) scale(0.2);
+    opacity: 0;
+  }
+}
+.flashlight-beam {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: radial-gradient(650px at var(--fx, 50%) var(--fy, 50%), rgba(255 244 210 / 0.18), transparent 55%);
+/* ── Scroll effects: pond ripple, sunset scroll, pour scroll ── */
+/* Pond ripple — click anywhere for expanding rings */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+.ripple::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transform: scale(0);
+  animation: ripple 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  background: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+@keyframes ripple {
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* Sunset scroll — background shifts toward sunset as you scroll */
+html.sunset-scroll {
+  transition: background 0.3s ease;
+}
+.sunset-band {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    var(--bg),
+    var(--sunset-color, rgba(255, 120, 60, 0.15))
+  );
+  transition: opacity 0.4s ease;
+  opacity: 0;
+}
+html.sunset-scroll .sunset-band { opacity: 1; }
+
+/* Pour scroll — liquid reveal for sections on scroll */
+.pour-reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(0.98);
+  animation: pour-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.pour-reveal:nth-child(2n) { animation-delay: 0.15s; }
+.pour-reveal:nth-child(3n) { animation-delay: 0.3s; }
+@keyframes pour-reveal {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+}
