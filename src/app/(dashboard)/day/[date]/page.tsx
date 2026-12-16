@@ -857,11 +857,11 @@ export default function DayPage() {
   if (loading) return <Loader label="Spinning the day slots…" routeKey="day" />
 
   const tabBtn = (active: boolean) =>
-    `px-3.5 py-2 sm:py-1.5 text-xs font-bold rounded-lg transition-all duration-200 ${active ? 'bg-gold text-ink shadow-md' : 'text-parchment/60 hover:text-gold hover:bg-gold/[0.06]'}`
+    `px-3.5 py-2 sm:py-1.5 text-xs font-bold rounded-lg transition-colors duration-200 ${active ? 'bg-gold text-ink' : 'text-parchment/60 hover:text-gold hover:bg-gold/[0.06]'}`
   const pillBtn = 'flex items-center gap-1.5 rounded-xl border px-3 py-2 sm:py-1.5 text-xs font-bold transition'
 
   return (
-    <div className="space-y-5 sm:space-y-6 max-w-full pb-12 stagger-children mx-auto 2xl:max-w-[1600px]">
+    <div className="space-y-5 sm:space-y-6 max-w-full pb-12 mx-auto 2xl:max-w-[1600px]">
       <DayHero
         date={currentDate}
         score={dayScore}
