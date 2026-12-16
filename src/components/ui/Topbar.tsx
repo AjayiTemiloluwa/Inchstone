@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronRight, PanelLeft, PanelLeftOpen, Search, Sparkles } from "lucide-react";
 import { WorkClock } from "@/components/ui/WorkClock";
 import { YearPickerChip } from "@/components/ui/YearPicker";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { LightSwitch } from "@/components/ui/LightSwitch";
 import { NotificationBell } from "@/components/ui/NotificationBell";
 import { MomentumChip } from "@/components/fun/MomentumChip";
 import { useGameMode } from "@/lib/gameMode";
@@ -83,7 +83,8 @@ export function Topbar() {
         <span className="hidden sm:flex"><YearPickerChip /></span>
         <NotificationBell />
         <PaintDrops className={`${iconBtn} max-sm:!hidden`} />
-        <ThemeToggle />
+        {/* the brass lamp hangs from the top edge of the bar; pull its chain for dark/light */}
+        <span className="relative -my-px flex self-stretch"><LightSwitch /></span>
         <span aria-hidden className="mx-1.5 hidden h-5 w-px bg-parchment/10 sm:block" />
         <span className="flex h-8 w-8 shrink-0 items-center justify-center">
           <UserButton

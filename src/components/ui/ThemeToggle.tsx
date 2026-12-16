@@ -18,7 +18,8 @@ const MOON = (
   </svg>
 )
 
-function applyTheme(next: boolean) {
+/** switch the theme and remember it (also used by the pull-chain lamp in the top bar) */
+export function applyTheme(next: boolean) {
   document.documentElement.classList.toggle('dark', next)
   try { localStorage.setItem('theme', next ? 'dark' : 'light') } catch { /* ignore */ }
   const meta = document.querySelector('meta[name="theme-color"]')
