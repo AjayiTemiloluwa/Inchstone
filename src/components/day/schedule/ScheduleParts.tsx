@@ -42,12 +42,8 @@ export function DayHero({
   const isToday = isSameDay(date, today)
   const monday = startOfWeek(date, { weekStartsOn: 1 })
   return (
-    <header data-noreveal className="relative z-20 rounded-2xl border border-gold/15 bg-surface-solid p-5 sm:p-7">
-      {/* The glow is clipped by its own layer, so the date picker can open past the header edge. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
-        <span className="hero-orb absolute -right-20 -top-24 h-72 w-72 rounded-full bg-gold/[0.09] blur-3xl" />
-      </span>
-      <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3.5 font-mono text-[11px] uppercase tracking-[0.22em] text-parchment/45">
+    <header data-noreveal className="relative z-20 rounded-2xl border border-gold/15 bg-surface-solid p-5 sm:p-6">
+      <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-gold/10 pb-3 font-mono text-[11px] uppercase tracking-[0.22em] text-parchment/45">
         <span>Week {getISOWeek(date)} · Day {getDayOfYear(date)}</span>
         <div className="flex items-center gap-1">
           <button type="button" onClick={() => onGo(addDays(date, -1))} aria-label="Previous day" title="Previous day (←)"
@@ -60,22 +56,24 @@ export function DayHero({
         </div>
       </div>
 
-      <div className="relative mt-5 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      {/* calm: one clear title line (day + date), then what's done; the clock only where there's room */}
+      <div className="relative mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h1 className="font-display font-bold leading-[0.95] tracking-[-0.025em] text-parchment text-[clamp(2.4rem,7vw,4.25rem)]">{format(date, 'EEEE')}</h1>
-          <p className="mt-1 font-display text-[clamp(1.1rem,2.6vw,1.6rem)] italic text-gold">{format(date, 'd MMMM yyyy')}</p>
-          <p className="mt-3 text-body text-parchment/60">
+          <h1 className="font-display font-bold leading-[1.1] tracking-[-0.01em] text-parchment text-[clamp(1.75rem,3.4vw,2.6rem)]">
+            {format(date, 'EEEE')}<span className="font-normal text-parchment/45">, {format(date, 'd MMMM yyyy')}</span>
+          </h1>
+          <p className="mt-2 text-body text-parchment/60">
             <span className="font-mono tabular-nums text-parchment">{done}/{total}</span> deeds done ·{' '}
             <span className="font-mono tabular-nums text-parchment">{Math.round(points)}/{Math.round(totalPoints)}</span> points
           </p>
         </div>
-        <div className="shrink-0 self-start sm:self-auto">
-          <WorkClock size={112} progress={Math.round(score)} primary={String(Math.round(score))} ringLabel="TODAY" dayLabel={String(getDayOfYear(date)).padStart(3, '0')} />
+        <div className="hidden shrink-0 sm:block">
+          <WorkClock size={96} progress={Math.round(score)} primary={String(Math.round(score))} ringLabel="TODAY" dayLabel={String(getDayOfYear(date)).padStart(3, '0')} />
         </div>
       </div>
 
       {/* Week strip */}
-      <div className="relative mt-6 grid grid-cols-7 gap-1.5">
+      <div className="relative mt-5 grid grid-cols-7 gap-1.5">
         {Array.from({ length: 7 }, (_, i) => {
           const d = addDays(monday, i)
           const key = format(d, 'yyyy-MM-dd')
@@ -85,7 +83,7 @@ export function DayHero({
           const now = isSameDay(d, today)
           return (
             <button key={key} type="button" onClick={() => onGo(d)} aria-current={sel ? 'date' : undefined} aria-label={format(d, 'EEEE d MMMM')}
-              className={cx('group flex flex-col items-center gap-1 rounded-xl border py-2 transition-colors',
+              className={cx('group flex flex-col items-center gap-1 rounded-xl border py-1.5 transition-colors',
                 sel ? 'border-gold/50 bg-gold/[0.14]' : 'border-gold/10 hover:border-gold/30 hover:bg-gold/[0.05]')}>
               <span className={cx('font-mono text-[9px] uppercase tracking-[0.18em]', sel ? 'text-gold' : 'text-parchment/40')}>{format(d, 'EEEEE')}</span>
               <span className={cx('font-display text-lg leading-none tabular-nums', sel ? 'text-parchment' : now ? 'text-gold' : 'text-parchment/75')}>{format(d, 'd')}</span>
@@ -117,20 +115,18 @@ function describeEdit(c: EditCommand): string {
 
 export function MagicAdd({ onSubmit, busy }: { onSubmit: (q: QuickAdd) => Promise<boolean>; busy: boolean }) {
   const [text, setText] = useState('')
-  const [hint, setHint] = useState(0)
   const ref = useRef<HTMLInputElement>(null)
   const parsed = useMemo(() => (text.trim() ? parseQuickAdd(text) : null), [text])
   const instruction = useMemo(() => (text.trim() ? parseEditCommand(text) : null), [text])
 
   useEffect(() => {
-    const id = window.setInterval(() => setHint((h) => (h + 1) % EXAMPLES.length), 3500)
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       if (el.closest('input, textarea, select, [contenteditable="true"]')) return
       if (e.key === 'n' || e.key === '/') { e.preventDefault(); ref.current?.focus() }
     }
     window.addEventListener('keydown', onKey)
-    return () => { window.clearInterval(id); window.removeEventListener('keydown', onKey) }
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   const submit = async (e: FormEvent) => {
@@ -140,14 +136,14 @@ export function MagicAdd({ onSubmit, busy }: { onSubmit: (q: QuickAdd) => Promis
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-gold/20 bg-surface-solid p-2 shadow-[0_8px_30px_rgb(var(--shadow-rgb)/0.18)] focus-within:border-gold/45">
+    <form onSubmit={submit} className="rounded-2xl border border-gold/20 bg-surface-solid p-2 focus-within:border-gold/45">
       <div className="flex items-center gap-2">
         <Wand2 className="ml-2 h-5 w-5 shrink-0 text-gold" strokeWidth={1.7} aria-hidden />
         <input
           ref={ref}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={`Add anything… try “${EXAMPLES[hint]}”`}
+          placeholder={`Add a deed or event… e.g. “${EXAMPLES[1]}”`}
           aria-label="Quick add a deed or event"
           className="min-h-12 min-w-0 flex-1 bg-transparent text-[15px] text-parchment placeholder:text-parchment/35 focus:outline-none"
         />
