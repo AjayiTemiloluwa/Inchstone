@@ -32,7 +32,7 @@ const SIZE: Record<ButtonSize, string> = {
 
 export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSize = 'md', className?: string) {
   return cx(
-    'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors duration-150',
+    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40',
     'disabled:cursor-not-allowed disabled:opacity-25',
     VARIANT[variant],

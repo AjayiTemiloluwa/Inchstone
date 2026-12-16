@@ -52,29 +52,24 @@ export function PageHeader({
   meta?: ReactNode
   className?: string
 }) {
-  // The dashboard's hero language on every page: a mono strip over a hairline,
-  // a large Playfair title that reveals line by line, and a gold rule leading
-  // into the subline.
+  // Every page opens the same calm way: a small label strip over a hairline, a clear
+  // title, and one line saying what the page is for. Compact, so the page's real content
+  // starts on the first screen.
   return (
-    <header data-noreveal data-sig="head" className={cx('page-head relative overflow-hidden rounded-xl border border-gold/15 bg-surface-solid p-5 sm:p-7 lg:p-8', className)}>
-      <span aria-hidden="true" className="hero-orb pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/[0.09] blur-3xl" />
-      <span aria-hidden="true" className="hero-orb hero-orb--slow pointer-events-none absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-ember/[0.05] blur-3xl" />
+    <header data-noreveal data-sig="head" className={cx('page-head relative overflow-hidden rounded-xl border border-gold/15 bg-surface-solid p-5 sm:p-6', className)}>
       {(eyebrow || meta) && (
-        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-gold/10 pb-3.5">
+        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-parchment/[0.07] pb-3">
           {eyebrow ? <div className="min-w-0 font-mono text-[11px] uppercase tracking-[0.22em] text-parchment/45">{eyebrow}</div> : <span />}
           {meta && <div className="shrink-0 font-mono text-[11px] tabular-nums text-parchment/50">{meta}</div>}
         </div>
       )}
-      <div className={cx('relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between', !!(eyebrow || meta) && 'mt-5 sm:mt-6')}>
+      <div className={cx('relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between', !!(eyebrow || meta) && 'mt-4 sm:mt-5')}>
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[clamp(2.25rem,5vw,3.75rem)] font-bold leading-[1.05] text-parchment">
-            {typeof title === 'string' ? <RevealLines key={title} delay={60} fluid lines={[title]} /> : title}
+          <h1 className="font-display text-[clamp(1.75rem,3.4vw,2.6rem)] font-bold leading-[1.1] tracking-[-0.01em] text-parchment">
+            {typeof title === 'string' ? <RevealLines key={title} delay={60} lines={[title]} /> : title}
           </h1>
           {description && (
-            <div className="mt-5 flex items-start gap-4">
-              <span aria-hidden="true" className="mt-[0.7em] h-px w-10 shrink-0 bg-gold/60 sm:w-12" />
-              <div className="max-w-[60ch] text-body text-parchment/60">{description}</div>
-            </div>
+            <div className="mt-2 max-w-[60ch] text-body text-parchment/60">{description}</div>
           )}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

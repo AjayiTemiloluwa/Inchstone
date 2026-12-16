@@ -4,26 +4,17 @@ import { Sidebar } from "@/components/ui/Sidebar";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { Topbar } from "@/components/ui/Topbar";
 import { ToastProvider } from "@/components/ui/ToastProvider";
-import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { RouteProgress } from "@/components/ui/RouteProgress";
 import { CommandPalette } from "@/components/ui/CommandPalette";
-import { ScrollFx } from "@/components/ui/ScrollFx";
-import { TouchFx } from "@/components/ui/TouchFx";
 import { TouchHint } from "@/components/ui/TouchHint";
-import { FluidPress } from "@/components/ui/FluidPress";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { AlarmRinger } from "@/components/ui/AlarmRinger";
 import { DeedCountdown } from "@/components/ui/DeedCountdown";
 import { ApplicationRinger } from "@/components/applications/ApplicationRinger";
 import { Assistant } from "@/components/ai/Assistant";
 import { AtmosphereProvider } from "@/components/effects/atmosphere";
-import { AmbientBackground } from "@/components/effects/AmbientBackground";
-import { ScrollText } from "@/components/effects/ScrollText";
 import { GLProvider } from "@/components/gl/GLProvider";
-import { RouteCurtain } from "@/components/motion/RouteCurtain";
 import { MotionFx } from "@/components/motion/MotionFx";
-import { PageSignature } from "@/components/motion/PageSignature";
-import { ImpactFx } from "@/components/motion/ImpactFx";
 import { Welcome } from "@/components/fun/Welcome";
 
 export default function AppLayout({
@@ -34,27 +25,18 @@ export default function AppLayout({
   return (
     <ToastProvider>
       <AtmosphereProvider>
-        <SmoothScroll />
         <RouteProgress />
         <CommandPalette />
-        <ScrollFx />
-        <TouchFx />
         <TouchHint />
-        <FluidPress />
         <AlarmRinger />
         <DeedCountdown />
         <ApplicationRinger />
         <Assistant />
-        <ScrollText />
-        <RouteCurtain />
         <MotionFx />
-        <PageSignature />
-        <ImpactFx />
         <Welcome />
         <GLProvider>
         <div className="app-shell relative flex h-screen h-dvh w-full overflow-hidden">
-          {/* Backdrop: living sky → dimming veil → app UI (back to front) */}
-          <AmbientBackground />
+          {/* Backdrop: one calm veil behind the app UI (the animated sky and click/tap effects were retired for focus) */}
           <div className="app-overlay" aria-hidden="true" />
           <div className="relative z-[2] flex h-full w-full min-w-0">
             <Sidebar />
