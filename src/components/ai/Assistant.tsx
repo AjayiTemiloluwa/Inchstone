@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { AITextLoading } from '@/components/kokonut/AITextLoading'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, ArrowUp, Check, History, MessageSquarePlus, Sparkles, Trash2, X } from 'lucide-react'
@@ -400,13 +401,9 @@ export function Assistant() {
 
                   {busy && (
                     <div className="flex justify-start" aria-live="polite">
-                      <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border border-gold/10 bg-ink/40 px-4 py-3">
-                        {[0, 1, 2].map((d) => (
-                          <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-gold"
-                            animate={{ opacity: [0.25, 1, 0.25], y: [0, -3, 0] }}
-                            transition={{ duration: 1, repeat: Infinity, delay: d * 0.15 }} />
-                        ))}
-                        <span className="sr-only">Thinking</span>
+                      <div className="rounded-2xl rounded-bl-md border border-gold/10 bg-ink/40 px-4 py-3">
+                        {/* Kokonut UI: letters wave softly while the words change */}
+                        <AITextLoading texts={['Thinking…', 'Reading your day…', 'Planning…']} label="Thinking" showElapsed />
                       </div>
                     </div>
                   )}

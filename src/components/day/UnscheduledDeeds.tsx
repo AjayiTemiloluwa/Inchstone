@@ -28,7 +28,7 @@ export function UnscheduledDeeds({
                       onClick={() => onOpen(t)}
                       className={`w-full text-left px-4 py-3 rounded-xl border text-sm flex items-center space-x-3 transition-all group cursor-pointer ${t.completed ? 'glass border-sage/20 opacity-80' : 'bg-black/20 border-white/10 hover:border-gold hover:bg-black/40'}`}
                     >
-                      <button onClick={(e) => { e.stopPropagation(); onToggle(t) }} className="shrink-0">
+                      <button data-tick data-done={t.completed ? 1 : 0} onClick={(e) => { e.stopPropagation(); onToggle(t) }} className="shrink-0">
                         {t.completed ? <CheckCircle2 className="w-4 h-4 text-sage" /> : <Circle className="w-4 h-4 text-ink/30" />}
                       </button>
                       <span className={`flex-1 min-w-0 break-words ${t.completed ? 'line-through text-ink/50' : ''}`}>{t.title}</span>

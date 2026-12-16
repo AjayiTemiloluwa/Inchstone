@@ -300,7 +300,7 @@ export function TasksLane({
         <ul className="divide-y divide-gold/10">
           {tasks.map((t) => (
             <li key={t.id} className="group flex items-center gap-3 py-2">
-              <button type="button" onClick={() => onToggle(t)} aria-label={t.completed ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`}
+              <button data-tick data-done={t.completed ? 1 : 0} type="button" onClick={() => onToggle(t)} aria-label={t.completed ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`}
                 className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-md border', t.completed ? 'border-moss bg-moss text-ink' : 'border-gold/40 hover:border-gold')}>
                 {t.completed && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
               </button>

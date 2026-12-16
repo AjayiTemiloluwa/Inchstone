@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
+import { PillTabs } from '@/components/watermelon/PillTabs'
 import { useHierarchyStore, Item, Task } from '@/stores/hierarchyStore'
 import { useRouter, useParams } from 'next/navigation'
 import { Plus, X, Clock, Target, Activity, Calendar, SlidersHorizontal } from 'lucide-react'
@@ -856,8 +857,6 @@ export default function DayPage() {
 
   if (loading) return <Loader label="Spinning the day slots…" routeKey="day" />
 
-  const tabBtn = (active: boolean) =>
-    `px-3.5 py-2 sm:py-1.5 text-xs font-bold rounded-lg transition-colors duration-200 ${active ? 'bg-gold text-ink' : 'text-parchment/60 hover:text-gold hover:bg-gold/[0.06]'}`
   const pillBtn = 'flex items-center gap-1.5 rounded-xl border px-3 py-2 sm:py-1.5 text-xs font-bold transition'
 
   return (
@@ -881,14 +880,15 @@ export default function DayPage() {
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-xl border border-gold/15 bg-surface-solid p-1">
-                <button onClick={() => setViewMode('timeline')} aria-pressed={viewMode === 'timeline'} className={tabBtn(viewMode === 'timeline')}>
-                  <Clock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />Schedule
-                </button>
-                <button onClick={() => setViewMode('table')} aria-pressed={viewMode === 'table'} className={tabBtn(viewMode === 'table')}>
-                  <Target className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />List
-                </button>
-              </div>
+              <PillTabs
+                label="Day view"
+                value={viewMode === 'table' ? 'table' : 'timeline'}
+                onChange={(v) => setViewMode(v)}
+                tabs={[
+                  { id: 'timeline', label: 'Schedule', icon: <Clock className="h-3.5 w-3.5" /> },
+                  { id: 'table', label: 'List', icon: <Target className="h-3.5 w-3.5" /> },
+                ]}
+              />
               {nextScheduledDeed && (
                 <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-gold tabular-nums animate-fadeIn">
                   <Activity className="w-3 h-3" />

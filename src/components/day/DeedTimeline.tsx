@@ -223,7 +223,7 @@ export function DeedTimeline({
                       )}
                       <div className="flex items-start justify-between gap-1">
                         <div className="flex items-center space-x-1.5 min-w-0">
-                          <button onClick={(e) => { e.stopPropagation(); onToggle(task) }} className="shrink-0">
+                          <button data-tick data-done={task.completed ? 1 : 0} onClick={(e) => { e.stopPropagation(); onToggle(task) }} className="shrink-0">
                             {task.completed ? <CheckCircle2 className="w-3.5 h-3.5 text-sage" /> : <Circle className="w-3.5 h-3.5 text-ink/30" />}
                           </button>
                           <span className={`font-semibold truncate ${task.completed ? 'line-through' : ''}`}>{task.title}</span>

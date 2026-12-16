@@ -60,7 +60,7 @@ export function DeedTable({
                         </td>
                         <td className="p-3">
                           <div className="flex items-center space-x-2 min-w-[160px]">
-                            <button onClick={(e) => { e.stopPropagation(); onToggle(t) }} className="shrink-0">
+                            <button data-tick data-done={t.completed ? 1 : 0} onClick={(e) => { e.stopPropagation(); onToggle(t) }} className="shrink-0">
                               {t.completed ? <CheckCircle2 className="w-4 h-4 text-sage" /> : <Circle className="w-4 h-4 text-ink/30" />}
                             </button>
                             <span className={t.completed ? 'line-through text-ink/50' : 'text-ink'}>{t.title}</span>
@@ -80,7 +80,7 @@ export function DeedTable({
                           </div>
                         </td>
                         <td className="p-3">
-                          <button
+                          <button data-tick data-done={t.completed ? 1 : 0}
                             onClick={(e) => { e.stopPropagation(); onToggle(t) }}
                             className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold transition-all"
                             title={t.completed ? 'Mark pending' : 'Mark done'}

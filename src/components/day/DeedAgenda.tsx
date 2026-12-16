@@ -94,7 +94,7 @@ export function DeedAgenda({
               }`}
               style={{ borderLeft: `4px solid ${accent}` }}
             >
-              <button
+              <button data-tick data-done={t.completed ? 1 : 0}
                 onClick={e => { e.stopPropagation(); onToggle(t) }}
                 aria-label={t.completed ? `Mark ${t.title} pending` : `Mark ${t.title} done`}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"

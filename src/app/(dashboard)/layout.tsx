@@ -15,6 +15,7 @@ import { Assistant } from "@/components/ai/Assistant";
 import { AtmosphereProvider } from "@/components/effects/atmosphere";
 import { GLProvider } from "@/components/gl/GLProvider";
 import { MotionFx } from "@/components/motion/MotionFx";
+import { TickFx } from "@/components/motion/TickFx";
 import { Welcome } from "@/components/fun/Welcome";
 
 export default function AppLayout({
@@ -33,6 +34,7 @@ export default function AppLayout({
         <ApplicationRinger />
         <Assistant />
         <MotionFx />
+        <TickFx />
         <Welcome />
         <GLProvider>
         <div className="app-shell relative flex h-screen h-dvh w-full overflow-hidden">

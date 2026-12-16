@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { CountUp } from '@/components/bits/CountUp'
 import { Loader } from '@/components/ui/Loader'
 import {
     ChevronLeft, ChevronRight, Download, Search,
@@ -322,10 +323,10 @@ export default function ReportsPage() {
                                 value={report.stats.worstDay ? fmtDayShort(report.stats.worstDay) : '—'}
                                 caption={report.stats.worstDay ? <span className="font-mono tabular-nums">{report.stats.worstDayScore}%</span> : undefined} />
                             <Stat label="Best streak" tone="gold"
-                                value={`${report.stats.bestStreak}d`}
+                                value={<><CountUp to={report.stats.bestStreak} duration={1.2} />d</>}
                                 caption={<span className="font-mono tabular-nums">Current {report.stats.currentStreak}d</span>} />
                             <Stat label="Active days"
-                                value={`${report.stats.activeDays}/${report.days.length}`}
+                                value={<><CountUp to={report.stats.activeDays} duration={1.2} />/{report.days.length}</>}
                                 caption={<span className="font-mono tabular-nums">{report.stats.avgTasksPerActiveDay} tasks/day</span>} />
                         </StatGrid>
                     </Section>
