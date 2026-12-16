@@ -253,7 +253,7 @@ export function DaySchedule({
               >
                 <span className={cx('absolute inset-y-1 left-0 w-[3px] rounded-full', !hasHue && (t.completed ? 'bg-moss' : t.isFrog ? 'bg-ember' : 'bg-gold'))} style={hasHue ? { background: tint(t.completed ? 0.55 : 1) } : undefined} />
                 <div className="flex items-start gap-1.5 pl-1">
-                  <button data-tick type="button" onClick={(e) => { e.stopPropagation(); onToggle(t) }}
+                  <button data-tick data-done={t.completed ? 1 : 0} type="button" onClick={(e) => { e.stopPropagation(); onToggle(t) }}
                     aria-label={t.completed ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`}
                     className={cx('mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors',
                       t.completed ? 'border-moss bg-moss text-ink' : 'border-gold/50 hover:border-gold')}

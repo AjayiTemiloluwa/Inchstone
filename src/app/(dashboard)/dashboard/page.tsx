@@ -448,6 +448,8 @@ export default function DashboardPage() {
                     <button
                       type="button"
                       role="checkbox"
+                      data-tick
+                      data-done={t.completed ? 1 : 0}
                       aria-checked={!!t.completed}
                       aria-label={`Mark ${t.title} ${t.completed ? 'not done' : 'done'}`}
                       onClick={() => toggleTask(t.id, !t.completed)}

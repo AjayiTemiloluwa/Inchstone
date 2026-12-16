@@ -184,7 +184,7 @@ export function Stat({
         <p className="truncate font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">{label}</p>
         {Icon && <Icon className="h-4 w-4 shrink-0 text-gold-dim" strokeWidth={1.5} aria-hidden="true" />}
       </div>
-      <p className={cx('font-display text-[1.75rem] leading-none tabular-nums sm:text-[2.25rem]', TONE_TEXT[tone])}>{value}</p>
+      <p className={cx('font-display text-[1.75rem] leading-none tabular-nums lining-nums sm:text-[2.25rem]', TONE_TEXT[tone])}>{value}</p>
       {caption && <p className="text-caption text-parchment/50">{caption}</p>}
     </Panel>
   )
