@@ -73,14 +73,27 @@ export default function RootLayout({
                 (function() {
                   try {
                     var stored = localStorage.getItem('theme');
-                    if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                      document.documentElement.classList.add('dark');
-                    }
+                    // the html tag ships with "dark"; a saved light choice has to take it away again
+                    var wantDark = stored !== 'light'; // dark stays the default, as it always looked
+                    document.documentElement.classList.toggle('dark', wantDark);
                   } catch (e) {}
                   // Palette — the colour mood (lib/palette.ts); classic has no attribute.
                   try {
                     var palette = localStorage.getItem('inchstone-palette');
-                    if (palette && palette !== 'classic') document.documentElement.setAttribute('data-palette', palette);
+                    // Bloom arrives as the new look: once per device, anyone on the old default
+                    // (classic, or never chosen) moves to it and an old accent mix is cleared.
+                    // After that every choice in Settings is respected, classic included.
+                    if (!localStorage.getItem('inchstone-bloom')) {
+                      if (!palette || palette === 'classic') {
+                        palette = 'bloom';
+                        localStorage.setItem('inchstone-palette', 'bloom');
+                        localStorage.removeItem('inchstone-accent');
+                        localStorage.removeItem('inchstone-accent-vars');
+                      }
+                      localStorage.setItem('inchstone-bloom', '1');
+                    }
+                    if (!palette) palette = 'bloom';
+                    if (palette !== 'classic') document.documentElement.setAttribute('data-palette', palette);
                   } catch (e) {}
                   // Accent — replay the stored --gold* mix before first paint, so a
                   // chosen accent never flashes brass. lib/accent.ts keeps both mixes.

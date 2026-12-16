@@ -29,7 +29,7 @@ module.exports = {
             },
             fontFamily: {
                 sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-                mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+                mono: ['var(--font-sans)', 'system-ui', 'sans-serif'], // labels and figures: the clean sans, tabular figures in globals.css
                 display: ['var(--font-playfair)', 'serif'],
             },
         },

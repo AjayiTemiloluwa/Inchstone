@@ -297,6 +297,89 @@ html[data-palette] .page-head .hero-orb:nth-child(2) { background: rgb(var(--vol
   html[data-palette] .page-head::before { animation: none; }
 }
 
+/* ── BLOOM — the default mood since Dec 2026 (lib/palette.ts) ──
+   Saffron and hot pink on deep plum, mint for done, coral for late; on paper it turns into
+   burnt orange and magenta on warm cream. Text colours keep at least 4.5:1 on their page. */
+html[data-palette='bloom'] {
+  --ink: #fff7f0; --ink-rgb: 255 247 240;
+  --parchment: #1f1233; --parchment-rgb: 31 18 51;
+  --bg: #fff7f0; --fg: #1f1233; --fg-rgb: 31 18 51;
+  --surface: rgba(255, 255, 255, 0.66);
+  --surface-solid: #ffffff;
+  --mist: rgba(31, 18, 51, 0.07);
+  --mist-solid: #f8ece4; --mist-solid-rgb: 248 236 228;
+  --glass: rgba(31, 18, 51, 0.03);
+  --glass-border: rgba(31, 18, 51, 0.12);
+  --glass-strong: rgba(255, 251, 247, 0.95);
+  --gold: #c2410c; --gold-rgb: 194 65 12;
+  --gold-dim: #9a3412; --gold-dim-rgb: 154 52 18;
+  --gold-glow-rgb: 251 146 60;
+  --ember: #d1123f; --ember-rgb: 209 18 63;
+  --moss: #047857; --moss-rgb: 4 120 87;
+  --volt-rgb: 190 24 130;
+  --shadow-rgb: 90 20 60;
+}
+html.dark[data-palette='bloom'] {
+  --ink: #140a24; --ink-rgb: 20 10 36;
+  --parchment: #fdf4ff; --parchment-rgb: 253 244 255;
+  --gold: #ffb627; --gold-rgb: 255 182 39;
+  --gold-dim: #e0912a; --gold-dim-rgb: 224 145 42;
+  --gold-glow-rgb: 255 210 120;
+  --ember: #ff5a5f; --ember-rgb: 255 90 95;
+  --moss: #2ee6a6; --moss-rgb: 46 230 166;
+  --volt-rgb: 255 77 141;
+  --bg: #140a24; --fg: #fdf4ff; --fg-rgb: 253 244 255;
+  --surface: rgba(32, 18, 54, 0.62);
+  --surface-solid: #1e1233;
+  --mist: rgb(253 244 255 / 0.08);
+  --mist-solid: #24163d; --mist-solid-rgb: 36 22 61;
+  --glass: rgb(253 244 255 / 0.04);
+  --glass-border: rgb(253 244 255 / 0.1);
+  --glass-strong: rgba(20, 10, 36, 0.92);
+  --dialog-rgb: 30 18 51;
+  --shadow-rgb: 0 0 0;
+}
+
+/* the sky behind every page: a saffron sun top right, a pink dusk bottom left, a mint glint */
+html[data-palette='bloom']:root .app-overlay {
+  background:
+    radial-gradient(55% 45% at 90% 0%, rgb(var(--gold-rgb) / 0.16), transparent 70%),
+    radial-gradient(50% 45% at 0% 100%, rgb(var(--volt-rgb) / 0.16), transparent 70%),
+    radial-gradient(30% 30% at 50% 60%, rgb(var(--moss-rgb) / 0.05), transparent 70%),
+    linear-gradient(180deg, rgb(var(--ink-rgb) / 0.9) 0%, rgb(var(--ink-rgb) / 0.8) 40%, rgb(var(--ink-rgb) / 0.95) 100%);
+}
+
+/* primary fills run saffron into pink; on paper burnt orange into magenta */
+html[data-palette='bloom'] .bg-gold,
+html[data-palette='bloom'] .hover\:bg-gold:hover {
+  background-image: linear-gradient(120deg, rgb(var(--gold-rgb)) 0%, rgb(var(--volt-rgb)) 100%);
+}
+html.dark[data-palette='bloom'] .bg-gold {
+  box-shadow: 0 0 26px rgb(var(--volt-rgb) / 0.32), 0 0 2px rgb(var(--gold-rgb) / 0.8);
+}
+
+/* the gold words inside big headings glow as a gradient */
+/* painted only on the innermost text: a gradient clipped on an outer element paints the
+   letters where they started, so letters that move (reveal, ripple) left a ghost copy behind */
+html[data-palette='bloom'] :is(h1, h2, .font-display) .text-gold:not(:has(*)),
+html[data-palette='bloom'] :is(h1, h2, .font-display) .text-gold *:not(:has(*)),
+html[data-palette='bloom'] :is(h1, h2).text-gold:not(:has(*)) {
+  background-image: linear-gradient(100deg, rgb(var(--gold-rgb)) 10%, rgb(var(--volt-rgb)) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+}
+
+/* the turning page-head edge takes all three Bloom colours */
+html[data-palette='bloom'] .page-head::before {
+  background: conic-gradient(from var(--volt-angle, 0deg), rgb(var(--gold-rgb) / 0.9), rgb(var(--volt-rgb) / 0.8), rgb(var(--moss-rgb) / 0.6), rgb(var(--gold-rgb) / 0.9));
+}
+
+/* labels: the mono family is now the clean sans with even figures (the typewriter look is retired) */
+.font-mono { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+.font-mono.uppercase { font-weight: 600; }
+
 /* ── TipTap Placeholder ── */
 .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -1906,7 +1989,7 @@ p, li, dd { text-wrap: pretty; }
   color: rgb(var(--on-gold-rgb));
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 1px 8px rgba(0, 0, 0, 0.24);
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), monospace;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2580,7 +2663,7 @@ html.lenis body {
   color: rgb(var(--on-gold-rgb));
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.32);
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), monospace;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -2852,7 +2935,7 @@ html:not(.dark) .touch-hint-pill {
   pointer-events: none;
   padding: 4px 10px;
   border-radius: 999px;
-  font: 800 13px/1 var(--font-mono), ui-monospace, monospace;
+  font: 800 13px/1 var(--font-sans), ui-monospace, monospace;
   color: rgb(var(--ink-rgb));
   background: linear-gradient(90deg, rgb(var(--gold-rgb)), rgb(var(--volt-rgb)));
   box-shadow: 0 0 24px rgb(var(--gold-rgb) / 0.55);
