@@ -5,14 +5,13 @@ import { useHierarchyStore, type Item } from '@/stores/hierarchyStore'
 import { useRouter } from 'next/navigation'
 import { format, startOfYear, differenceInDays } from 'date-fns'
 import { ArrowRight, ArrowUpRight, Check, MessageSquare, Sun, X, Activity, Clock, Star, Sunrise, Sunset, Moon, CloudRain, CloudSnow, CloudFog, Cloud, Zap } from 'lucide-react'
-import { WordRotator, Marquee, CountUp, RevealLines } from '@/components/ui/motion'
+import { CountUp, RevealLines } from '@/components/ui/motion'
 import { useCountdown, formatCountdown, compactCountdownLabel } from '@/lib/useCountdown'
 import { useUser } from '@clerk/nextjs'
 import { Loader } from '@/components/ui/Loader'
 import { WorkClock } from '@/components/ui/WorkClock'
 import { markNudgesSeen } from '@/lib/useUnread'
 import { useAmbient, type TimeOfDay, type Weather } from '@/components/effects/atmosphere'
-import { Float } from '@/components/effects/fluid'
 import { Badge, Button, EmptyState, IconButton, Page, PageHeader, Panel, Section, Stat, StatGrid, cx } from '@/components/ds'
 
 interface Nudge {
@@ -141,6 +140,21 @@ export default function DashboardPage() {
   const todayDeeds = flatItems.filter(
     i => i.layer === 5 && i.startDate && format(new Date(i.startDate), 'yyyy-MM-dd') === todayIso
   )
+  // Today's tasks, the same list the day page shows (tasks hang off the goal items).
+  const todayTasks = (() => {
+    const seen = new Set<string>()
+    const out: NonNullable<Item['tasks']> = []
+    for (const item of flatItems) for (const t of item.tasks || []) {
+      if (seen.has(t.id) || format(new Date(t.date), 'yyyy-MM-dd') !== todayIso) continue
+      seen.add(t.id)
+      out.push(t)
+    }
+    // what's left first (in time order), finished ones drop to the bottom
+    return out.sort((a, b) =>
+      Number(!!a.completed) - Number(!!b.completed) ||
+      (a.startTime ? new Date(a.startTime).getTime() : Infinity) - (b.startTime ? new Date(b.startTime).getTime() : Infinity) ||
+      a.title.localeCompare(b.title))
+  })()
   const doneGoals = todayDeeds.filter(d => (completionMap[d.id] || 0) >= 100).length
   // Today's numbers come from today's tasks (what the day page shows); older accounts that still
   // keep deeds as dated goal items fall back to those until the score has loaded.
@@ -186,6 +200,20 @@ export default function DashboardPage() {
   // its Task(s). The tasks API recalculates the deed's progress (and every
   // ancestor's) and daily-score is computed from task progress — toggling the
   // Item alone (the old behavior) left the checkbox, scores and rollups stale.
+  /** tick one of today's tasks: optimistic in the local tree, then saved (the API rolls progress up) */
+  const toggleTask = (taskId: string, completed: boolean) => {
+    const updateNode = (nodes: Item[]): Item[] => nodes.map(n => ({
+      ...n,
+      tasks: n.tasks?.map(t => (t.id === taskId ? { ...t, completed } : t)),
+      children: n.children ? updateNode(n.children) : n.children,
+    }))
+    setItems(updateNode(items))
+    setDailyScore(s => (s ? { ...s, completedTasks: Math.max(0, s.completedTasks + (completed ? 1 : -1)) } : s))
+    fetch(`/api/tasks/${taskId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ completed }) })
+      .then(() => refreshDailyScore())
+      .catch(console.error)
+  }
+
   const toggleDeed = (deed: Item, completed: boolean) => {
     const tasks = deed.tasks || []
     if (tasks.length > 0) {
@@ -278,59 +306,42 @@ export default function DashboardPage() {
             </span>
           }
           title={
-            // The greeting is the page: oversized, tight-set, the name in gold on its own line.
-            // Sized from the card's own width (container units), so "Good afternoon,"
-            // always fits on one line whether or not the sidebar is open.
-            <Float delay={0.2} duration={10} amp={4} className="block w-full">
-            <span className="block w-full whitespace-nowrap leading-[1.02] tracking-[-0.025em] [container-type:inline-size]">
-              <span className="block text-parchment text-[clamp(1.25rem,10.5cqi,6.5rem)]">
-                <RevealLines delay={80} fluid lines={[`${greeting},`]} />
-              </span>
-              <span className="block min-h-[1.02em] italic text-gold text-[clamp(1.25rem,10.5cqi,6.5rem)]">
-                {userLoaded && <RevealLines delay={220} fluid lines={[firstName ? `${firstName}.` : 'friend.']} />}
-              </span>
+            // one calm line: the greeting with the name in the accent colour
+            <span className="block text-[clamp(1.75rem,3.6vw,2.75rem)] leading-tight tracking-[-0.02em] text-parchment">
+              {greeting}, <span className="text-gold">{userLoaded ? (firstName || 'friend') : '\u00a0'}</span>.
             </span>
-            </Float>
           }
           description={
-            <span className="font-mono text-mono uppercase tracking-[0.18em] text-parchment/50">
-              Build{' '}
-              <WordRotator
-                className="font-semibold normal-case tracking-normal text-gold"
-                words={[
-                  'discipline', 'momentum', 'clarity', 'faith', 'streaks',
-                  'consistency', 'purpose', 'courage', 'focus', 'gratitude',
-                  'patience', 'strength',
-                ]}
-              />{' '}
-              one day at a time
+            <span className="text-body text-parchment/60">
+              {todayTotal === 0
+                ? 'Nothing planned for today yet.'
+                : doneToday >= todayTotal
+                  ? 'Every deed for today is done.'
+                  : `${todayTotal - doneToday} of ${todayTotal} deeds left today.`}
             </span>
           }
           actions={
-            <>
-              <Button variant="ghost" onClick={() => router.push('/year')} data-cursor="See the whole year">
-                Open the full year
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <Button variant="primary" onClick={() => router.push(dayHref)} data-cursor="Sketch the day">
-                Plan today
-              </Button>
-            </>
+            <Button variant="primary" onClick={() => router.push(dayHref)}>
+              Plan today
+            </Button>
           }
         />
       </div>
 
-      {/* ── 2. The instrument: work clock + today's progress + next up ── */}
-      <Section id="today" title="Today">
-        <Panel className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8 lg:gap-12">
+      {/* ── 2 + 3. Today: the deeds list leads on wide screens; the progress column sits beside it
+           (on phones the short progress strip comes first, then the list) ── */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <Section id="today" title="Progress" className="lg:col-start-2 lg:row-start-1">
+        <Panel className="grid items-center gap-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8 lg:grid-cols-1 lg:gap-6">
           {/* The signature instrument — a live work clock: today's ring around
               the dial, the real local time on the hands, and the day number +
               alignment as watch complications. A tap opens the full year. */}
-          <Float delay={0.3} duration={9} amp={4} className="justify-self-center">
+          {/* the clock is a desktop/tablet ornament; on phones the numbers below are enough */}
+          <div className="hidden justify-self-center sm:block">
             <div data-cursor="Open the full year">
               <div className="hidden lg:block">
                 <WorkClock
-                  size={200}
+                  size={168}
                   progress={deedsPct}
                   dayLabel={String(dayOfYear).padStart(3, '0')}
                   primary={String(Math.round(alignment))}
@@ -349,7 +360,7 @@ export default function DashboardPage() {
                 />
               </div>
             </div>
-          </Float>
+          </div>
 
           <div className="min-w-0 space-y-6">
             <div className="space-y-3">
@@ -412,14 +423,14 @@ export default function DashboardPage() {
         </Panel>
       </Section>
 
-      {/* ── 3. Today's deeds: numbered index ── */}
       <Section
         id="deeds"
+        className="lg:col-start-1 lg:row-start-1"
         title="Today's deeds"
         action={
           <>
-            {todayDeeds.length > 0 && (
-              <Badge tone={doneGoals === todayDeeds.length ? 'moss' : 'gold'}>{doneGoals}/{todayDeeds.length} done</Badge>
+            {todayTotal > 0 && (
+              <Badge tone={doneToday >= todayTotal ? 'moss' : 'gold'}>{doneToday}/{todayTotal} done</Badge>
             )}
             <Button variant="ghost" size="sm" onClick={() => router.push(dayHref)} data-cursor="Open today">
               Open day
@@ -428,10 +439,45 @@ export default function DashboardPage() {
           </>
         }
       >
-        {todayDeeds.length > 0 ? (
+        {todayTasks.length > 0 ? (
           <Panel padded={false} className="py-1 sm:py-2">
             <ul>
-              {todayDeeds.slice(0, 6).map((deed, i) => {
+              {todayTasks.slice(0, 10).map((t) => (
+                <li key={t.id} className="border-b border-parchment/[0.06] last:border-b-0">
+                  <div className="flex min-h-14 items-center gap-3 px-3 py-1.5 sm:px-5 pointer-fine:min-h-12">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={!!t.completed}
+                      aria-label={`Mark ${t.title} ${t.completed ? 'not done' : 'done'}`}
+                      onClick={() => toggleTask(t.id, !t.completed)}
+                      className="-mx-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 pointer-fine:h-9 pointer-fine:w-9"
+                    >
+                      <span aria-hidden="true" className={cx('flex h-5 w-5 items-center justify-center rounded-md border transition-colors duration-200', t.completed ? 'border-moss bg-moss text-ink' : 'border-parchment/25 hover:border-gold')}>
+                        {t.completed && <Check className="h-3.5 w-3.5" strokeWidth={2.75} />}
+                      </span>
+                    </button>
+                    <span className={cx('min-w-0 flex-1 break-words text-body', t.completed ? 'text-parchment/40 line-through' : 'text-parchment')}>
+                      {t.isImportant && <Star aria-hidden="true" className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px fill-gold text-gold" />}
+                      {t.title}
+                    </span>
+                    <span className="shrink-0 font-mono text-mono tabular-nums text-parchment/45">
+                      {t.startTime ? format(new Date(t.startTime), 'HH:mm') : 'Any time'}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {todayTasks.length > 10 && (
+              <button type="button" onClick={() => router.push(dayHref)} className="flex w-full items-center justify-center gap-1.5 border-t border-parchment/[0.06] py-3 text-sm text-parchment/60 transition-colors hover:text-gold">
+                {todayTasks.length - 10} more today <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </Panel>
+        ) : todayDeeds.length > 0 ? (
+          <Panel padded={false} className="py-1 sm:py-2">
+            <ul>
+              {todayDeeds.slice(0, 8).map((deed, i) => {
                 const pct = completionMap[deed.id] || 0
                 const done = pct >= 100
                 return (
@@ -492,14 +538,8 @@ export default function DashboardPage() {
         )}
 
         {/* Ambient deeds ticker */}
-        <Marquee duration={36} className="mt-4 py-2">
-          <span className="mx-6 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.18em] text-parchment/35">
-            {todayDeeds.length > 0
-              ? todayDeeds.slice(0, 8).map(d => `${d.title} ✦`).join('  ')
-              : 'Consistency compounds ✦ Small deeds, every day ✦ Inchstone ✦'}
-          </span>
-        </Marquee>
       </Section>
+      </div>
 
       {/* ── 4. Ledger: the standing figures ── */}
       <Section id="ledger" title="Ledger">

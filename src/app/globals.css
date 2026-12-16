@@ -297,84 +297,68 @@ html[data-palette] .page-head .hero-orb:nth-child(2) { background: rgb(var(--vol
   html[data-palette] .page-head::before { animation: none; }
 }
 
-/* ── BLOOM — the default mood since Dec 2026 (lib/palette.ts) ──
-   Saffron and hot pink on deep plum, mint for done, coral for late; on paper it turns into
-   burnt orange and magenta on warm cream. Text colours keep at least 4.5:1 on their page. */
-html[data-palette='bloom'] {
-  --ink: #fff7f0; --ink-rgb: 255 247 240;
-  --parchment: #1f1233; --parchment-rgb: 31 18 51;
-  --bg: #fff7f0; --fg: #1f1233; --fg-rgb: 31 18 51;
-  --surface: rgba(255, 255, 255, 0.66);
+/* ── MIDNIGHT — the default mood since 16 Dec 2026 (lib/palette.ts) ──
+   Calm and clear: near-black surfaces, one mint accent for actions and progress, soft grey
+   text; light mode is clean white with deep green. No glows, no gradients, no spinning edges:
+   colour is kept for meaning (action, done, late). Text colours keep at least 4.5:1. */
+html[data-palette='midnight'] {
+  --ink: #f6f7f9; --ink-rgb: 246 247 249;
+  --parchment: #0f1115; --parchment-rgb: 15 17 21;
+  --bg: #f6f7f9; --fg: #0f1115; --fg-rgb: 15 17 21;
+  --surface: #ffffff;
   --surface-solid: #ffffff;
-  --mist: rgba(31, 18, 51, 0.07);
-  --mist-solid: #f8ece4; --mist-solid-rgb: 248 236 228;
-  --glass: rgba(31, 18, 51, 0.03);
-  --glass-border: rgba(31, 18, 51, 0.12);
-  --glass-strong: rgba(255, 251, 247, 0.95);
-  --gold: #c2410c; --gold-rgb: 194 65 12;
-  --gold-dim: #9a3412; --gold-dim-rgb: 154 52 18;
-  --gold-glow-rgb: 251 146 60;
-  --ember: #d1123f; --ember-rgb: 209 18 63;
-  --moss: #047857; --moss-rgb: 4 120 87;
-  --volt-rgb: 190 24 130;
-  --shadow-rgb: 90 20 60;
+  --mist: rgba(15, 17, 21, 0.05);
+  --mist-solid: #eef0f3; --mist-solid-rgb: 238 240 243;
+  --glass: #ffffff;
+  --glass-border: rgba(15, 17, 21, 0.09);
+  --glass-strong: rgba(255, 255, 255, 0.97);
+  --gold: #0a7f58; --gold-rgb: 10 127 88;
+  --gold-dim: #086447; --gold-dim-rgb: 8 100 71;
+  --gold-glow-rgb: 10 127 88;
+  --ember: #d92d2d; --ember-rgb: 217 45 45;
+  --moss: #0a7f58; --moss-rgb: 10 127 88;
+  --volt-rgb: 10 127 88;
+  --shadow-rgb: 15 17 21;
 }
-html.dark[data-palette='bloom'] {
-  --ink: #140a24; --ink-rgb: 20 10 36;
-  --parchment: #fdf4ff; --parchment-rgb: 253 244 255;
-  --gold: #ffb627; --gold-rgb: 255 182 39;
-  --gold-dim: #e0912a; --gold-dim-rgb: 224 145 42;
-  --gold-glow-rgb: 255 210 120;
-  --ember: #ff5a5f; --ember-rgb: 255 90 95;
-  --moss: #2ee6a6; --moss-rgb: 46 230 166;
-  --volt-rgb: 255 77 141;
-  --bg: #140a24; --fg: #fdf4ff; --fg-rgb: 253 244 255;
-  --surface: rgba(32, 18, 54, 0.62);
-  --surface-solid: #1e1233;
-  --mist: rgb(253 244 255 / 0.08);
-  --mist-solid: #24163d; --mist-solid-rgb: 36 22 61;
-  --glass: rgb(253 244 255 / 0.04);
-  --glass-border: rgb(253 244 255 / 0.1);
-  --glass-strong: rgba(20, 10, 36, 0.92);
-  --dialog-rgb: 30 18 51;
+html.dark[data-palette='midnight'] {
+  --ink: #0b0d10; --ink-rgb: 11 13 16;
+  --parchment: #e8eaed; --parchment-rgb: 232 234 237;
+  --gold: #3ddc97; --gold-rgb: 61 220 151;
+  --gold-dim: #2bb57b; --gold-dim-rgb: 43 181 123;
+  --gold-glow-rgb: 61 220 151;
+  --ember: #ff6b6b; --ember-rgb: 255 107 107;
+  --moss: #3ddc97; --moss-rgb: 61 220 151;
+  --volt-rgb: 61 220 151;
+  --bg: #0b0d10; --fg: #e8eaed; --fg-rgb: 232 234 237;
+  --surface: #14171c;
+  --surface-solid: #14171c;
+  --mist: rgb(232 234 237 / 0.06);
+  --mist-solid: #1a1e24; --mist-solid-rgb: 26 30 36;
+  --glass: #14171c;
+  --glass-border: rgb(232 234 237 / 0.08);
+  --glass-strong: rgba(14, 16, 20, 0.97);
+  --dialog-rgb: 20 23 28;
   --shadow-rgb: 0 0 0;
 }
 
-/* the sky behind every page: a saffron sun top right, a pink dusk bottom left, a mint glint */
-html[data-palette='bloom']:root .app-overlay {
-  background:
-    radial-gradient(55% 45% at 90% 0%, rgb(var(--gold-rgb) / 0.16), transparent 70%),
-    radial-gradient(50% 45% at 0% 100%, rgb(var(--volt-rgb) / 0.16), transparent 70%),
-    radial-gradient(30% 30% at 50% 60%, rgb(var(--moss-rgb) / 0.05), transparent 70%),
-    linear-gradient(180deg, rgb(var(--ink-rgb) / 0.9) 0%, rgb(var(--ink-rgb) / 0.8) 40%, rgb(var(--ink-rgb) / 0.95) 100%);
-}
-
-/* primary fills run saffron into pink; on paper burnt orange into magenta */
-html[data-palette='bloom'] .bg-gold,
-html[data-palette='bloom'] .hover\:bg-gold:hover {
-  background-image: linear-gradient(120deg, rgb(var(--gold-rgb)) 0%, rgb(var(--volt-rgb)) 100%);
-}
-html.dark[data-palette='bloom'] .bg-gold {
-  box-shadow: 0 0 26px rgb(var(--volt-rgb) / 0.32), 0 0 2px rgb(var(--gold-rgb) / 0.8);
-}
-
-/* the gold words inside big headings glow as a gradient */
-/* painted only on the innermost text: a gradient clipped on an outer element paints the
-   letters where they started, so letters that move (reveal, ripple) left a ghost copy behind */
-html[data-palette='bloom'] :is(h1, h2, .font-display) .text-gold:not(:has(*)),
-html[data-palette='bloom'] :is(h1, h2, .font-display) .text-gold *:not(:has(*)),
-html[data-palette='bloom'] :is(h1, h2).text-gold:not(:has(*)) {
-  background-image: linear-gradient(100deg, rgb(var(--gold-rgb)) 10%, rgb(var(--volt-rgb)) 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-}
-
-/* the turning page-head edge takes all three Bloom colours */
-html[data-palette='bloom'] .page-head::before {
-  background: conic-gradient(from var(--volt-angle, 0deg), rgb(var(--gold-rgb) / 0.9), rgb(var(--volt-rgb) / 0.8), rgb(var(--moss-rgb) / 0.6), rgb(var(--gold-rgb) / 0.9));
-}
+/* calm: one flat backdrop, no breathing hue, no neon, nothing floating
+   (written as html:root[...] so they outrank the older neon rules for every palette) */
+html:root[data-palette='midnight'] .app-overlay { background: rgb(var(--ink-rgb)); animation: none; filter: none; }
+html:root[data-palette='midnight'] .app-shell,
+html:root.dark[data-palette='midnight'] .app-shell { background: rgb(var(--ink-rgb)); }
+html:root[data-palette='midnight'] :is(.text-gold, .text-moss, .text-ember, .text-lit),
+html:root.dark[data-palette='midnight'] :is(.text-gold, .text-moss, .text-ember, .text-lit) { text-shadow: none; }
+html:root[data-palette='midnight'] .bg-gold,
+html:root.dark[data-palette='midnight'] .bg-gold { background-image: none; box-shadow: none; }
+html:root[data-palette='midnight'] .floaty { animation: none; transform: none; }
+html:root[data-palette='midnight'] :is(.card, .glass, .glass-gold, [data-fx])::before { content: none; }
+/* structure lines are neutral hairlines; green is kept for meaning (action, selected, done) */
+html:root[data-palette='midnight'] :is(.border-gold\/10, .border-gold\/15, .border-gold\/20, .border-gold\/25, .border-gold-dim\/25) { border-color: rgb(var(--parchment-rgb) / 0.09); }
+html:root[data-palette='midnight'] :is(.divide-gold\/10, .divide-gold\/15) > * + * { border-color: rgb(var(--parchment-rgb) / 0.07); }
+html[data-palette='midnight'] .page-head::before { content: none; }
+html[data-palette='midnight'] .hero-orb { display: none; }
+html[data-palette='midnight'] .page-head { border-color: rgb(var(--parchment-rgb) / 0.08); }
+html[data-palette='midnight'] ::selection { background: rgb(var(--gold-rgb) / 0.25); }
 
 /* labels: the mono family is now the clean sans with even figures (the typewriter look is retired) */
 .font-mono { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }

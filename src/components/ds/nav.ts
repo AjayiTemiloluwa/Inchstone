@@ -31,37 +31,33 @@ export interface NavGroup {
   links: NavLink[]
 }
 
+// Three sections, each a clear job (Dec 2026 tidy-up): what to do now, what you're aiming
+// for, and the rest of life. Fewer headings, so every page fits without scrolling.
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Today',
+    label: 'Daily',
     links: [
-      { name: 'Dashboard', short: 'Home', href: '/dashboard', icon: Home, hint: 'Your home base', desc: 'Today at a glance' },
-      { name: 'This Week', short: 'Week', href: '/week', icon: CalendarRange, hint: 'Seven days at a glance', desc: 'Plan and review the current week' },
-      { name: 'Calendar', href: '/calendar', icon: CalendarDays, hint: 'Mark the days', desc: 'Every day, month by month' },
+      { name: 'Home', short: 'Home', href: '/dashboard', icon: Home, hint: 'What to do today', desc: 'Today at a glance' },
+      { name: 'This week', short: 'Week', href: '/week', icon: CalendarRange, hint: 'Seven days at a glance', desc: 'Plan and review the current week' },
+      { name: 'Calendar', href: '/calendar', icon: CalendarDays, hint: 'Every day, month by month', desc: 'Every day, month by month' },
     ],
   },
   {
-    label: 'Plan',
+    label: 'Goals',
     links: [
-      { name: 'Year View', short: 'Year', href: '/year', icon: Calendar, hint: 'The long view', desc: 'Quarters, months and habits for the year' },
-      { name: 'Long-Term', href: '/plans', icon: Target, hint: 'Dream in decades', desc: 'Goals across months, years and decades' },
-      { name: 'Challenge', href: '/challenge', icon: FlaskConical, hint: 'Fill the bottles', desc: 'Challenge bottles filled from reflections' },
+      { name: 'Year', short: 'Year', href: '/year', icon: Calendar, hint: 'The year at a glance', desc: 'Quarters, months and habits for the year' },
+      { name: 'Long-term', href: '/plans', icon: Target, hint: 'Goals for years ahead', desc: 'Goals across months, years and decades' },
+      { name: 'Challenges', href: '/challenge', icon: FlaskConical, hint: 'Bottles, applications, learning', desc: 'Challenge bottles, applications and learning' },
     ],
   },
   {
-    label: 'Money',
-    links: [{ name: 'Finance', href: '/finance', icon: DollarSign, hint: 'Count your coins', desc: 'Purses, budgets and transactions' }],
-  },
-  {
-    label: 'People & notes',
+    label: 'Life',
     links: [
-      { name: 'Partners', href: '/partners', icon: Users, hint: 'Your people', desc: 'Accountability partners and messages' },
-      { name: 'Notes', href: '/notes', icon: FileText, hint: 'Write it down', desc: 'Notes and journal entries' },
+      { name: 'Finance', href: '/finance', icon: DollarSign, hint: 'Money in and out', desc: 'Purses, budgets and transactions' },
+      { name: 'Notes', href: '/notes', icon: FileText, hint: 'Notes and journal', desc: 'Notes and journal entries' },
+      { name: 'Partners', href: '/partners', icon: Users, hint: 'Your accountability people', desc: 'Accountability partners and messages' },
+      { name: 'Reports', href: '/reports', icon: BarChart3, hint: 'How you are doing', desc: 'Progress reports and analytics' },
     ],
-  },
-  {
-    label: 'Insight',
-    links: [{ name: 'Reports', href: '/reports', icon: BarChart3, hint: 'See the patterns', desc: 'Progress reports and analytics' }],
   },
 ]
 
@@ -75,13 +71,13 @@ export const MOBILE_TABS = ['/dashboard', '/calendar', '/finance']
 
 /** Pages reached by drilling down, which are not in the nav. */
 const DRILL_TITLES: Record<string, { title: string; group: string }> = {
-  day: { title: 'Day', group: 'Today' },
-  week: { title: 'Week', group: 'Today' },
-  month: { title: 'Month', group: 'Plan' },
-  quarter: { title: 'Quarter', group: 'Plan' },
-  goal: { title: 'Goal', group: 'Plan' },
-  transactions: { title: 'Transactions', group: 'Money' },
-  reviews: { title: 'Reviews', group: 'Insight' },
+  day: { title: 'Day', group: 'Daily' },
+  week: { title: 'Week', group: 'Daily' },
+  month: { title: 'Month', group: 'Goals' },
+  quarter: { title: 'Quarter', group: 'Goals' },
+  goal: { title: 'Goal', group: 'Goals' },
+  transactions: { title: 'Transactions', group: 'Life' },
+  reviews: { title: 'Reviews', group: 'Life' },
 }
 
 export function isNavActive(pathname: string, href: string): boolean {

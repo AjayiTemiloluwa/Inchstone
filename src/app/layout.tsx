@@ -4,8 +4,6 @@ import { ClerkProvider } from '@clerk/nextjs'
 import Script from 'next/script'
 import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { OfflineSync } from '@/components/ui/OfflineSync'
-import { CursorGlow } from '@/components/ui/CursorGlow'
-import ScrollEffects from '@/components/ui/ScrollEffects'
 import "./globals.css";
 
 // Type system: Playfair Display for titles (with its real italic, not a
@@ -80,19 +78,17 @@ export default function RootLayout({
                   // Palette — the colour mood (lib/palette.ts); classic has no attribute.
                   try {
                     var palette = localStorage.getItem('inchstone-palette');
-                    // Bloom arrives as the new look: once per device, anyone on the old default
-                    // (classic, or never chosen) moves to it and an old accent mix is cleared.
-                    // After that every choice in Settings is respected, classic included.
-                    if (!localStorage.getItem('inchstone-bloom')) {
-                      if (!palette || palette === 'classic') {
-                        palette = 'bloom';
-                        localStorage.setItem('inchstone-palette', 'bloom');
-                        localStorage.removeItem('inchstone-accent');
-                        localStorage.removeItem('inchstone-accent-vars');
-                      }
-                      localStorage.setItem('inchstone-bloom', '1');
+                    // Midnight arrives as the new look (16 Dec 2026): once per device everyone moves
+                    // to it and an old accent mix is cleared, so no leftover colour fights it.
+                    // After that every choice in Settings is respected. Bloom was retired.
+                    if (!localStorage.getItem('inchstone-midnight')) {
+                      palette = 'midnight';
+                      localStorage.setItem('inchstone-palette', 'midnight');
+                      localStorage.removeItem('inchstone-accent');
+                      localStorage.removeItem('inchstone-accent-vars');
+                      localStorage.setItem('inchstone-midnight', '1');
                     }
-                    if (!palette) palette = 'bloom';
+                    if (!palette || palette === 'bloom') palette = 'midnight';
                     if (palette !== 'classic') document.documentElement.setAttribute('data-palette', palette);
                   } catch (e) {}
                   // Accent — replay the stored --gold* mix before first paint, so a
@@ -140,8 +136,6 @@ export default function RootLayout({
           />
           <InstallPrompt />
           <OfflineSync />
-          <CursorGlow />
-          <ScrollEffects />
           {children}
         </body>
       </html>

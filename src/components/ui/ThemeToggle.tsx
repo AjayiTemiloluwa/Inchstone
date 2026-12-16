@@ -23,7 +23,7 @@ export function applyTheme(next: boolean) {
   document.documentElement.classList.toggle('dark', next)
   try { localStorage.setItem('theme', next ? 'dark' : 'light') } catch { /* ignore */ }
   const meta = document.querySelector('meta[name="theme-color"]')
-  meta?.setAttribute('content', next ? '#0A0908' : '#F6F1E7')
+  meta?.setAttribute('content', next ? '#0B0D10' : '#F6F7F9')
   applyStoredAccent()
 }
 

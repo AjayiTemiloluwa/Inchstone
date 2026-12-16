@@ -1,7 +1,7 @@
 /**
  * Palette — the app's whole colour mood, one level above the accent.
  *
- *   bloom     the default: saffron and hot pink on deep plum, mint and coral
+ *   midnight  the default: near-black with one mint accent; white and deep green by day
  *   classic   Inchstone's own ink + brass (the stylesheet's :root / .dark)
  *   voltage   neon green, hot pink, lilac
  *   pulse     neon magenta, electric blue, signal green
@@ -18,7 +18,7 @@
 
 export const PALETTE_STORAGE_KEY = 'inchstone-palette'
 
-export type PaletteId = 'bloom' | 'classic' | 'voltage' | 'pulse' | 'aurora'
+export type PaletteId = 'midnight' | 'classic' | 'voltage' | 'pulse' | 'aurora'
 
 export type Palette = {
   id: PaletteId
@@ -29,14 +29,14 @@ export type Palette = {
 }
 
 export const PALETTES: Palette[] = [
-  { id: 'bloom', name: 'Bloom', hint: 'Saffron and hot pink on deep plum, the new Inchstone', swatch: ['#140a24', '#ffb627', '#ff4d8d', '#2ee6a6'] },
+  { id: 'midnight', name: 'Midnight', hint: 'Calm near-black with one mint accent, the new Inchstone', swatch: ['#0b0d10', '#14171c', '#3ddc97', '#e8eaed'] },
   { id: 'classic', name: 'Classic', hint: 'Ink and brass, the original Inchstone look', swatch: ['#0a0908', '#b8935a', '#7a3b2e', '#4a5d45'] },
   { id: 'voltage', name: 'Voltage', hint: 'Neon green with hot pink and lilac', swatch: ['#0a0c0b', '#c6ff3d', '#ff4d8d', '#b98bff'] },
   { id: 'pulse', name: 'Pulse', hint: 'Neon magenta with electric blue', swatch: ['#0b0912', '#ff3df2', '#3dd8ff', '#3dff8f'] },
   { id: 'aurora', name: 'Aurora', hint: 'Electric cyan with violet and lime', swatch: ['#060a0f', '#3de8ff', '#a06bff', '#9bff4a'] },
 ]
 
-export const DEFAULT_PALETTE: PaletteId = 'bloom'
+export const DEFAULT_PALETTE: PaletteId = 'midnight'
 
 const isPalette = (v: unknown): v is PaletteId => PALETTES.some((p) => p.id === v)
 
