@@ -53,7 +53,7 @@ export function Topbar() {
               <ChevronRight aria-hidden className="hidden h-3.5 w-3.5 shrink-0 text-parchment/25 sm:block" />
             </>
           )}
-          <span aria-current="page" className="truncate text-[14px] font-semibold text-parchment">{title}</span>
+          <span aria-current="page" className="truncate py-0.5 text-[14px] font-semibold leading-[1.3] text-parchment">{title}</span>
         </nav>
       </div>
 
@@ -69,7 +69,7 @@ export function Topbar() {
       </button>
 
       {/* Right */}
-      <div className="flex flex-1 items-center justify-end gap-1">
+      <div className="flex shrink-0 items-center justify-end gap-0.5 sm:flex-1 sm:gap-1">
         <button type="button" onClick={openCommand} aria-label="Search" className={`${iconBtn} lg:hidden`}>
           <Search className="h-[18px] w-[18px]" strokeWidth={1.7} />
         </button>
@@ -79,11 +79,12 @@ export function Topbar() {
           <span className="hidden sm:inline">Ask AI</span>
         </button>
         {game && <MomentumChip />}
-        <YearPickerChip />
+        {/* phones: the year lives on the Year page; the bar keeps only what fits */}
+        <span className="hidden sm:flex"><YearPickerChip /></span>
         <NotificationBell />
-        <PaintDrops className={iconBtn} />
+        <PaintDrops className={`${iconBtn} max-sm:!hidden`} />
         <ThemeToggle />
-        <span aria-hidden className="mx-1.5 h-5 w-px bg-parchment/10" />
+        <span aria-hidden className="mx-1.5 hidden h-5 w-px bg-parchment/10 sm:block" />
         <span className="flex h-8 w-8 shrink-0 items-center justify-center">
           <UserButton
             appearance={{

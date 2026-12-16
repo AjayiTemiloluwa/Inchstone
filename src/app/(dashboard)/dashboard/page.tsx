@@ -141,7 +141,11 @@ export default function DashboardPage() {
   const todayDeeds = flatItems.filter(
     i => i.layer === 5 && i.startDate && format(new Date(i.startDate), 'yyyy-MM-dd') === todayIso
   )
-  const doneToday = todayDeeds.filter(d => (completionMap[d.id] || 0) >= 100).length
+  const doneGoals = todayDeeds.filter(d => (completionMap[d.id] || 0) >= 100).length
+  // Today's numbers come from today's tasks (what the day page shows); older accounts that still
+  // keep deeds as dated goal items fall back to those until the score has loaded.
+  const todayTotal = dailyScore ? dailyScore.totalTasks : todayDeeds.length
+  const doneToday = dailyScore ? dailyScore.completedTasks : doneGoals
 
   // ── Next scheduled deed countdown ─────────────────────────────────
   // Scans every task across today's goals for the soonest scheduled deed
@@ -166,7 +170,7 @@ export default function DashboardPage() {
 
   const dayOfYear = differenceInDays(today, startOfYear(today)) + 1
   const alignment = dailyScore?.score ?? Math.round(totalCompletion)
-  const deedsPct = todayDeeds.length > 0 ? Math.round((doneToday / todayDeeds.length) * 100) : 0
+  const deedsPct = todayTotal > 0 ? Math.round((doneToday / todayTotal) * 100) : 0
   const yearPct = Math.round((dayOfYear / 365) * 100)
   const latestNudge = nudges[0]
   // First name, else the first word of the full name, the username or the
@@ -352,13 +356,13 @@ export default function DashboardPage() {
               <p className={EYEBROW}>Today&apos;s progress</p>
               <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="text-display leading-none text-parchment">
-                  <CountUp value={doneToday} duration={1100} format={n => `${Math.round(n)}/${todayDeeds.length}`} />
+                  <CountUp value={doneToday} duration={1100} format={n => `${Math.round(n)}/${todayTotal}`} />
                 </span>
                 <span className="text-body text-parchment/55">deeds done</span>
               </p>
               <Meter pct={deedsPct} tone="moss" />
               <p className="text-caption text-parchment/50">
-                {todayDeeds.length > 0
+                {todayTotal > 0
                   ? <><span className="font-mono tabular-nums">{deedsPct}%</span> of today&apos;s deeds complete</>
                   : 'Nothing set for today yet.'}
               </p>
@@ -415,7 +419,7 @@ export default function DashboardPage() {
         action={
           <>
             {todayDeeds.length > 0 && (
-              <Badge tone={doneToday === todayDeeds.length ? 'moss' : 'gold'}>{doneToday}/{todayDeeds.length} done</Badge>
+              <Badge tone={doneGoals === todayDeeds.length ? 'moss' : 'gold'}>{doneGoals}/{todayDeeds.length} done</Badge>
             )}
             <Button variant="ghost" size="sm" onClick={() => router.push(dayHref)} data-cursor="Open today">
               Open day

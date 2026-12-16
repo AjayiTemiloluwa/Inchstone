@@ -12,9 +12,14 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
 
+const devAsUser = process.env.NODE_ENV !== 'production' && !!process.env.INCH_DEV_AS_USER
+
 const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(__dirname),
+    // LOCAL DEVELOPMENT ONLY: view the signed-in pages on a database branch without Clerk keys.
+    // Needs INCH_DEV_AS_USER, and is ignored by every production build (Vercel included).
+    ...(devAsUser ? { resolveAlias: { '@clerk/nextjs/server': './dev/clerk-stub/server.ts', '@clerk/nextjs': './dev/clerk-stub/client.tsx' } } : {}),
   },
   allowedDevOrigins: ['192.168.1.70'],
   async headers() {

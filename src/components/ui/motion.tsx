@@ -374,31 +374,30 @@ export function Scramble({
     if (!inView) return
     if (prefersReducedMotion()) { setOut(text); return }
 
-    let frame = 0
+    // Driven by elapsed time, not by frames: a throttled or busy tab skips frames, and the old
+    // frame counter could stop with random characters on screen. The real text always lands.
     let raf = 0
-    let last = 0
+    const t0 = performance.now()
     const queue = text.split('').map((ch, i) => ({
       ch,
       start: i * 2,
       end: i * 2 + 8 + Math.floor(Math.random() * 12),
     }))
+    const last = Math.max(...queue.map((q) => q.end), 1)
 
     const tick = (t: number) => {
-      if (t - last < speed) { raf = requestAnimationFrame(tick); return }
-      last = t
-      frame++
-      let done = 0
-      const next = queue.map(q => {
-        if (frame >= q.end) { done++; return q.ch }
-        if (frame < q.start) return ''
-        return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)]
-      }).join('')
-      setOut(next)
-      if (done < queue.length) raf = requestAnimationFrame(tick)
-      else setOut(text)
+      const frame = Math.floor((t - t0) / speed)
+      if (frame >= last) return setOut(text)
+      setOut(queue.map((q) => (frame >= q.end ? q.ch : frame < q.start ? '' : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)])).join(''))
+      raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    const safety = window.setTimeout(() => setOut(text), last * speed + 400)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(safety)
+      setOut(text)
+    }
   }, [inView, text, speed])
 
   return (

@@ -206,7 +206,7 @@ export function WorkClock({
           y={cx - size * 0.3}
           textAnchor="middle"
           style={{ fill: 'rgb(var(--fg-rgb) / 0.6)' }}
-          fontFamily="var(--font-mono), monospace"
+          fontFamily="var(--font-sans), monospace"
           fontSize={size * 0.06}
         >
           {dayLabel}
@@ -217,7 +217,7 @@ export function WorkClock({
           x={cx}
           y={cx + size * 0.13}
           textAnchor="middle"
-          fontFamily="var(--font-mono), monospace"
+          fontFamily="var(--font-sans), monospace"
           fontWeight={700}
           fontSize={size * 0.115}
           style={{ fill: 'rgb(var(--gold-rgb))', fontVariantNumeric: 'tabular-nums' }}
@@ -231,7 +231,7 @@ export function WorkClock({
           y={cx + size * 0.21}
           textAnchor="middle"
           style={{ fill: 'rgb(var(--fg-rgb) / 0.55)' }}
-          fontFamily="var(--font-mono), monospace"
+          fontFamily="var(--font-sans), monospace"
           fontSize={size * 0.048}
           letterSpacing="0.08em"
         >
