@@ -86,7 +86,16 @@ export function isNavActive(pathname: string, href: string): boolean {
 }
 
 /** Title and group for the current route, for the top bar. */
+const CHALLENGE_ROOMS: Record<string, string> = {
+  '/challenge/applications': 'Application Tracker',
+  '/challenge/opportunities': 'Opportunity Scout',
+  '/challenge/learning': 'Learning Lab',
+}
+
 export function routeMeta(pathname: string): { title: string; group?: string } {
+  // a Challenge room shows its own name, not just "Challenges"
+  const room = Object.keys(CHALLENGE_ROOMS).find((h) => isNavActive(pathname, h))
+  if (room) return { title: CHALLENGE_ROOMS[room], group: 'Challenges' }
   for (const g of NAV_GROUPS) {
     const hit = g.links.find((l) => isNavActive(pathname, l.href))
     if (hit) return { title: hit.name, group: g.label }

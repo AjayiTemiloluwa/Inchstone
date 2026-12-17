@@ -73,8 +73,9 @@ export function Topbar() {
         <button type="button" onClick={openCommand} aria-label="Search" className={`${iconBtn} lg:hidden`}>
           <Search className="h-[18px] w-[18px]" strokeWidth={1.7} />
         </button>
+        {/* phones and tablets have the assistant in the dock, so the bar doesn't repeat it */}
         <button type="button" onClick={openAssistant} aria-label="Ask AI"
-          className="flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-parchment/70 transition-colors hover:bg-parchment/[0.06] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 sm:px-2.5">
+          className="hidden h-8 shrink-0 lg:flex items-center gap-1.5 rounded-lg px-2 text-[13px] font-medium text-parchment/70 transition-colors hover:bg-parchment/[0.06] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 sm:px-2.5">
           <Sparkles className="h-4 w-4 text-gold" strokeWidth={1.8} aria-hidden />
           <span className="hidden sm:inline">Ask AI</span>
         </button>
