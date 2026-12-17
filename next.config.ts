@@ -21,6 +21,20 @@ const nextConfig: NextConfig = {
     // Needs INCH_DEV_AS_USER, and is ignored by every production build (Vercel included).
     ...(devAsUser ? { resolveAlias: { '@clerk/nextjs/server': './dev/clerk-stub/server.ts', '@clerk/nextjs': './dev/clerk-stub/client.tsx' } } : {}),
   },
+  // The same stand-in for `next dev --webpack` (Turbopack dev on this Windows machine has leaked
+  // thousands of worker processes, so local checks run on webpack).
+  ...(devAsUser
+    ? {
+        webpack: (config: { resolve: { alias: Record<string, string> } }) => {
+          config.resolve.alias = {
+            ...config.resolve.alias,
+            '@clerk/nextjs/server$': path.resolve(__dirname, 'dev/clerk-stub/server.ts'),
+            '@clerk/nextjs$': path.resolve(__dirname, 'dev/clerk-stub/client.tsx'),
+          }
+          return config
+        },
+      }
+    : {}),
   allowedDevOrigins: ['192.168.1.70'],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
