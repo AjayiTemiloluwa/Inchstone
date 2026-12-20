@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
+import { useEffect, useState, useCallback, useRef, useMemo, useSyncExternalStore } from 'react'
+import { FinanceSheet as Sheet } from '@/components/finance/FinanceSheet'
 import { PillTabs } from '@/components/watermelon/PillTabs'
 import { useHierarchyStore, Item, Task } from '@/stores/hierarchyStore'
 import { useRouter, useParams } from 'next/navigation'
@@ -30,6 +31,15 @@ import { matchByTitle, parseEditCommand, type QuickAdd } from '@/lib/schedule/qu
 import { dedupeGoogleEvents, withoutDeedMirrors } from '@/components/day/dedupe'
 import { tasksOnDay } from '@/components/day/dayTasks'
 import type { DayNote, DeedModalData, DeleteScope, GoogleEventView, NewDeedValues } from '@/components/day/types'
+
+/** Below Tailwind's `sm`: cards open as a bottom sheet instead of beside the clicked time. */
+const PHONE_QUERY = '(max-width: 639px)'
+const subscribePhone = (cb: () => void) => {
+  const mq = window.matchMedia(PHONE_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const minutesOfIso = (iso: string) => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes() }
 
 const RichNoteModal = dynamic(() => import('@/components/ui/RichNoteModal').then(mod => mod.RichNoteModal), { ssr: false })
 
@@ -73,8 +83,15 @@ export default function DayPage() {
   // Schedule v2: Inchstone calendar events, the quick-create range, an open
   // event card, drag results shown before the server confirms, and planning.
   const [localEvents, setLocalEvents] = useState<ScheduleEvent[]>([])
-  const [quick, setQuick] = useState<{ start: number; end: number } | null>(null)
+  // `at` is where the quick-create card was opened (minutes), so it stays put while you edit the times.
+  const [quick, setQuick] = useState<{ start: number; end: number; at: number } | null>(null)
   const [openEvent, setOpenEvent] = useState<ScheduleEvent | null>(null)
+  // Phones get the cards as a bottom sheet; wider screens get them beside the clicked time.
+  const isPhone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false)
+  // A deed to scroll to and flash (from ?focus=<id>, e.g. tapping a deed or its time on the dashboard).
+  const [focusId, setFocusId] = useState<string | null>(null)
+  // The full add form: brought into view and focused whenever it opens (Full form, Frog "Add", More options).
+  const addFormRef = useRef<HTMLDivElement>(null)
   const [retimed, setRetimed] = useState<Record<string, { startTime: string; endTime: string }>>({})
   const [planning, setPlanning] = useState(false)
 
@@ -713,6 +730,18 @@ export default function DayPage() {
     if (ok) setQuick(null)
   }
 
+  // Open the full form where you can see it: scroll it into view and put the cursor in it.
+  useEffect(() => {
+    if (!addingDeed) return
+    const id = window.requestAnimationFrame(() => {
+      const el = addFormRef.current
+      if (!el) return
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      el.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(id)
+  }, [addingDeed])
+
   /** "move gym to 7pm", "rename gym to workout", "delete gym", "done gym", "make gym weekly" … */
   const runInstruction = async (text: string): Promise<boolean | null> => {
     const cmd = parseEditCommand(text)
@@ -855,9 +884,48 @@ export default function DayPage() {
     return false
   }
 
+  // ?focus=<taskId>: show that deed. Timed deeds are scrolled to and flashed on the schedule;
+  // untimed ones open their details. The parameter is then removed so a refresh doesn't repeat it.
+  useEffect(() => {
+    if (loading) return
+    const id = new URLSearchParams(window.location.search).get('focus')
+    if (!id) return
+    const task = allTasks.find(t => t.id === id)
+    // next tick: the schedule has mounted (and scrolled to "now") before we move it to the deed
+    const tick = window.setTimeout(() => {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('focus')
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+      if (!task) return
+      if (task.startTime) { setViewMode('timeline'); setFocusId(id) } else handleOpenDeed(task)
+    }, 0)
+    return () => window.clearTimeout(tick)
+    // Once, after the day has loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading])
+
   if (loading) return <Loader label="Spinning the day slots…" routeKey="day" />
 
   const pillBtn = 'flex items-center gap-1.5 rounded-xl border px-3 py-2 sm:py-1.5 text-xs font-bold transition'
+
+  // The two cards the schedule opens. Beside the clicked time on wider screens, in a bottom sheet on phones.
+  const quickCard = (plain: boolean) => quick && (
+    <QuickCreate
+      key={`${quick.at}`}
+      plain={plain}
+      start={quick.start}
+      end={quick.end}
+      busy={savingDeed}
+      onChange={(a, b) => setQuick(q => (q ? { ...q, start: a, end: b } : q))}
+      onSubmit={submitQuick}
+      onMore={(_title, color) => { openAddDeed(hhmm(quick.start), hhmm(quick.end), color); setQuick(null) }}
+      onClose={() => setQuick(null)}
+    />
+  )
+  const eventCard = (plain: boolean) => openEvent && (
+    <EventCard ev={openEvent} plain={plain} onClose={() => setOpenEvent(null)}
+      onDelete={openEvent.source === 'inchstone' ? () => { void deleteEvent(openEvent) } : undefined} />
+  )
 
   return (
     <div className="space-y-5 sm:space-y-6 max-w-full pb-12 mx-auto 2xl:max-w-[1600px]">
@@ -879,7 +947,7 @@ export default function DayPage() {
 
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
               <PillTabs
                 label="Day view"
                 value={viewMode === 'table' ? 'table' : 'timeline'}
@@ -890,7 +958,7 @@ export default function DayPage() {
                 ]}
               />
               {nextScheduledDeed && (
-                <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-gold tabular-nums animate-fadeIn">
+                <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-gold tabular-nums animate-fadeIn">
                   <Activity className="w-3 h-3" />
                   next · {nextScheduledDeed.task.title.slice(0, 22)} · {compactCountdownLabel(nextScheduledDeed.parts)}
                 </span>
@@ -921,7 +989,7 @@ export default function DayPage() {
           </div>
 
           {addingDeed && (
-            <div className="rounded-2xl border border-gold/15 bg-surface-solid p-4 sm:p-5">
+            <div ref={addFormRef} className="scroll-mt-20 rounded-2xl border border-gold/15 bg-surface-solid p-4 sm:p-5">
               <AddDeedForm
                 initialStart={addPrefill.start}
                 initialEnd={addPrefill.end}
@@ -936,21 +1004,13 @@ export default function DayPage() {
             </div>
           )}
 
-          {quick && (
-            <QuickCreate
-              start={quick.start}
-              end={quick.end}
-              busy={savingDeed}
-              onChange={(a, b) => setQuick({ start: a, end: b })}
-              onSubmit={submitQuick}
-              onMore={(_title, color) => { openAddDeed(hhmm(quick.start), hhmm(quick.end), color); setQuick(null) }}
-              onClose={() => setQuick(null)}
-            />
-          )}
-          {openEvent && (
-            <EventCard ev={openEvent} onClose={() => setOpenEvent(null)}
-              onDelete={openEvent.source === 'inchstone' ? () => { void deleteEvent(openEvent) } : undefined} />
-          )}
+          {/* Phones: the schedule's cards slide up as a sheet (on wider screens they sit beside the time). */}
+          <Sheet open={isPhone && !!quick} onClose={() => setQuick(null)} title="New deed or event">
+            {isPhone && quickCard(true)}
+          </Sheet>
+          <Sheet open={isPhone && !!openEvent} onClose={() => setOpenEvent(null)} title="Event">
+            {isPhone && eventCard(true)}
+          </Sheet>
 
           {viewMode === 'timeline' ? (
             <>
@@ -968,7 +1028,9 @@ export default function DayPage() {
                 isToday={isTodayPage}
                 nowMs={countdownNow.getTime()}
                 pending={quick}
-                onCreate={(a, b) => { setOpenEvent(null); setQuick({ start: a, end: b }) }}
+                focusId={focusId}
+                popover={isPhone ? null : quick ? { at: quick.at, node: quickCard(false) } : openEvent ? { at: minutesOfIso(openEvent.startTime), node: eventCard(false) } : null}
+                onCreate={(a, b) => { setOpenEvent(null); setQuick({ start: a, end: b, at: a }) }}
                 onRetime={(t, a, b) => { void retimeTask(t, a, b) }}
                 onOpenTask={handleOpenDeed}
                 onOpenEvent={ev => { setQuick(null); setOpenEvent(ev) }}

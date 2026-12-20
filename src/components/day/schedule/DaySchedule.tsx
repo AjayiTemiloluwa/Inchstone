@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { Bell, Check, Repeat, Star } from 'lucide-react'
 import type { Task } from '@/stores/hierarchyStore'
 import { cx } from '@/components/ds'
@@ -16,6 +16,9 @@ import { deedCss } from '@/lib/deedColors'
  *   drag a deed's bottom edge  → change how long it runs
  *   tap a block                → open it
  *
+ * The card for a new range or an event (`popover`) opens beside the time it is about,
+ * inside the schedule, so it appears where you clicked. `focusId` scrolls to a deed and flashes it.
+ *
  * Overlapping blocks sit side by side (Google Calendar packing). Events from
  * Google and Inchstone are read-only blocks; deeds carry a tick box.
  */
@@ -30,6 +33,14 @@ export interface ScheduleEvent {
 
 export const HOUR_PX = 60
 const MIN_BLOCK = 15
+
+/** The nearest ancestor that scrolls the page (the app's <main>), or null for the window. */
+function pageScroller(from: HTMLElement): HTMLElement | null {
+  for (let n = from.parentElement; n; n = n.parentElement) {
+    if (n.scrollHeight > n.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return n
+  }
+  return null
+}
 
 const minutesOf = (iso: string) => {
   const d = new Date(iso)
@@ -51,6 +62,8 @@ export function DaySchedule({
   onOpenEvent,
   onToggle,
   pending,
+  popover,
+  focusId,
 }: {
   tasks: Task[]
   events: ScheduleEvent[]
@@ -63,11 +76,18 @@ export function DaySchedule({
   onToggle: (task: Task) => void
   /** A range being created (quick-create open): drawn as a ghost block. */
   pending?: { start: number; end: number } | null
+  /** A card to show beside a time (minutes from midnight), e.g. quick-create or an event's details. */
+  popover?: { at: number; node: ReactNode } | null
+  /** A deed to scroll to and briefly highlight (e.g. arriving from the dashboard). */
+  focusId?: string | null
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const grid = useRef<HTMLDivElement>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const touchTap = useRef(false)
+  // A tap that created something: swallow the browser's follow-up "click", which would otherwise
+  // land on the sheet that just slid up under the finger (stealing focus or pressing a button).
+  const swallowClick = useRef(false)
 
   const blocks = useMemo(() => {
     const spans = [
@@ -107,6 +127,36 @@ export function DaySchedule({
     // Only on mount / day change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isToday])
+
+  // Arriving with a deed to show: bring the schedule into view, scroll to the deed, flash it.
+  const [flash, setFlash] = useState<string | null>(null)
+  useEffect(() => {
+    if (!focusId) return
+    const hit = blocks.find((b) => b.item.task?.id === focusId)
+    const el = scroller.current
+    if (!hit || !el) return
+    // Put the deed in the middle of the schedule at once, then — once the cards above have
+    // settled — glide the page to it. (Two smooth scrolls at once cancel each other, and the
+    // page still grows for a moment while its cards load.)
+    el.scrollTo({ top: Math.max(0, (hit.item.start / 60) * HOUR_PX - el.clientHeight / 2 + 30), behavior: 'auto' })
+    const centre = (smooth: boolean) => {
+      const block = el.querySelector<HTMLElement>(`[data-task-id="${CSS.escape(focusId)}"]`)
+      if (!block) return
+      const page = pageScroller(el)
+      const box = page ? page.getBoundingClientRect() : { top: 0, height: window.innerHeight }
+      const r = block.getBoundingClientRect()
+      const off = r.top + r.height / 2 - (box.top + box.height / 2)
+      if (Math.abs(off) < 80) return
+      ;(page ?? window).scrollBy({ top: off, behavior: smooth ? 'smooth' : 'auto' })
+    }
+    const glide = window.setTimeout(() => centre(true), 350)
+    const settle = window.setTimeout(() => centre(true), 1300) // cards above may still have grown
+    setFlash(focusId)
+    const id = window.setTimeout(() => setFlash(null), 3200)
+    return () => { window.clearTimeout(glide); window.clearTimeout(settle); window.clearTimeout(id) }
+    // Only when a new deed is asked for.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusId])
 
   const minuteAt = (clientY: number) => {
     const rect = grid.current!.getBoundingClientRect()
@@ -153,6 +203,7 @@ export function DaySchedule({
       const a = Math.min(drag.from, drag.to)
       const b = Math.max(drag.from, drag.to)
       const [start, end] = b - a >= 15 ? [a, b] : [a, a + 60]
+      if (drag.pointerId < 0) swallowClick.current = true
       setDrag(null)
       onCreate(start, Math.min(24 * 60, end), (start / 60) * HOUR_PX)
       return
@@ -197,6 +248,7 @@ export function DaySchedule({
           onPointerMove={onGridMove}
           onPointerUp={onGridUp}
           onPointerCancel={() => setDrag(null)}
+          onTouchEnd={(e) => { if (swallowClick.current) { swallowClick.current = false; e.preventDefault() } }}
           role="grid"
           aria-label="Day schedule. Click an empty time to add a deed."
         >
@@ -240,7 +292,7 @@ export function DaySchedule({
             const tint = (a: number) => deedCss(t.color, { alpha: a, completed: t.completed })
             const blockStyle = { ...style, borderColor: tint(t.completed ? 0.25 : 0.4), background: tint(t.completed ? 0.07 : 0.15), ...(dragging ? { boxShadow: `0 12px 30px rgb(var(--shadow-rgb) / 0.4), 0 0 0 2px ${tint(0.7)}` } : {}) }
             return (
-              <div key={item.id} data-block role="button" tabIndex={0} style={blockStyle}
+              <div key={item.id} data-block data-task-id={t.id} role="button" tabIndex={0} style={blockStyle}
                 onPointerDown={(e) => startBlockDrag(e, t, item.start, item.end, 'move')}
                 onClick={(e) => { if (e.detail === 0 || touchTap.current) { touchTap.current = false; onOpenTask(t) } }}
                 onKeyDown={(e) => { if (e.key === 'Enter') onOpenTask(t) }}
@@ -249,6 +301,7 @@ export function DaySchedule({
                   'pointer-fine:cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50',
                   !t.completed && 'hover:brightness-110',
                   dragging && 'z-30',
+                  flash === t.id && 'z-30 ring-2 ring-gold animate-pulse',
                 )}
               >
                 <span className={cx('absolute inset-y-1 left-0 w-[3px] rounded-full', !hasHue && (t.completed ? 'bg-moss' : t.isFrog ? 'bg-ember' : 'bg-gold'))} style={hasHue ? { background: tint(t.completed ? 0.55 : 1) } : undefined} />
@@ -283,6 +336,8 @@ export function DaySchedule({
             )
           })}
 
+          {popover && <SlotPopover at={popover.at}>{popover.node}</SlotPopover>}
+
           {isToday && (
             <div className="pointer-events-none absolute inset-x-0 z-40 flex items-center" style={{ top: (nowMin / 60) * HOUR_PX }}>
               <span className="-ml-[5px] h-2.5 w-2.5 rounded-full bg-ember shadow-[0_0_0_3px_rgb(var(--ink-rgb)/0.9)]" />
@@ -292,6 +347,31 @@ export function DaySchedule({
           )}
         </div>
       </div>
+    </div>
+  )
+}
+
+/**
+ * A card pinned beside a time in the schedule. It keeps its own pointer events (so typing in it
+ * never starts a new selection underneath), stays inside the 24 hours, and scrolls itself into view.
+ */
+function SlotPopover({ at, children }: { at: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const CARD_PX = 470
+  const top = Math.max(4, Math.min((at / 60) * HOUR_PX, 24 * HOUR_PX - CARD_PX))
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [at])
+  return (
+    <div
+      ref={ref}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerUp={(e) => e.stopPropagation()}
+      onPointerMove={(e) => e.stopPropagation()}
+      className="absolute right-2 z-50 w-[min(23rem,calc(100%-1rem))] cursor-auto scroll-my-3"
+      style={{ top }}
+    >
+      {children}
     </div>
   )
 }

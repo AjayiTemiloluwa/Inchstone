@@ -321,9 +321,15 @@ export default function DashboardPage() {
             </span>
           }
           actions={
-            <Button variant="primary" onClick={() => router.push(dayHref)}>
-              Plan today
-            </Button>
+            <>
+              <Button variant="ghost" onClick={() => router.push('/year')}>
+                Open the full year
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <Button variant="primary" onClick={() => router.push(dayHref)}>
+                Plan today
+              </Button>
+            </>
           }
         />
       </div>
@@ -336,8 +342,8 @@ export default function DashboardPage() {
           {/* The signature instrument — a live work clock: today's ring around
               the dial, the real local time on the hands, and the day number +
               alignment as watch complications. A tap opens the full year. */}
-          {/* the clock is a desktop/tablet ornament; on phones the numbers below are enough */}
-          <div className="hidden justify-self-center sm:block">
+          {/* the clock is back on phones too (smaller there): it is the app's signature, and a tap opens the year */}
+          <div className="justify-self-center">
             <div data-cursor="Open the full year">
               <div className="hidden lg:block">
                 <WorkClock
@@ -349,9 +355,19 @@ export default function DashboardPage() {
                   onClick={() => router.push('/year')}
                 />
               </div>
-              <div className="lg:hidden">
+              <div className="hidden sm:block lg:hidden">
                 <WorkClock
                   size={148}
+                  progress={deedsPct}
+                  dayLabel={String(dayOfYear).padStart(3, '0')}
+                  primary={String(Math.round(alignment))}
+                  ringLabel="TODAY"
+                  onClick={() => router.push('/year')}
+                />
+              </div>
+              <div className="sm:hidden">
+                <WorkClock
+                  size={128}
                   progress={deedsPct}
                   dayLabel={String(dayOfYear).padStart(3, '0')}
                   primary={String(Math.round(alignment))}
@@ -459,13 +475,22 @@ export default function DashboardPage() {
                         {t.completed && <Check className="h-3.5 w-3.5" strokeWidth={2.75} />}
                       </span>
                     </button>
-                    <span className={cx('min-w-0 flex-1 break-words text-body', t.completed ? 'text-parchment/40 line-through' : 'text-parchment')}>
-                      {t.isImportant && <Star aria-hidden="true" className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px fill-gold text-gold" />}
-                      {t.title}
-                    </span>
-                    <span className="shrink-0 font-mono text-mono tabular-nums text-parchment/45">
-                      {t.startTime ? format(new Date(t.startTime), 'HH:mm') : 'Any time'}
-                    </span>
+                    {/* The deed and its time open it on today's schedule (scrolled to and highlighted). */}
+                    <button
+                      type="button"
+                      onClick={() => router.push(`${dayHref}?focus=${encodeURIComponent(t.id)}`)}
+                      aria-label={`Open ${t.title}${t.startTime ? ` at ${format(new Date(t.startTime), 'h:mm a')}` : ''} on today's schedule`}
+                      className="group -my-1.5 flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 pointer-fine:min-h-12"
+                    >
+                      <span className={cx('min-w-0 flex-1 break-words text-body transition-colors group-hover:text-gold', t.completed ? 'text-parchment/40 line-through' : 'text-parchment')}>
+                        {t.isImportant && <Star aria-hidden="true" className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px fill-gold text-gold" />}
+                        {t.title}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 font-mono text-mono tabular-nums text-parchment/55 transition-colors group-hover:bg-gold/10 group-hover:text-gold">
+                        {t.startTime ? format(new Date(t.startTime), 'h:mm a') : 'Any time'}
+                        <ArrowUpRight className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100" aria-hidden="true" />
+                      </span>
+                    </button>
                   </div>
                 </li>
               ))}

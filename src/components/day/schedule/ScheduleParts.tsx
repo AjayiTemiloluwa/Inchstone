@@ -56,19 +56,21 @@ export function DayHero({
         </div>
       </div>
 
-      {/* calm: one clear title line (day + date), then what's done; the clock only where there's room */}
-      <div className="relative mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* The day as the title, its date on its own accent line (as before the calm pass), what's done,
+          and the work clock beside it on every screen size. */}
+      <div className="relative mt-4 flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display font-bold leading-[1.1] tracking-[-0.01em] text-parchment text-[clamp(1.75rem,3.4vw,2.6rem)]">
-            {format(date, 'EEEE')}<span className="font-normal text-parchment/45">, {format(date, 'd MMMM yyyy')}</span>
-          </h1>
+          <h1 className="font-display font-bold leading-[1.05] tracking-[-0.015em] text-parchment text-[clamp(1.9rem,4vw,3rem)]">{format(date, 'EEEE')}</h1>
+          <p className="mt-1 font-display text-[clamp(1.05rem,2.2vw,1.45rem)] italic text-gold">
+            <time dateTime={format(date, 'yyyy-MM-dd')}>{format(date, 'd MMMM yyyy')}</time>
+          </p>
           <p className="mt-2 text-body text-parchment/60">
             <span className="font-mono tabular-nums text-parchment">{done}/{total}</span> deeds done ·{' '}
             <span className="font-mono tabular-nums text-parchment">{Math.round(points)}/{Math.round(totalPoints)}</span> points
           </p>
         </div>
-        <div className="hidden shrink-0 sm:block">
-          <WorkClock size={96} progress={Math.round(score)} primary={String(Math.round(score))} ringLabel="TODAY" dayLabel={String(getDayOfYear(date)).padStart(3, '0')} />
+        <div className="shrink-0">
+          <WorkClock size={84} progress={Math.round(score)} primary={String(Math.round(score))} ringLabel="TODAY" dayLabel={String(getDayOfYear(date)).padStart(3, '0')} />
         </div>
       </div>
 
@@ -115,18 +117,22 @@ function describeEdit(c: EditCommand): string {
 
 export function MagicAdd({ onSubmit, busy }: { onSubmit: (q: QuickAdd) => Promise<boolean>; busy: boolean }) {
   const [text, setText] = useState('')
+  const [hint, setHint] = useState(0)
   const ref = useRef<HTMLInputElement>(null)
   const parsed = useMemo(() => (text.trim() ? parseQuickAdd(text) : null), [text])
   const instruction = useMemo(() => (text.trim() ? parseEditCommand(text) : null), [text])
 
   useEffect(() => {
+    // The placeholder walks through examples of what it understands (paused for reduced motion).
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const id = still ? 0 : window.setInterval(() => setHint((h) => (h + 1) % EXAMPLES.length), 3500)
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       if (el.closest('input, textarea, select, [contenteditable="true"]')) return
       if (e.key === 'n' || e.key === '/') { e.preventDefault(); ref.current?.focus() }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => { if (id) window.clearInterval(id); window.removeEventListener('keydown', onKey) }
   }, [])
 
   const submit = async (e: FormEvent) => {
@@ -143,7 +149,7 @@ export function MagicAdd({ onSubmit, busy }: { onSubmit: (q: QuickAdd) => Promis
           ref={ref}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={`Add a deed or event… e.g. “${EXAMPLES[1]}”`}
+          placeholder={`Add anything… try “${EXAMPLES[hint]}”`}
           aria-label="Quick add a deed or event"
           className="min-h-12 min-w-0 flex-1 bg-transparent text-[15px] text-parchment placeholder:text-parchment/35 focus:outline-none"
         />
@@ -203,6 +209,7 @@ export function QuickCreate({
   onSubmit,
   onMore,
   onClose,
+  plain = false,
 }: {
   start: number
   end: number
@@ -211,6 +218,8 @@ export function QuickCreate({
   onSubmit: (v: QuickCreateValues) => void
   onMore: (title: string, color: string) => void
   onClose: () => void
+  /** Inside a sheet that has its own frame and close button: no card border, no ✕. */
+  plain?: boolean
 }) {
   const [title, setTitle] = useState('')
   const [kind, setKind] = useState<'deed' | 'event'>('deed')
@@ -218,18 +227,21 @@ export function QuickCreate({
   const [important, setImportant] = useState(false)
   const [color, setColor] = useState('')
   const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => { ref.current?.focus() }, [])
+  // Focus without scrolling: the card places itself beside the clicked time.
+  useEffect(() => { ref.current?.focus({ preventScroll: true }) }, [])
 
   return (
     <form
       onSubmit={(e) => { e.preventDefault(); if (title.trim()) onSubmit({ title: title.trim(), start, end, kind, frog, important, color }) }}
       onKeyDown={(e) => { if (e.key === 'Escape') onClose() }}
-      className="space-y-3 rounded-2xl border border-gold/35 bg-surface-solid p-4 shadow-[0_16px_40px_rgb(var(--shadow-rgb)/0.3)] animate-fadeIn"
+      aria-label="New deed or event"
+      className={plain ? 'space-y-3' : 'space-y-3 rounded-2xl border border-gold/35 bg-surface-solid p-4 shadow-[0_16px_40px_rgb(var(--shadow-rgb)/0.3)] animate-fadeIn'}
     >
+      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">{label12(start)} – {label12(end)}</p>
       <div className="flex items-center gap-2">
         <input ref={ref} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === 'event' ? 'Event title' : 'What will you do?'}
           aria-label="Title" className="min-h-11 flex-1 border-b border-gold/25 bg-transparent font-display text-xl text-parchment placeholder:text-parchment/30 focus:border-gold focus:outline-none" />
-        <button type="button" onClick={onClose} aria-label="Cancel" className="flex h-10 w-10 items-center justify-center rounded-lg text-parchment/45 hover:text-parchment"><X className="h-4 w-4" /></button>
+        {!plain && <button type="button" onClick={onClose} aria-label="Cancel" className="flex h-10 w-10 items-center justify-center rounded-lg text-parchment/45 hover:text-parchment"><X className="h-4 w-4" /></button>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div className="inline-flex rounded-lg border border-gold/20 p-0.5">
@@ -325,10 +337,11 @@ export function TasksLane({
 
 // ── Event card: read-only events from Google or Inchstone ────────────────────
 
-export function EventCard({ ev, onClose, onDelete }: { ev: ScheduleEvent; onClose: () => void; onDelete?: () => void }) {
+export function EventCard({ ev, onClose, onDelete, plain = false }: { ev: ScheduleEvent; onClose: () => void; onDelete?: () => void; plain?: boolean }) {
   const s = new Date(ev.startTime), e = new Date(ev.endTime)
   return (
-    <div role="dialog" aria-label={ev.title} className="flex items-start gap-3 rounded-2xl border border-parchment/20 bg-surface-solid p-4 shadow-[0_16px_40px_rgb(var(--shadow-rgb)/0.3)] animate-fadeIn">
+    <div role="dialog" aria-label={ev.title} onKeyDown={(k) => { if (k.key === 'Escape') onClose() }}
+      className={plain ? 'flex items-start gap-3' : 'flex items-start gap-3 rounded-2xl border border-parchment/20 bg-surface-solid p-4 shadow-[0_16px_40px_rgb(var(--shadow-rgb)/0.3)] animate-fadeIn'}>
       <span className="mt-1 h-3 w-3 shrink-0 rounded-sm bg-parchment/40" aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="font-display text-lg text-parchment">{ev.title}</p>
@@ -344,7 +357,7 @@ export function EventCard({ ev, onClose, onDelete }: { ev: ScheduleEvent; onClos
       {onDelete && (
         <button type="button" onClick={onDelete} aria-label="Delete event" className="flex h-9 w-9 items-center justify-center rounded-lg text-parchment/50 hover:bg-ember/10 hover:text-ember"><Trash2 className="h-4 w-4" /></button>
       )}
-      <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-lg text-parchment/50 hover:text-parchment"><X className="h-4 w-4" /></button>
+      {!plain && <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-lg text-parchment/50 hover:text-parchment"><X className="h-4 w-4" /></button>}
     </div>
   )
 }
