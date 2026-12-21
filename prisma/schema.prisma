@@ -766,9 +766,18 @@ model ScoutProfile {
   userId       String    @unique
   interests    String    @default("") // free text: "fintech, data science, MBA, women in tech"
   homeCountry  String    @default("Nigeria") // decides local vs global
-  types        String    @default("scholarship,fellowship,job,internship,grant,competition")
+  types        String    @default("school,event,scholarship,fellowship,job,internship,grant,competition")
   sources      Json      @default("[]") // ["https://site.com", ...] the user's own sites
   builtIn      Boolean   @default(true) // also read the built-in opportunity feeds
+  // Sections (grad school, fully funded tech events, scholarships, jobs…) and how to judge them.
+  education    String    @default("") // degrees and field, e.g. "BSc Petroleum Engineering"
+  expertise    String    @default("") // skills, e.g. "Python, ML, financial modelling"
+  sectionMode  String    @default("flow") // flow: the profile drives every section | tailored: a section may set its own wants
+  sections     Json      @default("{}") // per section: { custom, goal, field, expertise, level, scope }
+  nationality     String  @default("Nigerian") // eligibility is judged for this passport
+  fundedOnly      Boolean @default(true) // grad school, scholarships and events must be fully funded
+  exclude         String  @default("") // words that rule a find out
+  sectionCursor   Int     @default(0) // which sections the next background run scans
   emailDigest  Boolean   @default(true) // the email digest is on
   // Digest schedule and contents (the user picks these on the tracker / scout pages)
   digestFrequency String  @default("daily") // daily | weekdays | weekly
@@ -796,6 +805,9 @@ model Opportunity {
   organization  String?
   url           String
   type          String    @default("other") // same values as Application.type
+  funding       String? // full | partial | none | unknown
+  eligible      String? // yes | likely: can the user's nationality apply
+  details       Json? // section facts: university, degree, covers, stipend, tests, fee, dates, documents, how to apply…
   scope         String    @default("global") // local | global
   location      String?
   deadline      DateTime?

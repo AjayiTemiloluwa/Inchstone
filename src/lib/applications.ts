@@ -4,7 +4,8 @@
 export const APPLICATION_TYPES = [
   { value: 'scholarship', label: 'Scholarship' },
   { value: 'job', label: 'Job' },
-  { value: 'school', label: 'School / Admission' },
+  { value: 'school', label: 'Grad school / Admission' },
+  { value: 'event', label: 'Event / Conference' },
   { value: 'grant', label: 'Grant / Funding' },
   { value: 'fellowship', label: 'Fellowship' },
   { value: 'internship', label: 'Internship' },

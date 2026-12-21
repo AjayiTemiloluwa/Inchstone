@@ -227,3 +227,32 @@ export async function readFeed(raw: string): Promise<FeedItem[] | null> {
   }
   return null
 }
+
+// ── Key-free search through RSS ──────────────────────────────────────────────
+
+/** Bing's news "apiclick" links carry the real address in their url= parameter. */
+function bingTarget(link: string): string {
+  try {
+    const u = new URL(link)
+    if (/bing\.com$/i.test(u.hostname) && u.searchParams.get('url')) return u.searchParams.get('url')!
+  } catch { /* not a URL */ }
+  return link
+}
+
+/**
+ * Search through Bing's RSS output — web results, or news with `news: true`. Needs no key, and is
+ * used next to webSearch() so one engine's gaps or rate limits do not leave a search empty.
+ */
+export async function rssSearch(query: string, opts: { news?: boolean; count?: number } = {}): Promise<SearchHit[]> {
+  const q = query.trim().slice(0, 300)
+  if (!q) return []
+  const url = opts.news
+    ? `https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&setlang=en`
+    : `https://www.bing.com/search?format=rss&q=${encodeURIComponent(q)}&setlang=en&cc=us`
+  const res = await get(url, { headers: { Accept: 'application/rss+xml, application/xml' } }, 9000)
+  if (!res.ok) throw new Error(`RSS search failed (${res.status})`)
+  return parseFeed(await res.text())
+    .map((i) => ({ title: i.title, url: bingTarget(i.url), snippet: i.summary.slice(0, 400) }))
+    .filter((h) => /^https?:/.test(h.url) && !/\bbing\.com\b/i.test(h.url))
+    .slice(0, opts.count ?? 10)
+}

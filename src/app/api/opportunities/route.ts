@@ -3,11 +3,16 @@ import { auth } from '@clerk/nextjs/server'
 import prisma from '@/lib/prisma'
 import { BUILT_IN_SOURCES, approveOpportunities, runScout, scoutProfile, sendDigest } from '@/lib/scout'
 import { safeUrl } from '@/lib/web'
+import { SECTIONS, SECTION_TYPES, parseSections } from '@/lib/scoutSections'
+
+/** What the page needs to draw each section (no feeds or query templates). */
+const SECTION_META = SECTIONS.map(({ type, label, short, tab, blurb, levelHint, funded, details }) => ({ type, label, short, tab, blurb, levelHint, funded, details }))
 
 // GET  /api/opportunities — the scout profile, built-in sources and every opportunity found
-// PUT  /api/opportunities — save the profile { interests, homeCountry, types[], sources[], builtIn } and the digest
+// PUT  /api/opportunities — save the profile { interests, education, expertise, homeCountry, nationality, types[] (sections on),
+//                           sectionMode, sections {per-section wants}, fundedOnly, exclude, sources[], builtIn } and the digest
 //                           { emailDigest, digestFrequency, digestHour, digestDay, digestMinMatch, digestScope, digestTypes[], digestMax, digestOnlyNew, tz }
-// POST /api/opportunities — { action: 'scout' } run now
+// POST /api/opportunities — { action: 'scout', section? } run now (one section, or the next ones in rotation)
 //                           { action: 'approve' | 'dismiss' | 'restore', ids: string[] }  (approve copies into the tracker)
 //                           { action: 'email-skip', ids, skip } take items out of (or back into) the email list
 //                           { action: 'digest' } email the digest list now
@@ -22,7 +27,7 @@ export async function GET() {
     scoutProfile(userId),
     prisma.opportunity.findMany({ where: { userId }, orderBy: [{ foundAt: 'desc' }, { match: 'desc' }], take: 500 }),
   ])
-  return NextResponse.json({ profile, opportunities, builtInSources: BUILT_IN_SOURCES })
+  return NextResponse.json({ profile, opportunities, builtInSources: BUILT_IN_SOURCES, sections: SECTION_META })
 }
 
 export async function PUT(req: Request) {
@@ -33,7 +38,12 @@ export async function PUT(req: Request) {
   const data: Record<string, unknown> = {}
   if (typeof b.interests === 'string') data.interests = b.interests.slice(0, 1000)
   if (typeof b.homeCountry === 'string' && b.homeCountry.trim()) data.homeCountry = b.homeCountry.trim().slice(0, 80)
-  if (Array.isArray(b.types)) data.types = b.types.map(String).filter(Boolean).slice(0, 12).join(',')
+  if (Array.isArray(b.types)) data.types = b.types.map(String).filter((t: string) => (SECTION_TYPES as string[]).includes(t)).join(',')
+  for (const [k, max] of [['education', 300], ['expertise', 400], ['exclude', 300]] as const) if (typeof b[k] === 'string') data[k] = b[k].slice(0, max)
+  if (typeof b.nationality === 'string' && b.nationality.trim()) data.nationality = b.nationality.trim().slice(0, 60)
+  if (b.sectionMode === 'flow' || b.sectionMode === 'tailored') data.sectionMode = b.sectionMode
+  if (b.sections && typeof b.sections === 'object') data.sections = parseSections(b.sections)
+  if (typeof b.fundedOnly === 'boolean') data.fundedOnly = b.fundedOnly
   if (typeof b.builtIn === 'boolean') data.builtIn = b.builtIn
   if (typeof b.emailDigest === 'boolean') data.emailDigest = b.emailDigest
   if (['daily', 'weekdays', 'weekly'].includes(b.digestFrequency)) data.digestFrequency = b.digestFrequency
@@ -65,7 +75,8 @@ export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}))
 
   if (b.action === 'scout') {
-    try { return NextResponse.json(await runScout(userId, 52_000)) } catch (e) {
+    const sections = typeof b.section === 'string' ? [b.section] : undefined
+    try { return NextResponse.json(await runScout(userId, 50_000, { sections })) } catch (e) {
       return NextResponse.json({ error: e instanceof Error ? e.message : 'The scout could not run' }, { status: 503 })
     }
   }
