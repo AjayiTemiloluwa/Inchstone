@@ -15,6 +15,7 @@ export function AddDeedForm({
   initialEnd,
   initialWeight,
   initialColor = '',
+  initial = {},
   dayTotalPoints,
   categories,
   saving,
@@ -26,6 +27,8 @@ export function AddDeedForm({
   initialWeight: string
   /** A colour already chosen (e.g. in the schedule's quick create before "More options"). */
   initialColor?: string
+  /** Anything already decided (typed in the schedule's quick card, or picked from the Add bar): title, Frog, Habit, Repeat… */
+  initial?: Partial<NewDeedValues>
   /** Points already on the day, to preview this deed's share. */
   dayTotalPoints: number
   categories: Item[]
@@ -33,20 +36,20 @@ export function AddDeedForm({
   onCancel: () => void
   onSubmit: (values: NewDeedValues) => Promise<boolean>
 }) {
-  const [title, setTitle] = useState('')
+  const [title, setTitle] = useState(initial.title ?? '')
   const [newDeedStart, setNewDeedStart] = useState(initialStart)
   const [newDeedEnd, setNewDeedEnd] = useState(initialEnd)
-  const [newDeedWeight, setNewDeedWeight] = useState(initialWeight)
+  const [newDeedWeight, setNewDeedWeight] = useState(initial.points ?? initialWeight)
   const [newDeedCategory, setNewDeedCategory] = useState('')
-  const [isRecurring, setIsRecurring] = useState(false)
-  const [recurrencePattern, setRecurrencePattern] = useState('')
+  const [isRecurring, setIsRecurring] = useState(!!initial.isRecurring)
+  const [recurrencePattern, setRecurrencePattern] = useState(initial.recurrencePattern ?? (initial.isRecurring ? 'daily' : ''))
   const [recurrenceEnd, setRecurrenceEnd] = useState('')
-  const [isFrog, setIsFrog] = useState(false)
-  const [newDeedImportant, setNewDeedImportant] = useState(false)
+  const [isFrog, setIsFrog] = useState(!!initial.isFrog)
+  const [newDeedImportant, setNewDeedImportant] = useState(!!initial.isImportant)
   const [newDeedReminder, setNewDeedReminder] = useState('10')
   const [newDeedNotify, setNewDeedNotify] = useState(true)
   const [newDeedEndWarn, setNewDeedEndWarn] = useState('10')
-  const [isHabit, setIsHabit] = useState(false)
+  const [isHabit, setIsHabit] = useState(!!initial.isHabit)
   const [deedColor, setDeedColor] = useState(initialColor)
 
   // Follow the prefill when the grid is clicked again while the form is open.
@@ -79,7 +82,7 @@ export function AddDeedForm({
   }
 
   return (
-              <div className="pt-4 border-t border-white/10 animate-fadeIn space-y-4">
+              <div className="animate-fadeIn space-y-4">
                 {/* What → title */}
                 <div className="space-y-1.5">
                   <label className="text-[9px] font-bold uppercase tracking-wider text-ink/40">What are you doing?</label>

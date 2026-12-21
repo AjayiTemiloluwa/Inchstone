@@ -93,6 +93,14 @@ export function MotionFx() {
       const node = el.firstChild as Text
       const raw = (node.nodeValue ?? '').trim()
       if (!raw || /[:/]/.test(raw)) return
+      // Times ("8am", "4pm", "9 PM") are labels, not amounts — counting them from 0 showed "0am".
+      if (/\d\s*(am|pm)\b/i.test(raw)) return
+      // Opted out, or inside a box with its own scroll (the schedule): its trigger watches <main>
+      // and would never fire there, leaving the figure stuck at 0.
+      if (el.closest('[data-no-count]')) return
+      for (let n = el.parentElement; n && n !== main; n = n.parentElement) {
+        if (/auto|scroll/.test(getComputedStyle(n).overflowY) && n.scrollHeight > n.clientHeight + 4) return
+      }
       const m = raw.match(NUMBER)
       if (!m) return
       const [, pre, num, post] = m

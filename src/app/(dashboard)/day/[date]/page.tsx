@@ -5,7 +5,7 @@ import { FinanceSheet as Sheet } from '@/components/finance/FinanceSheet'
 import { PillTabs } from '@/components/watermelon/PillTabs'
 import { useHierarchyStore, Item, Task } from '@/stores/hierarchyStore'
 import { useRouter, useParams } from 'next/navigation'
-import { Plus, X, Clock, Target, Activity, Calendar, SlidersHorizontal } from 'lucide-react'
+import { Plus, Clock, Target, Activity, Calendar, CalendarPlus, Bell, Repeat, Sprout, Wand2 } from 'lucide-react'
 import { format, parseISO, addDays } from 'date-fns'
 import { AnimatePresence } from 'motion/react'
 import dynamic from 'next/dynamic'
@@ -72,7 +72,8 @@ export default function DayPage() {
   const [selectedDeed, setSelectedDeed] = useState<DeedModalData | null>(null)
   const [deedReflection, setDeedReflection] = useState('')
   const [addingDeed, setAddingDeed] = useState(false)
-  const [addPrefill, setAddPrefill] = useState({ start: '', end: '', color: '' })
+  // What the full editor opens with: times from the schedule, anything typed in the quick card, or a preset from the Add bar.
+  const [addPrefill, setAddPrefill] = useState<Partial<NewDeedValues>>({})
   const [savingDeed, setSavingDeed] = useState(false)
   const [dayNotes, setDayNotes] = useState<DayNote[]>([])
   const [showNoteModal, setShowNoteModal] = useState(false)
@@ -84,14 +85,13 @@ export default function DayPage() {
   // event card, drag results shown before the server confirms, and planning.
   const [localEvents, setLocalEvents] = useState<ScheduleEvent[]>([])
   // `at` is where the quick-create card was opened (minutes), so it stays put while you edit the times.
-  const [quick, setQuick] = useState<{ start: number; end: number; at: number } | null>(null)
+  const [quick, setQuick] = useState<{ start: number; end: number; at: number; kind?: 'deed' | 'event' } | null>(null)
   const [openEvent, setOpenEvent] = useState<ScheduleEvent | null>(null)
   // Phones get the cards as a bottom sheet; wider screens get them beside the clicked time.
   const isPhone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false)
   // A deed to scroll to and flash (from ?focus=<id>, e.g. tapping a deed or its time on the dashboard).
   const [focusId, setFocusId] = useState<string | null>(null)
   // The full add form: brought into view and focused whenever it opens (Full form, Frog "Add", More options).
-  const addFormRef = useRef<HTMLDivElement>(null)
   const [retimed, setRetimed] = useState<Record<string, { startTime: string; endTime: string }>>({})
   const [planning, setPlanning] = useState(false)
 
@@ -529,9 +529,26 @@ export default function DayPage() {
   const handleWeightChange = (task: Task, weight: number) => { void handleUpdateTaskField(task, 'weight', weight) }
 
   // ── Add deed ──────────────────────────────────────────────────────────
-  const openAddDeed = (start = '', end = '', color = '') => {
-    setAddPrefill({ start, end, color })
+  const openAddDeed = (preset: Partial<NewDeedValues> = {}) => {
+    setQuick(null)
+    setOpenEvent(null)
+    setAddPrefill(preset)
     setAddingDeed(true)
+  }
+
+  /** The next sensible start for something new: the coming half hour today, 9am on other days. */
+  const nextSlot = () => {
+    const n = new Date()
+    const start = dateStr === format(n, 'yyyy-MM-dd') ? Math.min(23 * 60, Math.ceil((n.getHours() * 60 + n.getMinutes() + 1) / 30) * 30) : 9 * 60
+    return { start, end: Math.min(24 * 60 - 1, start + 60) }
+  }
+  /** "Event" in the Add bar: open the schedule's own card at the next free half hour, as an event. */
+  const openQuickAt = (kind: 'deed' | 'event') => {
+    const { start, end } = nextSlot()
+    setViewMode('timeline')
+    setAddingDeed(false)
+    setOpenEvent(null)
+    setQuick({ start, end, at: start, kind })
   }
 
   const suggestedWeight = (): string => String(DEFAULT_POINTS)
@@ -730,18 +747,6 @@ export default function DayPage() {
     if (ok) setQuick(null)
   }
 
-  // Open the full form where you can see it: scroll it into view and put the cursor in it.
-  useEffect(() => {
-    if (!addingDeed) return
-    const id = window.requestAnimationFrame(() => {
-      const el = addFormRef.current
-      if (!el) return
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      el.querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true })
-    })
-    return () => window.cancelAnimationFrame(id)
-  }, [addingDeed])
-
   /** "move gym to 7pm", "rename gym to workout", "delete gym", "done gym", "make gym weekly" … */
   const runInstruction = async (text: string): Promise<boolean | null> => {
     const cmd = parseEditCommand(text)
@@ -911,17 +916,26 @@ export default function DayPage() {
   // The two cards the schedule opens. Beside the clicked time on wider screens, in a bottom sheet on phones.
   const quickCard = (plain: boolean) => quick && (
     <QuickCreate
-      key={`${quick.at}`}
+      key={`${quick.at}-${quick.kind ?? 'deed'}`}
       plain={plain}
+      initialKind={quick.kind}
       start={quick.start}
       end={quick.end}
       busy={savingDeed}
       onChange={(a, b) => setQuick(q => (q ? { ...q, start: a, end: b } : q))}
       onSubmit={submitQuick}
-      onMore={(_title, color) => { openAddDeed(hhmm(quick.start), hhmm(quick.end), color); setQuick(null) }}
+      onMore={(v) => openAddDeed({ title: v.title, start: hhmm(v.start), end: hhmm(v.end), color: v.color, isFrog: v.frog, isImportant: v.important })}
       onClose={() => setQuick(null)}
     />
   )
+  const nextSlotTimes = () => { const { start, end } = nextSlot(); return { start: hhmm(start), end: hhmm(end) } }
+  const addKinds = [
+    { id: 'event', label: 'Event', hint: 'A calendar event (no points)', icon: <CalendarPlus className="h-3.5 w-3.5" />, run: () => openQuickAt('event') },
+    { id: 'frog', label: 'Frog', hint: 'Your hardest task of the day — do it first', icon: <span aria-hidden className="text-[13px] leading-none">🐸</span>, run: () => openAddDeed({ ...nextSlotTimes(), isFrog: true }) },
+    { id: 'habit', label: 'Habit', hint: 'Something you track every day', icon: <Sprout className="h-3.5 w-3.5" />, run: () => openAddDeed({ isHabit: true }) },
+    { id: 'repeat', label: 'Repeating', hint: 'Every day, week, month… until a date', icon: <Repeat className="h-3.5 w-3.5" />, run: () => openAddDeed({ ...nextSlotTimes(), isRecurring: true, recurrencePattern: 'daily' }) },
+    { id: 'alarm', label: 'Alarm', hint: 'Very important: rings before it starts', icon: <Bell className="h-3.5 w-3.5" />, run: () => openAddDeed({ ...nextSlotTimes(), isImportant: true }) },
+  ]
   const eventCard = (plain: boolean) => openEvent && (
     <EventCard ev={openEvent} plain={plain} onClose={() => setOpenEvent(null)}
       onDelete={openEvent.source === 'inchstone' ? () => { void deleteEvent(openEvent) } : undefined} />
@@ -944,6 +958,26 @@ export default function DayPage() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         <div className="xl:col-span-2 space-y-6">
           <MagicAdd onSubmit={submitMagic} busy={savingDeed} />
+
+          {/* Add bar: every kind of thing the day can hold, one tap each (Google Calendar's "Create", with Inchstone's extras). */}
+          <div role="toolbar" aria-label="Add to this day" className="scrollbar-none -mx-1 flex items-center gap-2 overflow-x-auto rounded-2xl border border-gold/15 bg-surface-solid p-2 sm:mx-0 sm:flex-wrap sm:overflow-visible" data-lenis-prevent>
+            <button type="button" onClick={() => openAddDeed(nextSlotTimes())}
+              className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-gold px-4 text-sm font-bold text-ink shadow-sm transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 pointer-fine:min-h-9">
+              <Plus className="h-4 w-4" strokeWidth={2.5} /> Create
+            </button>
+            {addKinds.map((k) => (
+              <button key={k.id} type="button" onClick={k.run} title={k.hint}
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-gold/15 px-3 text-xs font-semibold text-parchment/75 transition-colors hover:border-gold/45 hover:bg-gold/10 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 pointer-fine:min-h-9">
+                {k.icon}{k.label}
+              </button>
+            ))}
+            <span className="hidden h-6 w-px bg-gold/15 sm:block" aria-hidden />
+            <button type="button" onClick={() => { void autoPlanDay() }} disabled={planning || unscheduledTasks.filter(t => !t.completed).length === 0}
+              title="Put every deed without a time into your free time"
+              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border border-gold/15 px-3 text-xs font-semibold text-parchment/75 transition-colors hover:border-gold/45 hover:text-gold disabled:opacity-40 disabled:hover:border-gold/15 disabled:hover:text-parchment/75 pointer-fine:min-h-9">
+              <Wand2 className="h-3.5 w-3.5" /> {planning ? 'Planning…' : 'Auto-plan'}
+            </button>
+          </div>
 
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -980,29 +1014,26 @@ export default function DayPage() {
                   <Calendar className="w-3.5 h-3.5" /> Google <Plus className="w-3 h-3" />
                 </a>
               )}
-              <button onClick={() => (addingDeed ? setAddingDeed(false) : openAddDeed())}
-                className={`${pillBtn} ${addingDeed ? 'border-ember/30 text-ember' : 'border-gold/15 text-parchment/60 hover:text-gold'}`}>
-                {addingDeed ? <X className="w-3.5 h-3.5" /> : <SlidersHorizontal className="w-3.5 h-3.5" />}
-                {addingDeed ? 'Close' : 'Full form'}
-              </button>
             </div>
           </div>
 
-          {addingDeed && (
-            <div ref={addFormRef} className="scroll-mt-20 rounded-2xl border border-gold/15 bg-surface-solid p-4 sm:p-5">
+          {/* The full editor ("More options" in Google Calendar): centred on wider screens, a bottom sheet on phones. */}
+          <Sheet open={addingDeed} onClose={() => setAddingDeed(false)} title={addPrefill.isFrog ? 'New frog' : addPrefill.isHabit ? 'New habit' : addPrefill.isRecurring ? 'New repeating deed' : addPrefill.isImportant ? 'New deed with an alarm' : 'New deed'}>
+            {addingDeed && (
               <AddDeedForm
-                initialStart={addPrefill.start}
-                initialEnd={addPrefill.end}
+                initialStart={addPrefill.start ?? ''}
+                initialEnd={addPrefill.end ?? ''}
                 initialWeight={suggestedWeight()}
-                initialColor={addPrefill.color}
+                initialColor={addPrefill.color ?? ''}
+                initial={addPrefill}
                 dayTotalPoints={totalWeight}
                 categories={activeCategories}
                 saving={savingDeed}
                 onCancel={() => setAddingDeed(false)}
                 onSubmit={handleAddDeed}
               />
-            </div>
-          )}
+            )}
+          </Sheet>
 
           {/* Phones: the schedule's cards slide up as a sheet (on wider screens they sit beside the time). */}
           <Sheet open={isPhone && !!quick} onClose={() => setQuick(null)} title="New deed or event">
@@ -1058,7 +1089,7 @@ export default function DayPage() {
         <div className="space-y-6">
           <FrogCard
             frogTasks={frogTasks}
-            onAdd={() => openAddDeed()}
+            onAdd={() => openAddDeed({ ...nextSlotTimes(), isFrog: true })}
             onToggle={handleToggleTask}
             onDelete={handleDeleteTask}
           />

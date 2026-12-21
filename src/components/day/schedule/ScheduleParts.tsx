@@ -210,19 +210,23 @@ export function QuickCreate({
   onMore,
   onClose,
   plain = false,
+  initialKind = 'deed',
 }: {
   start: number
   end: number
   busy: boolean
   onChange: (start: number, end: number) => void
   onSubmit: (v: QuickCreateValues) => void
-  onMore: (title: string, color: string) => void
+  /** Open the full editor, keeping everything typed so far. */
+  onMore: (v: QuickCreateValues) => void
   onClose: () => void
   /** Inside a sheet that has its own frame and close button: no card border, no ✕. */
   plain?: boolean
+  /** Start as an event (the Add bar's "Event") instead of a deed. */
+  initialKind?: 'deed' | 'event'
 }) {
   const [title, setTitle] = useState('')
-  const [kind, setKind] = useState<'deed' | 'event'>('deed')
+  const [kind, setKind] = useState<'deed' | 'event'>(initialKind)
   const [frog, setFrog] = useState(false)
   const [important, setImportant] = useState(false)
   const [color, setColor] = useState('')
@@ -269,7 +273,8 @@ export function QuickCreate({
       {kind === 'deed' && <DeedColorPicker value={color} onChange={setColor} size="sm" />}
       <div className="flex items-center justify-between gap-2">
         {kind === 'deed'
-          ? <button type="button" onClick={() => onMore(title, color)} className="text-xs text-parchment/50 underline-offset-2 hover:text-gold hover:underline">More options</button>
+          ? <button type="button" onClick={() => onMore({ title: title.trim(), start, end, kind, frog, important, color })}
+              className="inline-flex min-h-9 items-center rounded-lg border border-gold/20 px-3 text-xs font-semibold text-parchment/70 transition-colors hover:border-gold/50 hover:text-gold">More options</button>
           : <span />}
         <Button type="submit" variant="primary" size="sm" disabled={!title.trim() || busy}>{busy ? 'Saving…' : `Save ${label12(start)}`}</Button>
       </div>

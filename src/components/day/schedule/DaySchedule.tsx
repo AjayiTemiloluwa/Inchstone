@@ -228,7 +228,7 @@ export function DaySchedule({
   const ghost = selecting && selecting.end - selecting.start >= 15 ? selecting : pending ?? null
 
   return (
-    <div ref={scroller} className="relative max-h-[min(74dvh,880px)] overflow-y-auto overscroll-contain rounded-2xl border border-gold/15 bg-surface-solid" data-lenis-prevent>
+    <div ref={scroller} data-no-count data-schedule-scroller className="relative max-h-[min(74dvh,880px)] overflow-y-auto overscroll-contain rounded-2xl border border-gold/15 bg-surface-solid" data-lenis-prevent>
       <div className="relative flex" style={{ height: 24 * HOUR_PX }}>
         {/* Hour gutter */}
         <div className="relative w-14 shrink-0 select-none border-r border-gold/10 sm:w-16" aria-hidden>
@@ -359,8 +359,28 @@ function SlotPopover({ at, children }: { at: number; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const CARD_PX = 470
   const top = Math.max(4, Math.min((at / 60) * HOUR_PX, 24 * HOUR_PX - CARD_PX))
+  // Make the whole card visible, like Google Calendar's popover: first inside the schedule (at once),
+  // then the page, so its Save button is never below the screen.
   useEffect(() => {
-    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    const el = ref.current
+    if (!el) return
+    const box = el.closest<HTMLElement>('[data-schedule-scroller]')
+    if (box) {
+      const r = el.getBoundingClientRect(), b = box.getBoundingClientRect()
+      if (r.top < b.top + 8) box.scrollTop -= b.top + 8 - r.top
+      else if (r.bottom > b.bottom - 8) box.scrollTop += Math.min(r.bottom - (b.bottom - 8), r.top - (b.top + 8))
+    }
+    const fit = (smooth: boolean) => {
+      const r = el.getBoundingClientRect()
+      const page = box ? pageScroller(box) : null
+      const v = page ? page.getBoundingClientRect() : { top: 0, bottom: window.innerHeight }
+      let d = r.bottom > v.bottom - 16 ? r.bottom - (v.bottom - 16) : 0
+      if (r.top - d < v.top + 72) d = r.top - (v.top + 72)
+      if (Math.abs(d) > 4) (page ?? window).scrollBy({ top: d, behavior: smooth ? 'smooth' : 'auto' })
+    }
+    const id = window.requestAnimationFrame(() => fit(true))
+    const again = window.setTimeout(() => fit(true), 500) // the page may still have been settling
+    return () => { window.cancelAnimationFrame(id); window.clearTimeout(again) }
   }, [at])
   return (
     <div
