@@ -153,7 +153,7 @@ export function AITextLoading({
       {showElapsed && (
         <span
           aria-hidden="true"
-          className="text-xs text-parchment/40 tabular-nums"
+          className="text-xs text-parchment/65 tabular-nums"
         >
           {seconds}s
         </span>

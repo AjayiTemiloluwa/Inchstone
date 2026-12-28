@@ -141,7 +141,7 @@ function SidebarBody({
         <Icon className={`relative h-[18px] w-[18px] shrink-0 ${active ? 'text-gold' : 'text-gold-dim group-hover:text-gold'}`} strokeWidth={1.6} />
         {!collapsed && <span className="relative truncate">{link.name}</span>}
         {link.href === '/partners' && unread > 0 && (
-          <span className={`relative ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1.5 font-mono text-[10px] font-bold tabular-nums text-ink ${collapsed ? 'absolute right-1 top-0.5 ml-0 h-4 min-w-4 px-1' : ''}`} aria-label={`${unread} unread messages`}>{unread}</span>
+          <span className={`relative ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1.5 font-mono text-[11px] font-bold tabular-nums text-ink ${collapsed ? 'absolute right-1 top-0.5 ml-0 h-4 min-w-4 px-1' : ''}`} aria-label={`${unread} unread messages`}>{unread}</span>
         )}
       </Link>
     )
@@ -156,7 +156,7 @@ function SidebarBody({
           {!collapsed && (
             <span className="min-w-0">
               <span className="block font-display text-[1.2rem] font-bold leading-none tracking-[-0.01em] text-parchment">Inchstone</span>
-              <span className="mt-1 block font-mono text-[9px] uppercase tracking-[0.28em] text-gold-dim">small deeds daily</span>
+              <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.12em] text-gold-dim">small deeds daily</span>
             </span>
           )}
         </Link>
@@ -181,7 +181,7 @@ function SidebarBody({
             {collapsed ? (
               <span aria-hidden className="mx-auto mb-2 block h-px w-6 bg-gold/15" />
             ) : (
-              <p className="flex items-center gap-2 px-3 pb-1.5 font-mono text-[10px] uppercase tracking-[0.24em] text-parchment/35">{group.label}<span aria-hidden className="h-px flex-1 bg-gold/10" /></p>
+              <p className="flex items-center gap-2 px-3 pb-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-parchment/60">{group.label}<span aria-hidden className="h-px flex-1 bg-gold/10" /></p>
             )}
             {group.links.map(row)}
           </div>

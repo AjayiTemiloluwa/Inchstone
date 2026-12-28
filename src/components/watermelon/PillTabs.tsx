@@ -31,7 +31,7 @@ export function PillTabs<T extends string>({
                             role="tab"
                             aria-selected={active}
                             onClick={() => onChange(tab.id)}
-                            className="relative rounded-lg px-3.5 py-2 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-gold/50 sm:py-1.5"
+                            className="relative min-h-10 rounded-lg px-3.5 py-2 text-xs pointer-fine:min-h-0 font-bold outline-none focus-visible:ring-2 focus-visible:ring-gold/50 sm:py-1.5"
                         >
                             {active && (
                                 <motion.span

@@ -36,13 +36,13 @@ function GoalQuarterCard({ quarter, index, score, onOpen, onRename, onWeightChan
             <InlineEdit value={quarter.title || ''} onSave={onRename} placeholder={`Q${index + 1}`} title="Rename quarter"
               inputClassName="w-full min-w-0 rounded-lg border border-gold/40 bg-ink/40 px-2 py-1 text-sm font-semibold text-parchment outline-none focus:ring-2 focus:ring-gold/30" />
           </p>
-          <p className="mt-0.5 font-mono text-[11px] tabular-nums text-parchment/45">
+          <p className="mt-0.5 font-mono text-[12px] tabular-nums text-parchment/65">
             {quarter.startDate && format(new Date(quarter.startDate), 'MMM d')} – {quarter.endDate && format(new Date(quarter.endDate), 'MMM d')}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <RowActions label="Quarter actions" actions={[{ label: 'Delete Quarter', icon: Trash2, destructive: true, onSelect: () => { void remove() } }]} />
-          <ChevronRight aria-hidden="true" className="h-4 w-4 text-parchment/30 transition-colors group-hover:text-gold" strokeWidth={1.75} />
+          <ChevronRight aria-hidden="true" className="h-4 w-4 text-parchment/65 transition-colors group-hover:text-gold" strokeWidth={1.75} />
         </div>
       </div>
       <div className="space-y-2">

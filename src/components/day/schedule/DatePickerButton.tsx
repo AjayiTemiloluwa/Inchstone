@@ -69,7 +69,7 @@ export function DatePickerButton({ date, onPick }: { date: Date; onPick: (date: 
   return (
     <div ref={wrap} className="relative">
       <button type="button" onClick={() => (open ? setOpen(false) : show())} aria-label="Pick a date" aria-haspopup="dialog" aria-expanded={open} title="Pick a date"
-        className={cx('flex h-9 w-9 items-center justify-center rounded-lg transition-colors',
+        className={cx('flex h-11 w-11 items-center pointer-fine:h-9 pointer-fine:w-9 justify-center rounded-lg transition-colors',
           open ? 'bg-gold/[0.12] text-gold' : 'text-parchment/60 hover:bg-gold/[0.08] hover:text-parchment')}>
         <CalendarDays className="h-4 w-4" />
       </button>
@@ -79,13 +79,13 @@ export function DatePickerButton({ date, onPick }: { date: Date; onPick: (date: 
           className="absolute right-0 top-11 z-50 w-[18.5rem] max-w-[calc(100vw-1.5rem)] rounded-2xl border border-gold/20 bg-surface-solid p-3 font-sans normal-case tracking-normal shadow-[0_18px_50px_rgb(var(--shadow-rgb)/0.35)]">
           <div className="flex items-center justify-between pb-2">
             <button type="button" onClick={() => setMonth(addMonths(month, -1))} aria-label="Previous month"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-parchment/60 hover:bg-gold/[0.08] hover:text-parchment"><ChevronLeft className="h-4 w-4" /></button>
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-parchment/60 hover:bg-gold/[0.08] hover:text-parchment"><ChevronLeft className="h-4 w-4" /></button>
             <p className="font-display text-base text-parchment" aria-live="polite">{format(month, 'MMMM yyyy')}</p>
             <button type="button" onClick={() => setMonth(addMonths(month, 1))} aria-label="Next month"
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-parchment/60 hover:bg-gold/[0.08] hover:text-parchment"><ChevronRight className="h-4 w-4" /></button>
+              className="flex h-11 w-11 items-center justify-center rounded-lg text-parchment/60 hover:bg-gold/[0.08] hover:text-parchment"><ChevronRight className="h-4 w-4" /></button>
           </div>
 
-          <div className="grid grid-cols-7 pb-1 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-parchment/40" aria-hidden>
+          <div className="grid grid-cols-7 pb-1 text-center font-medium text-[12px] text-parchment/65" aria-hidden>
             {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span key={i} className="py-1">{d}</span>)}
           </div>
           <div ref={grid} role="grid" onKeyDown={onGridKey} className="grid grid-cols-7 gap-0.5">
@@ -96,10 +96,10 @@ export function DatePickerButton({ date, onPick }: { date: Date; onPick: (date: 
               return (
                 <button key={d.toISOString()} type="button" data-day={format(d, 'yyyy-MM-dd')} onClick={() => pick(d)}
                   tabIndex={isSameDay(d, focus) ? 0 : -1} aria-label={format(d, 'EEEE d MMMM yyyy')} aria-current={sel ? 'date' : undefined}
-                  className={cx('flex h-9 items-center justify-center rounded-lg font-mono text-[13px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60',
+                  className={cx('flex h-10 items-center justify-center rounded-lg font-mono text-[13px] tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60',
                     sel ? 'bg-gold font-bold text-ink'
                       : now ? 'border border-gold/50 text-gold hover:bg-gold/10'
-                        : inMonth ? 'text-parchment/85 hover:bg-gold/[0.08]' : 'text-parchment/30 hover:bg-gold/[0.05]')}>
+                        : inMonth ? 'text-parchment/85 hover:bg-gold/[0.08]' : 'text-parchment/65 hover:bg-gold/[0.05]')}>
                   {format(d, 'd')}
                 </button>
               )
@@ -108,7 +108,7 @@ export function DatePickerButton({ date, onPick }: { date: Date; onPick: (date: 
 
           <div className="mt-2 flex justify-end border-t border-gold/10 pt-2">
             <button type="button" onClick={() => pick(today)}
-              className="h-9 rounded-lg px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-gold hover:bg-gold/10">Go to today</button>
+              className="h-11 rounded-lg px-3 font-medium text-[12px] font-semibold text-gold hover:bg-gold/10">Go to today</button>
           </div>
         </div>
       )}

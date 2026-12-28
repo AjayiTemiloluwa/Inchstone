@@ -6,7 +6,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar'
 import { ProgressRing } from '@/components/ui/ProgressRing'
 
 const navBtn =
-  'w-10 h-10 flex items-center justify-center rounded-full bg-black/20 border border-white/10 text-ink/60 hover:text-gold hover:border-gold/40 hover:bg-gold/10 active:scale-95 transition-all shrink-0'
+  'w-10 h-10 flex items-center justify-center rounded-full bg-black/20 border border-white/10 text-parchment/60 hover:text-gold hover:border-gold/40 hover:bg-gold/10 active:scale-95 transition-all shrink-0'
 
 const fmt = (n: number) => String(Math.round(n * 10) / 10)
 
@@ -48,21 +48,21 @@ export function DayHeader({
                 {format(currentDate, 'EEEE')}
               </h1>
               {today ? (
-                <span className="rounded-full bg-gold/20 border border-gold/30 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold">Today</span>
+                <span className="rounded-full bg-gold/20 border border-gold/30 px-2.5 py-0.5 text-[12px] font-bold text-gold">Today</span>
               ) : (
                 onToday && (
                   <button
                     onClick={onToday}
-                    className="rounded-full border border-white/10 bg-black/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink/60 hover:border-gold/40 hover:text-gold transition"
+                    className="rounded-full border border-white/10 bg-black/20 px-2.5 py-0.5 text-[12px] font-bold text-parchment/60 hover:border-gold/40 hover:text-gold transition"
                   >
                     Back to today
                   </button>
                 )
               )}
             </div>
-            <p className="mt-0.5 text-sm sm:text-base text-ink/70 font-mono">
+            <p className="mt-0.5 text-sm sm:text-base text-parchment/70 font-mono">
               {format(currentDate, 'MMMM d, yyyy')}
-              <span className="ml-2 text-[11px] text-ink/40">Day {dayOfYear}/{daysInYear}</span>
+              <span className="ml-2 text-[12px] text-parchment/60">Day {dayOfYear}/{daysInYear}</span>
             </p>
           </div>
           <button onClick={onNext} aria-label="Next day" className={navBtn}>
@@ -72,12 +72,12 @@ export function DayHeader({
 
         <div className="flex items-center gap-4 sm:gap-6">
           <div className="text-right">
-            <p className="text-[10px] text-ink/50 uppercase font-bold tracking-wider">Points</p>
-            <p className="text-xl font-mono font-bold tabular-nums">{fmt(earnedPoints)}<span className="text-ink/40">/{fmt(totalPoints)}</span></p>
+            <p className="text-[12px] text-parchment/60 font-bold ">Points</p>
+            <p className="text-xl font-mono font-bold tabular-nums">{fmt(earnedPoints)}<span className="text-parchment/60">/{fmt(totalPoints)}</span></p>
           </div>
           <div className="text-right">
-            <p className="text-[10px] text-ink/50 uppercase font-bold tracking-wider">Tasks</p>
-            <p className="text-xl font-mono font-bold tabular-nums">{completed}<span className="text-ink/40">/{total}</span></p>
+            <p className="text-[12px] text-parchment/60 font-bold ">Tasks</p>
+            <p className="text-xl font-mono font-bold tabular-nums">{completed}<span className="text-parchment/60">/{total}</span></p>
           </div>
           <ProgressRing progress={dayScore} size={56} />
         </div>

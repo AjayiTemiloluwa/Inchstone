@@ -43,15 +43,15 @@ export function CheckInCard({ data, onCheckIn, busy }: { data: CheckInData; onCh
         <div className="flex items-center gap-4">
           <span className={cx('relative flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-3xl border',
             me.checkedIn ? 'border-ember/40 bg-ember/10' : 'border-gold/20 bg-gold/[0.05]')}>
-            <Flame className={cx('h-7 w-7', me.checkedIn ? 'fill-ember/40 text-ember' : 'text-parchment/35')} strokeWidth={1.6} aria-hidden />
+            <Flame className={cx('h-7 w-7', me.checkedIn ? 'fill-ember/40 text-ember' : 'text-parchment/65')} strokeWidth={1.6} aria-hidden />
             <span className="font-display text-2xl font-bold leading-none tabular-nums text-parchment">{me.streak}</span>
           </span>
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-parchment/45">Your streak</p>
+            <p className="font-medium text-[12px] text-parchment/65">Your streak</p>
             <p className="font-display text-xl font-bold text-parchment sm:text-2xl">
               {me.streak === 0 ? 'Start today' : `${me.streak} day${me.streak === 1 ? '' : 's'} in a row`}
             </p>
-            <p className="text-caption text-parchment/50">Best {me.best} · {me.total} check-ins</p>
+            <p className="text-caption text-parchment/65">Best {me.best} · {me.total} check-ins</p>
             <div className="mt-2"><DayDots days={me.days} /></div>
           </div>
         </div>
@@ -84,7 +84,7 @@ export function CheckInCard({ data, onCheckIn, busy }: { data: CheckInData; onCh
             </div>
           )}
           {data.partners.length > 0 && (
-            <p className="mt-3 flex items-center gap-1.5 text-caption text-parchment/50">
+            <p className="mt-3 flex items-center gap-1.5 text-caption text-parchment/65">
               <Users className="h-3.5 w-3.5" aria-hidden /> {partnersIn} of {data.partners.length} partner{data.partners.length === 1 ? '' : 's'} checked in today
             </p>
           )}

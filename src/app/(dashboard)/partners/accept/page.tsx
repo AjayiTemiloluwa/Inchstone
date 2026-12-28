@@ -50,7 +50,7 @@ function AcceptInner() {
           {state === 'working' && <Loader2 className="h-10 w-10 animate-spin text-gold" strokeWidth={1.5} aria-hidden="true" />}
           {state === 'done' && <CheckCircle2 className="h-10 w-10 text-moss" strokeWidth={1.5} aria-hidden="true" />}
           {state === 'error' && <XCircle className="h-10 w-10 text-ember" strokeWidth={1.5} aria-hidden="true" />}
-          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-gold-dim">Partner invitation</p>
+          <p className="font-medium text-[12px] text-gold-dim">Partner invitation</p>
           <h1 className="text-h1 text-parchment">
             {state === 'done' ? 'Accountability, activated' : state === 'error' ? 'Invitation issue' : 'One moment…'}
           </h1>

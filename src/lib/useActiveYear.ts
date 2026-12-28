@@ -73,7 +73,9 @@ export function useActiveYear(items: Item[]) {
     hydrate()
   }, [hydrate])
 
-  const fallback = allYears.length ? yearOf(allYears[0]) : new Date().getFullYear()
+  // Nothing chosen yet: this calendar year if it is set up, otherwise the first one there is.
+  const thisYear = new Date().getFullYear()
+  const fallback = allYears.length === 0 || allYears.some(i => yearOf(i) === thisYear) ? thisYear : yearOf(allYears[0])
   const activeNum = year ?? fallback
   // Among duplicates of the same year, the subtree with the most content wins.
   const yearItem = useMemo(() => {

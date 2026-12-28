@@ -9,7 +9,7 @@ import { X } from 'lucide-react'
 import { Button, IconButton, cx } from '@/components/ds'
 
 /** Same look as the ds <Field> label, for controls that cannot sit inside a <label>. */
-export const labelClass = 'font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50'
+export const labelClass = 'font-medium text-[12px] text-parchment/65'
 
 /** Section names are fixed: Need, Want, Offerings, Savings. Tokens only. */
 export const SECTION_TONE: Record<string, { text: string; bar: string }> = {
@@ -26,7 +26,7 @@ export function PurseMark({ name, color, size = 'md' }: { name: string; color?: 
       aria-hidden="true"
       className={cx(
         'relative grid shrink-0 place-items-center rounded-full border border-gold/25 font-mono uppercase text-parchment/70',
-        size === 'sm' ? 'h-5 w-5 text-[10px]' : 'h-9 w-9 text-xs',
+        size === 'sm' ? 'h-5 w-5 text-[12px]' : 'h-9 w-9 text-xs',
       )}
     >
       {name.trim().charAt(0) || '·'}
@@ -90,7 +90,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
 
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end">
+    <div className="fixed inset-0 z-[110] flex items-end">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/70" />
       <div
         ref={panelRef}

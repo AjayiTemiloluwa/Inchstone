@@ -24,12 +24,15 @@ export function tasksOnDay(items: Item[], dateStr: string): Task[] {
     }
   }
   // Same tidy-up the Day page applies (stacked copies of one recurring deed collapse into one), then timed deeds first, in order.
-  return dedupeTasks(out).sort((a, b) => {
-    const at = a.startTime ? new Date(a.startTime).getTime() : Infinity
-    const bt = b.startTime ? new Date(b.startTime).getTime() : Infinity
-    return at - bt || a.title.localeCompare(b.title)
-  })
+  return sortDay(dedupeTasks(out))
 }
+
+const sortDay = (tasks: Task[]) => tasks.sort((a, b) => {
+  const at = a.startTime ? new Date(a.startTime).getTime() : Infinity
+  const bt = b.startTime ? new Date(b.startTime).getTime() : Infinity
+  // two untimed deeds: Infinity - Infinity is NaN, so compare before subtracting
+  return (at === bt ? 0 : at - bt) || a.title.localeCompare(b.title)
+})
 
 /** 0–100: weight-averaged completion of a day's deeds (a deed with partial progress counts that share). */
 export function dayScoreOf(tasks: Task[]): number {
@@ -37,4 +40,20 @@ export function dayScoreOf(tasks: Task[]): number {
   if (total <= 0) return tasks.length ? Math.round((tasks.filter(t => t.completed).length / tasks.length) * 100) : 0
   const earned = tasks.reduce((s, t) => s + (t.completed ? t.weight : ((t.progress || 0) / 100) * t.weight), 0)
   return Math.round((earned / total) * 100)
+}
+
+/** The same list as `tasksOnDay`, for every day at once (calendars read dozens of days per paint). */
+export function tasksByDay(items: Item[]): Map<string, Task[]> {
+  const raw = new Map<string, Task[]>()
+  const seen = new Set<string>()
+  for (const item of items) for (const t of item.tasks ?? []) {
+    if (seen.has(t.id) || !t.date) continue
+    seen.add(t.id)
+    const k = taskDayKey(t)
+    const list = raw.get(k)
+    if (list) list.push(t)
+    else raw.set(k, [t])
+  }
+  for (const [k, list] of raw) raw.set(k, sortDay(dedupeTasks(list)))
+  return raw
 }

@@ -53,18 +53,18 @@ export function EditScopeDialog({
         onClick={e => e.stopPropagation()}
       >
         <div className="border-b border-white/10 px-6 py-4">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-gold">
+          <p className="text-[12px] font-bold text-gold">
             {target.isHabit ? 'Edit habit' : 'Edit repeating deed'}
           </p>
           <h3 className="mt-1 truncate font-display text-lg font-bold text-ink">{target.title}</h3>
           {target.changes.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {target.changes.map(c => (
-                <span key={c} className="rounded-full border border-gold/25 bg-gold/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">{c}</span>
+                <span key={c} className="rounded-full border border-gold/25 bg-gold/10 px-2 py-0.5 text-[12px] font-bold text-gold">{c}</span>
               ))}
             </div>
           )}
-          <p className="mt-2 text-xs text-ink/50">This one repeats. Apply these changes to…</p>
+          <p className="mt-2 text-xs text-parchment/60">This one repeats. Apply these changes to…</p>
         </div>
 
         <div className="space-y-1.5 px-4 py-4">
@@ -77,7 +77,7 @@ export function EditScopeDialog({
               <Icon className="mt-0.5 h-4 w-4 shrink-0 text-gold/70" />
               <span className="min-w-0">
                 <span className="block text-sm font-medium text-ink">{label}</span>
-                <span className="block text-[11px] text-ink/45">{hint}</span>
+                <span className="block text-[12px] text-parchment/60">{hint}</span>
               </span>
             </button>
           ))}
@@ -86,7 +86,7 @@ export function EditScopeDialog({
         <div className="flex justify-end border-t border-white/10 bg-black/20 px-6 py-3">
           <button
             onClick={onClose}
-            className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-ink/60 transition hover:bg-white/5 hover:text-ink"
+            className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-parchment/60 transition hover:bg-white/5 hover:text-ink"
           >
             <X className="h-3.5 w-3.5" />
             <span>Cancel</span>

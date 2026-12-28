@@ -18,9 +18,9 @@ export function ProgressBar({ progress, colorClass = 'bg-gold', className = '', 
   return (
     <div className={`w-full ${className}`}>
       {showLabel && (
-        <div className="flex justify-between mb-1.5 text-xs font-mono text-ink/50">
+        <div className="flex justify-between mb-1.5 text-xs font-mono text-parchment/60">
           <span>Progress</span>
-          <span className="font-bold text-ink/70">{Math.round(safeProgress)}%</span>
+          <span className="font-bold text-parchment/70">{Math.round(safeProgress)}%</span>
         </div>
       )}
       <div className="w-full h-2 bg-white/[0.06] rounded-full overflow-hidden">

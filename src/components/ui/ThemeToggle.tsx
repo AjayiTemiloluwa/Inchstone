@@ -1,7 +1,7 @@
 'use client'
 
 import { applyStoredAccent } from '@/lib/accent'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 const SHARD_COUNT = 12
 
@@ -128,15 +128,16 @@ export function ThemeToggle() {
   )
 }
 
-export function ThemeSwitch() {
-  const [dark, setDark] = useState(() =>
-    typeof window !== 'undefined' && document.documentElement.classList.contains('dark')
-  )
+const watchTheme = (cb: () => void) => {
+  const seen = new MutationObserver(cb)
+  seen.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  return () => seen.disconnect()
+}
 
-  const apply = (next: boolean) => {
-    setDark(next)
-    applyTheme(next)
-  }
+export function ThemeSwitch() {
+  // Read from <html>, so it is right after the server render and when the lamp is pulled elsewhere.
+  const dark = useSyncExternalStore(watchTheme, () => document.documentElement.classList.contains('dark'), () => true)
+  const apply = applyTheme
 
   const options = [
     { label: 'Light', value: false, hint: 'Flip the lights' },
@@ -144,7 +145,7 @@ export function ThemeSwitch() {
   ]
 
   return (
-    <div className="flex items-center gap-6" role="group" aria-label="Theme">
+    <div className="flex items-center gap-4" role="group" aria-label="Theme">
       {options.map(o => {
         const active = dark === o.value
         return (
@@ -153,12 +154,12 @@ export function ThemeSwitch() {
             onClick={() => apply(o.value)}
             aria-pressed={active}
             data-cursor={o.hint}
-            className={`relative pb-1.5 text-sm font-semibold transition-colors ${active ? 'text-parchment' : 'text-parchment/40 hover:text-parchment/70'}`}
+            className={`relative min-h-11 min-w-11 px-1 text-sm font-semibold transition-colors ${active ? 'text-parchment' : 'text-parchment/65 hover:text-parchment/70'}`}
           >
             {o.label}
             <span
               aria-hidden
-              className={`absolute inset-x-0 bottom-0 h-0.5 bg-gold transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-x-1 bottom-1.5 h-0.5 bg-gold transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-0'}`}
             />
           </button>
         )

@@ -30,7 +30,7 @@ export function PlanSheet({
   footer,
   size = 'sm',
   active = true,
-  zClass = 'z-50',
+  zClass = 'z-[110]',
   overlay,
 }: {
   title: ReactNode
@@ -76,7 +76,7 @@ export function PlanSheet({
 
         <div className="flex items-start justify-between gap-3 px-4 pb-2 pt-3 sm:px-6 sm:pt-6">
           <div className="min-w-0 space-y-1.5">
-            {eyebrow && <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-gold-dim">{eyebrow}</p>}
+            {eyebrow && <p className="font-medium text-[12px] text-gold-dim">{eyebrow}</p>}
             <h2 id={titleId} className="font-display text-xl leading-snug text-parchment">{title}</h2>
           </div>
           <IconButton icon={X} label="Close" onClick={onClose} className="-mr-2 -mt-1" />
@@ -115,11 +115,11 @@ export function FormNotice({ children, tone = 'ember' }: { children: ReactNode; 
 
 /** "(optional)" suffix for a Field label. */
 export function Optional() {
-  return <span className="normal-case tracking-normal text-parchment/35"> (optional)</span>
+  return <span className="normal-case tracking-normal text-parchment/65"> (optional)</span>
 }
 
 /** Same look as the ds `Field` label, for groups that hold several controls. */
-export const FIELD_LABEL = 'font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50'
+export const FIELD_LABEL = 'font-medium text-[12px] text-parchment/65'
 
 /** Native date/month pickers follow the active theme. */
 export const DATE_SCHEME = 'dark:[color-scheme:dark]'

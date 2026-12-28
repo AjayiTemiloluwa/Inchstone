@@ -92,7 +92,7 @@ export function PushNotificationManager() {
                     <button
                         onClick={handleTestNotification}
                         disabled={testing}
-                        className="text-xs font-medium text-gold hover:underline disabled:opacity-50 ml-2"
+                        className="min-h-11 rounded-lg border border-gold/25 px-3 text-sm font-semibold text-gold hover:bg-gold/10 disabled:opacity-50 ml-2"
                     >
                         {testing ? 'Sending...' : 'Test'}
                     </button>
@@ -101,7 +101,7 @@ export function PushNotificationManager() {
                 <button
                     onClick={handleSubscribe}
                     disabled={loading}
-                    className="text-xs font-medium text-gold hover:underline disabled:opacity-50"
+                    className="min-h-11 rounded-lg border border-gold/25 px-3 text-sm font-semibold text-gold hover:bg-gold/10 disabled:opacity-50"
                 >
                     {loading ? 'Enabling...' : 'Enable notifications'}
                 </button>

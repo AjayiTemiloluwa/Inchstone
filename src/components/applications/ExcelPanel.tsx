@@ -103,7 +103,7 @@ export function ExcelPanel({ onImported }: { onImported: () => void }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-heading text-parchment">{file?.name}</p>
-              <p className="text-caption text-parchment/55">
+              <p className="text-caption text-parchment/65">
                 {counts!.create} new · {counts!.update} updated · {counts!.skip} with problems (skipped)
               </p>
             </div>
@@ -117,12 +117,12 @@ export function ExcelPanel({ onImported }: { onImported: () => void }) {
           <ul className="max-h-[50vh] divide-y divide-gold/10 overflow-y-auto rounded-lg border border-gold/15" data-lenis-prevent>
             {preview.map((p) => (
               <li key={p.row} className="flex items-start gap-3 px-3 py-2.5">
-                <span className="w-10 shrink-0 pt-0.5 font-mono text-[11px] tabular-nums text-parchment/35">#{p.row}</span>
+                <span className="w-10 shrink-0 pt-0.5 font-mono text-[12px] tabular-nums text-parchment/65">#{p.row}</span>
                 <div className="min-w-0 flex-1">
-                  <p className={cx('truncate text-sm', p.action === 'skip' ? 'text-parchment/50' : 'text-parchment')}>
-                    {p.title || 'No name'}{p.organization ? <span className="text-parchment/45"> · {p.organization}</span> : null}
+                  <p className={cx('truncate text-sm', p.action === 'skip' ? 'text-parchment/65' : 'text-parchment')}>
+                    {p.title || 'No name'}{p.organization ? <span className="text-parchment/65"> · {p.organization}</span> : null}
                   </p>
-                  <p className="text-caption text-parchment/45">
+                  <p className="text-caption text-parchment/65">
                     {p.deadline ? `Due ${new Date(p.deadline).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'No deadline'}
                     {p.items ? ` · ${p.items} checklist item${p.items === 1 ? '' : 's'}` : ''}
                   </p>

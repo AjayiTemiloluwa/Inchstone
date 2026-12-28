@@ -1,5 +1,6 @@
 'use client'
 
+import { intoView } from '@/lib/intoView'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -272,6 +273,7 @@ export default function ApplicationTrackerPage() {
 
       {showCreate && (
         <Section title="New application">
+          <span ref={intoView} aria-hidden="true" className="block scroll-mt-32" />
           <Panel className="space-y-5 animate-fadeIn">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Name">
@@ -316,7 +318,7 @@ export default function ApplicationTrackerPage() {
         title={showArchived ? 'Archived' : 'Applications'}
         action={
           <label className="relative hidden sm:block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-parchment/35" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-parchment/65" aria-hidden="true" />
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search applications"
               className={cx(inputClass, 'w-56 pl-9 pointer-fine:min-h-9')} />
           </label>
@@ -325,13 +327,13 @@ export default function ApplicationTrackerPage() {
         <div className="mb-4 space-y-3">
           {!showArchived && <Segmented options={FILTERS} value={statusF ? 'all' : filter} onChange={(v) => { setStatusF(''); setFilter(v) }} ariaLabel="Filter applications" className="flex-wrap !overflow-visible" />}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Sort and filter">
-            <label className="col-span-2 block sm:col-span-1"><span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Sort by</span>
+            <label className="col-span-2 block sm:col-span-1"><span className="mb-1 block font-medium text-[12px] text-parchment/65">Sort by</span>
               <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={selectClass}>{SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
-            <label className="block"><span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Type</span>
+            <label className="block"><span className="mb-1 block font-medium text-[12px] text-parchment/65">Type</span>
               <select value={typeF} onChange={(e) => setTypeF(e.target.value)} className={selectClass}><option value="">All types</option>{APPLICATION_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
-            <label className="block"><span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Stage</span>
+            <label className="block"><span className="mb-1 block font-medium text-[12px] text-parchment/65">Stage</span>
               <select value={statusF} onChange={(e) => setStatusF(e.target.value)} className={selectClass}><option value="">All stages</option>{APPLICATION_STATUSES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
-            <label className="block"><span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Priority</span>
+            <label className="block"><span className="mb-1 block font-medium text-[12px] text-parchment/65">Priority</span>
               <select value={priorityF} onChange={(e) => setPriorityF(e.target.value)} className={selectClass}><option value="">Any priority</option>{PRIORITIES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select></label>
           </div>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" aria-label="Search applications" className={cx(inputClass, 'sm:hidden')} />
@@ -364,16 +366,16 @@ function AppCard({ app: a }: { app: AppRow }) {
       <Panel interactive className="flex h-full flex-col gap-4 group-focus-visible:ring-2 group-focus-visible:ring-gold/40">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/40">
+            <p className="font-medium text-[12px] text-parchment/65">
               {typeLabel(a.type)}{a.priority === 'high' ? ' · High priority' : ''}
             </p>
             <h3 className="mt-1 line-clamp-3 break-words text-heading text-parchment">{a.title}</h3>
-            {a.organization && <p className="line-clamp-2 break-words text-caption text-parchment/55">{a.organization}</p>}
+            {a.organization && <p className="line-clamp-2 break-words text-caption text-parchment/65">{a.organization}</p>}
           </div>
           <StatusBadge status={a.status} />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-caption text-parchment/55">
+        <div className="flex flex-wrap items-center gap-2 text-caption text-parchment/65">
           <CalendarClock className="h-3.5 w-3.5 text-gold-dim" aria-hidden="true" />
           <span>{formatDeadline(a.deadline)}</span>
           <DeadlineBadge deadline={a.deadline} closed={closed} />
@@ -382,7 +384,7 @@ function AppCard({ app: a }: { app: AppRow }) {
 
         <div className="mt-auto space-y-3">
           <div className="space-y-1.5">
-            <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-parchment/45">
+            <div className="flex justify-between font-medium text-[12px] text-parchment/65">
               <span>Progress</span>
               <span className="tabular-nums">{a.progress}%</span>
             </div>

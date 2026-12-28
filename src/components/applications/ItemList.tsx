@@ -98,7 +98,7 @@ export function ItemList({
           if (f) await onUpload(f, uploadFor.current)
         }}
       />
-      {items.length === 0 && <p className="text-caption text-parchment/40">Nothing here yet.</p>}
+      {items.length === 0 && <p className="text-caption text-parchment/65">Nothing here yet.</p>}
       <ul className="divide-y divide-gold/10 overflow-hidden rounded-xl border border-gold/15 bg-surface-solid empty:hidden">
         {items.map((it) => {
           const file = fileById(it.fileId)
@@ -111,7 +111,7 @@ export function ItemList({
                   className={textareaClass} aria-label="Details" />
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <label className="flex flex-col gap-1">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">Due by</span>
+                    <span className="font-medium text-[12px] text-parchment/65">Due by</span>
                     <input type="date" value={editDue} onChange={(e) => setEditDue(e.target.value)} className={cx(inputClass, 'w-auto')} />
                   </label>
                   <div className="flex gap-2">
@@ -140,14 +140,14 @@ export function ItemList({
               ) : null}
 
               <div className="min-w-0 flex-1">
-                <p className={cx('text-base leading-snug pointer-fine:text-sm', done ? 'text-parchment/40 line-through' : 'text-parchment')}>{it.label}</p>
-                {it.detail && <p className="mt-0.5 whitespace-pre-wrap text-caption text-parchment/50">{it.detail}</p>}
+                <p className={cx('text-base leading-snug pointer-fine:text-sm', done ? 'text-parchment/65 line-through' : 'text-parchment')}>{it.label}</p>
+                {it.detail && <p className="mt-0.5 whitespace-pre-wrap text-caption text-parchment/65">{it.detail}</p>}
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   {it.dueDate && <Badge tone="neutral">by {new Date(it.dueDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</Badge>}
                   {file && (
                     <a href={`/api/applications/${appId}/files/${file.id}`} target="_blank" rel="noreferrer"
                       className="inline-flex items-center gap-1 text-caption text-gold hover:underline">
-                      <Paperclip className="h-3 w-3" aria-hidden="true" /> {file.name} <span className="text-parchment/35">{formatBytes(file.size)}</span>
+                      <Paperclip className="h-3 w-3" aria-hidden="true" /> {file.name} <span className="text-parchment/65">{formatBytes(file.size)}</span>
                     </a>
                   )}
                 </div>

@@ -1,11 +1,10 @@
 'use client'
 
 import { useEffect, useState, useCallback, useRef, useMemo, useSyncExternalStore } from 'react'
-import { FinanceSheet as Sheet } from '@/components/finance/FinanceSheet'
-import { PillTabs } from '@/components/watermelon/PillTabs'
+import { Sheet, ViewTabs, cx } from '@/components/ds'
 import { useHierarchyStore, Item, Task } from '@/stores/hierarchyStore'
 import { useRouter, useParams } from 'next/navigation'
-import { Plus, Clock, Target, Activity, Calendar, CalendarPlus, Bell, Repeat, Sprout, Wand2 } from 'lucide-react'
+import { Plus, Clock, Target, Activity, Calendar, CalendarPlus, Bell, Flag, Repeat, Sprout, Wand2 } from 'lucide-react'
 import { format, parseISO, addDays } from 'date-fns'
 import { AnimatePresence } from 'motion/react'
 import dynamic from 'next/dynamic'
@@ -21,9 +20,13 @@ import { DeleteScopeDialog, type DeleteScopeTarget } from '@/components/day/Dele
 import { EditScopeDialog, type EditScopeTarget } from '@/components/day/EditScopeDialog'
 import { FrogCard } from '@/components/day/FrogCard'
 import { GoalCards } from '@/components/day/GoalCards'
-import { HabitTracker } from '@/components/day/HabitTracker'
+import { HabitBoard } from '@/components/habits/HabitBoard'
+import { LoadFailed } from '@/components/planner/LoadFailed'
+import { MoveSheet } from '@/components/planner/DayAgenda'
+import { KEY_DATE } from '@/components/planner/useEvents'
+import { useItemTree } from '@/components/hierarchy/useItemTree'
+import { PLAN_CHANGED, patchLocalTask, useDeeds } from '@/lib/deeds'
 import { ReflectionCard } from '@/components/day/ReflectionCard'
-import { useHabitData } from '@/components/day/useHabitData'
 import { DaySchedule, type ScheduleEvent } from '@/components/day/schedule/DaySchedule'
 import { DayHero, EventCard, MagicAdd, QuickCreate, TasksLane, type QuickCreateValues } from '@/components/day/schedule/ScheduleParts'
 import { autoPlan, freeGaps, hhmm } from '@/lib/schedule/layout'
@@ -65,9 +68,14 @@ export default function DayPage() {
   const params = useParams()
   const dateStr = params.date as string
 
-  const { items, completionMap, setItems, updateItem, updateTask, getFlatItems } = useHierarchyStore()
+  const { items, completionMap, updateItem, getFlatItems } = useHierarchyStore()
+  const { loading, failed, fetchItems } = useItemTree()
+  const { toggle, move } = useDeeds()
   const { showToast, confirm } = useToast()
-  const [loading, setLoading] = useState(true)
+  // Phones show one part of the day at a time; wide screens show them all.
+  const [part, setPart] = useState<'plan' | 'habits' | 'journal'>('plan')
+  const [moving, setMoving] = useState<Task | null>(null)
+  const [keyDates, setKeyDates] = useState<{ id: string; title: string }[]>([])
   const [viewMode, setViewMode] = useState<'timeline' | 'table'>('timeline')
   const [selectedDeed, setSelectedDeed] = useState<DeedModalData | null>(null)
   const [deedReflection, setDeedReflection] = useState('')
@@ -94,24 +102,6 @@ export default function DayPage() {
   // The full add form: brought into view and focused whenever it opens (Full form, Frog "Add", More options).
   const [retimed, setRetimed] = useState<Record<string, { startTime: string; endTime: string }>>({})
   const [planning, setPlanning] = useState(false)
-
-  const {
-    todayHabits,
-    setTodayHabits,
-    habitOverview,
-    habitHistory,
-    range: habitGraphRange,
-    setRange: setHabitGraphRange,
-    customStart: habitGraphCustomStart,
-    setCustomStart: setHabitGraphCustomStart,
-    customEnd: habitGraphCustomEnd,
-    setCustomEnd: setHabitGraphCustomEnd,
-    fetchTodayHabits,
-    fetchHabitOverview,
-    fetchHabitHistory,
-    habitSeriesByTitle,
-    habitDetail,
-  } = useHabitData(dateStr)
 
   // Google Calendar events for this day — pull-only, rendered as
   // non-checkable gold-dim blockers alongside deeds. The "Google" toggle in
@@ -146,14 +136,18 @@ export default function DayPage() {
       const res = await fetch(`/api/events?startDate=${dayStart.toISOString()}&endDate=${dayEnd.toISOString()}`)
       if (!res.ok) return
       const data = await res.json()
-      setLocalEvents(((data.events || []) as { id: string; title: string; startTime: string; endTime: string; type?: string }[])
-        .filter(e => e.type !== 'google')
+      const all = (data.events || []) as { id: string; title: string; startTime: string; endTime: string; type?: string }[]
+      setKeyDates(all.filter(e => e.type === KEY_DATE).map(e => ({ id: e.id, title: e.title })))
+      setLocalEvents(all
+        .filter(e => e.type !== 'google' && e.type !== KEY_DATE)
         .map(e => ({ id: e.id, title: e.title, startTime: e.startTime, endTime: e.endTime, source: 'inchstone' as const })))
     } catch { /* events are optional */ }
   }, [dateStr])
   useEffect(() => {
-    const t = setTimeout(() => { void loadLocalEvents() }, 0)
-    return () => clearTimeout(t)
+    const load = () => { void loadLocalEvents() }
+    const t = setTimeout(load, 0)
+    window.addEventListener(PLAN_CHANGED, load) // something was added from the + button
+    return () => { clearTimeout(t); window.removeEventListener(PLAN_CHANGED, load) }
   }, [loadLocalEvents])
 
   // Remember the Google-events visibility preference per device.
@@ -226,36 +220,6 @@ export default function DayPage() {
     return () => { cancelled = true }
   }, [loadDayNotes])
 
-  const fetchItems = useCallback(async () => {
-    try {
-      const res = await fetch('/api/items')
-      const data = await res.json()
-      if (data.items) {
-        const itemMap = new Map<string, Item>()
-        ;(data.items as Item[]).forEach(item => itemMap.set(item.id, { ...item, children: [], tasks: item.tasks || [] }))
-        const tree: Item[] = []
-        ;(data.items as Item[]).forEach(item => {
-          const node = itemMap.get(item.id)!
-          if (item.parentId) {
-            const parent = itemMap.get(item.parentId)
-            if (parent) parent.children!.push(node)
-          } else {
-            tree.push(node)
-          }
-        })
-        setItems(tree)
-      }
-    } catch (e) {
-      console.error('Failed to fetch items', e)
-    } finally {
-      setLoading(false)
-    }
-  }, [setItems])
-
-  useEffect(() => {
-    fetchItems()
-  }, [fetchItems])
-
   // One shared definition of "what is on this day" (also used by the Week board), so the two never disagree.
   const allTasks: Task[] = useMemo(() => {
     const flat: Item[] = []
@@ -295,14 +259,6 @@ export default function DayPage() {
     if (b.startTime) return 1
     return a.title.localeCompare(b.title)
   })
-  const habitTasks = allTasks.filter(t => t.isHabit)
-  // Habits rendered in the tracker = fetched per-day habits, else store fallback
-  const displayedHabits = todayHabits.length > 0 ? todayHabits : habitTasks
-  // Habits the user owns that fall outside today's schedule. They stay visible as
-  // read-only rows (with their next due date) so no habit ever vanishes from the
-  // tracker — the counters above still measure only what is actually due today.
-  const scheduledHabitTitles = new Set(displayedHabits.map(h => h.title))
-  const offDayHabits = habitOverview.filter(h => !h.scheduled && !scheduledHabitTitles.has(h.title))
   // Day score counts every task for the day, including habits
   const deedTasks = allTasks
   const completedTasks = deedTasks.filter(t => t.completed)
@@ -339,26 +295,7 @@ export default function DayPage() {
 
   // ── Deed actions (shared by the hour grid, agenda, table and cards) ────
   const handleToggleTask = (task: Task) => {
-    const goalItem = findItem(task.goalId)
-    if (!goalItem) return
-
-    // Toggle locally first
-    const updatedTasks = (goalItem.tasks || []).map(t =>
-      t.id === task.id ? { ...t, completed: !t.completed } : t
-    )
-    const updateNode = (nodes: Item[]): Item[] => nodes.map(n => {
-      if (n.id === goalItem.id) return { ...n, tasks: updatedTasks }
-      if (n.children) return { ...n, children: updateNode(n.children) }
-      return n
-    })
-    setItems(updateNode(items))
-
-    // Persist to backend (no store updateTask to avoid double PUT)
-    fetch(`/api/tasks/${task.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ completed: !task.completed }),
-    }).then(() => fetchHabitHistory())
+    void toggle(task)
   }
 
   const handleOpenDeed = (task: Task) => {
@@ -400,7 +337,7 @@ export default function DayPage() {
     }
 
     setSelectedDeed(null)
-    await Promise.all([fetchItems(), fetchTodayHabits(), fetchHabitHistory()])
+    await fetchItems()
     showToast(
       becameRecurring ? 'Now repeating — upcoming days created'
         : scope === 'all' ? 'Updated the whole series'
@@ -458,16 +395,8 @@ export default function DayPage() {
   const handleToggleSelectedComplete = () => {
     if (!selectedDeed) return
     const task = selectedDeed.task
-    const goalItem = findItem(task.goalId)
-    if (!goalItem) return
-    const nextCompleted = !task.completed
-    updateTask(goalItem.id, task.id, { completed: nextCompleted })
-    setSelectedDeed({ ...selectedDeed, task: { ...task, completed: nextCompleted } })
-    fetch(`/api/tasks/${task.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ completed: nextCompleted }),
-    }).then(() => fetchHabitHistory())
+    void toggle(task)
+    setSelectedDeed({ ...selectedDeed, task: { ...task, completed: !task.completed } })
   }
 
   const performDeleteTask = async (taskId: string, scope: DeleteScope = 'single') => {
@@ -477,9 +406,7 @@ export default function DayPage() {
       if (!res.ok) {
         showToast('Failed to delete', 'error')
       } else {
-        fetchItems()
-        fetchTodayHabits()
-        fetchHabitHistory()
+        void fetchItems()
         showToast(scope === 'single' ? 'Deleted' : 'Deleted from the series', 'success')
       }
     } catch (e) {
@@ -513,17 +440,17 @@ export default function DayPage() {
   }
 
   const handleUpdateTaskField = async (task: Task, field: 'weight' | 'progress', value: number) => {
-    const goalItem = findItem(task.goalId)
-    if (!goalItem) return
+    patchLocalTask(task.id, { [field]: value })
     try {
-      await fetch(`/api/tasks/${task.id}`, {
+      const res = await fetch(`/api/tasks/${task.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ [field]: value }),
       })
-      updateTask(goalItem.id, task.id, { [field]: value })
-    } catch (e) {
-      console.error(e)
+      if (!res.ok) throw new Error()
+    } catch {
+      patchLocalTask(task.id, { [field]: task[field] })
+      showToast('That change did not save. Try again.', 'error')
     }
   }
   const handleWeightChange = (task: Task, weight: number) => { void handleUpdateTaskField(task, 'weight', weight) }
@@ -634,8 +561,7 @@ export default function DayPage() {
         showToast(`Failed to save task: ${resData.error || 'Unknown error'}`, 'error')
         return false
       }
-      fetchItems()
-      fetchHabitHistory()
+      void fetchItems()
       showToast(v.isHabit ? 'Habit added for every day going forward' : 'Deed added', 'success')
       setAddingDeed(false)
       return true
@@ -764,19 +690,25 @@ export default function DayPage() {
     const put = async (body: Record<string, unknown>, ok: string) => {
       const res = await fetch(`/api/tasks/${match.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       if (!res.ok) { showToast('Could not save that change', 'error'); return false }
-      await Promise.all([fetchItems(), fetchTodayHabits(), fetchHabitHistory()])
+      await fetchItems()
       showToast(ok, 'success')
       return true
     }
     switch (cmd.action) {
       case 'move': {
-        if (cmd.dayOffset || cmd.weekday !== null) { showToast('I can change the time from here. To move a deed to another day, open it from that day.', 'error'); return false }
-        if (!cmd.start) { showToast('Say a time, e.g. "move gym to 7pm".', 'error'); return false }
+        const offset = cmd.dayOffset || (cmd.weekday !== null ? ((cmd.weekday - currentDate.getDay() + 7) % 7 || 7) : 0)
+        const target = offset ? format(addDays(currentDate, offset), 'yyyy-MM-dd') : null
+        if (target && !cmd.start) return move([match], target)
+        if (!cmd.start) { showToast('Say when, e.g. "move gym to 7pm" or "move gym to tomorrow".', 'error'); return false }
         const [sh, sm] = cmd.start.split(':').map(Number)
         const startMin = sh * 60 + sm
         let endMin = startMin + 60
         if (cmd.end) { const [eh, em] = cmd.end.split(':').map(Number); endMin = eh * 60 + em }
         else if (match.startTime && match.endTime) endMin = startMin + Math.max(15, Math.round((new Date(match.endTime).getTime() - new Date(match.startTime).getTime()) / 60000))
+        if (target) {
+          const on = (m: number) => new Date(`${target}T${hhmm(Math.min(m, 24 * 60 - 1))}:00`).toISOString()
+          return put({ date: target, startTime: on(startMin), endTime: on(endMin), scope: 'single' }, `"${match.title}" moved to ${format(parseISO(target), 'EEEE d MMMM')}`)
+        }
         await retimeTask(match, startMin, endMin)
         return true
       }
@@ -833,62 +765,6 @@ export default function DayPage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [currentDate, router])
 
-  // ── Habit actions ─────────────────────────────────────────────────────
-  // Dedicated quick-add for habits — bypasses the complex handleAddDeed flow
-  const handleQuickAddHabit = async (title: string, pattern: string = 'daily') => {
-    try {
-      const res = await fetch('/api/habits', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, recurrencePattern: pattern })
-      })
-      if (res.ok) {
-        showToast(`"${title}" habit added!`, 'success')
-        fetchTodayHabits()
-        fetchHabitHistory()
-        fetchItems()
-        fetchHabitOverview()
-      } else {
-        const data = await res.json()
-        showToast(data.error || 'Failed to add habit', 'error')
-      }
-    } catch (e) {
-      console.error(e)
-      showToast('Network error', 'error')
-    }
-  }
-
-  const handleToggleHabit = async (task: Task) => {
-    await fetch(`/api/tasks/${task.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ completed: !task.completed }),
-    })
-    setTodayHabits(prev => prev.map(h => (h.id === task.id ? { ...h, completed: !h.completed } : h)))
-    fetchHabitHistory()
-  }
-
-  const handleRenameHabit = async (oldTitle: string, newTitle: string): Promise<boolean> => {
-    try {
-      const res = await fetch('/api/habits', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ oldTitle, newTitle }),
-      })
-      if (res.ok) {
-        showToast('Habit renamed — all instances updated', 'success')
-        await Promise.all([fetchItems(), fetchTodayHabits(), fetchHabitHistory(), fetchHabitOverview()])
-        return true
-      }
-      const data = await res.json()
-      showToast(data.error || 'Failed to rename habit', 'error')
-    } catch (e) {
-      console.error(e)
-      showToast('Network error', 'error')
-    }
-    return false
-  }
-
   // ?focus=<taskId>: show that deed. Timed deeds are scrolled to and flashed on the schedule;
   // untimed ones open their details. The parameter is then removed so a refresh doesn't repeat it.
   useEffect(() => {
@@ -909,9 +785,10 @@ export default function DayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading])
 
-  if (loading) return <Loader label="Spinning the day slots…" routeKey="day" />
+  if (loading) return <Loader routeKey="day" />
+  if (failed) return <LoadFailed onRetry={fetchItems} />
 
-  const pillBtn = 'flex items-center gap-1.5 rounded-xl border px-3 py-2 sm:py-1.5 text-xs font-bold transition'
+  const pillBtn = 'flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-[13px] font-semibold transition pointer-fine:min-h-9'
 
   // The two cards the schedule opens. Beside the clicked time on wider screens, in a bottom sheet on phones.
   const quickCard = (plain: boolean) => quick && (
@@ -942,7 +819,7 @@ export default function DayPage() {
   )
 
   return (
-    <div className="space-y-5 sm:space-y-6 max-w-full pb-12 mx-auto 2xl:max-w-[1600px]">
+    <div className="mx-auto max-w-full space-y-4 sm:space-y-6 2xl:max-w-[1600px]">
       <DayHero
         date={currentDate}
         score={dayScore}
@@ -955,12 +832,18 @@ export default function DayPage() {
         onToday={() => router.push(`/day/${format(new Date(), 'yyyy-MM-dd')}`)}
       />
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
-        <div className="xl:col-span-2 space-y-6">
+      {keyDates.length > 0 && (
+        <p className="flex items-center gap-2.5 rounded-xl border border-gold/40 bg-gold/[0.08] px-4 py-3 text-[15px] font-semibold text-gold"><Flag className="h-4 w-4 shrink-0" aria-hidden /><span className="min-w-0">{keyDates.map(k => k.title).join(' · ')}</span></p>
+      )}
+
+      <ViewTabs className="xl:!hidden sm:!flex" label="Part of the day" value={part} onChange={setPart} tabs={[{ id: 'plan', label: 'Plan' }, { id: 'habits', label: 'Habits' }, { id: 'journal', label: 'Journal' }]} />
+
+      <div className={cx('grid-cols-1 items-start gap-6 xl:grid xl:grid-cols-3', part === 'habits' ? 'hidden' : 'grid')}>
+        <div className={cx('min-w-0 space-y-4 sm:space-y-6 xl:col-span-2 xl:block', part !== 'plan' && 'hidden')}>
           <MagicAdd onSubmit={submitMagic} busy={savingDeed} />
 
           {/* Add bar: every kind of thing the day can hold, one tap each (Google Calendar's "Create", with Inchstone's extras). */}
-          <div role="toolbar" aria-label="Add to this day" className="scrollbar-none -mx-1 flex items-center gap-2 overflow-x-auto rounded-2xl border border-gold/15 bg-surface-solid p-2 sm:mx-0 sm:flex-wrap sm:overflow-visible" data-lenis-prevent>
+          <div role="toolbar" aria-label="Add to this day" className="hidden flex-wrap items-center gap-2 rounded-2xl border border-gold/15 bg-surface-solid p-2 sm:flex">
             <button type="button" onClick={() => openAddDeed(nextSlotTimes())}
               className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl bg-gold px-4 text-sm font-bold text-ink shadow-sm transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 pointer-fine:min-h-9">
               <Plus className="h-4 w-4" strokeWidth={2.5} /> Create
@@ -979,22 +862,29 @@ export default function DayPage() {
             </button>
           </div>
 
+          {frogTasks.length > 0 && (
+            <div className="xl:hidden">
+              <FrogCard frogTasks={frogTasks} onAdd={() => openAddDeed({ ...nextSlotTimes(), isFrog: true })} onToggle={handleToggleTask} onDelete={handleDeleteTask} />
+            </div>
+          )}
+
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <PillTabs
+            <div className="contents sm:flex sm:min-w-0 sm:flex-wrap sm:items-center sm:gap-2">
+              <ViewTabs
+                className="!inline-flex !w-auto [&>button]:flex-none [&>button]:px-4"
                 label="Day view"
                 value={viewMode === 'table' ? 'table' : 'timeline'}
                 onChange={(v) => setViewMode(v)}
                 tabs={[
-                  { id: 'timeline', label: 'Schedule', icon: <Clock className="h-3.5 w-3.5" /> },
-                  { id: 'table', label: 'List', icon: <Target className="h-3.5 w-3.5" /> },
+                  { id: 'timeline', label: 'Schedule', icon: Clock },
+                  { id: 'table', label: 'List', icon: Target },
                 ]}
               />
               {nextScheduledDeed && (
-                <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wide text-gold tabular-nums animate-fadeIn">
+                <span className="order-last flex w-full min-w-0 items-center gap-1.5 rounded-full border border-gold/30 sm:order-none sm:inline-flex sm:w-auto bg-gold/10 px-3 py-1.5 text-[13px] font-medium tabular-nums text-parchment/85">
                   <Activity className="w-3 h-3" />
-                  next · {nextScheduledDeed.task.title.slice(0, 22)} · {compactCountdownLabel(nextScheduledDeed.parts)}
+                  <span className="min-w-0 truncate">{nextScheduledDeed.task.title}</span><b className="shrink-0 font-semibold text-gold">{compactCountdownLabel(nextScheduledDeed.parts)}</b>
                 </span>
               )}
             </div>
@@ -1002,15 +892,15 @@ export default function DayPage() {
               {googleConnected ? (
                 <button onClick={toggleGoogle} aria-pressed={showGoogle}
                   title={showGoogle ? 'Hide Google Calendar events' : 'Show Google Calendar events'}
-                  className={`${pillBtn} ${showGoogle ? 'border-gold/25 bg-gold/10 text-gold hover:bg-gold/20' : 'border-gold/15 text-parchment/45 hover:text-gold'}`}>
+                  className={`${pillBtn} ${showGoogle ? 'border-gold/25 bg-gold/10 text-gold hover:bg-gold/20' : 'border-gold/15 text-parchment/65 hover:text-gold'}`}>
                   <Calendar className="w-3.5 h-3.5" /> Google
                   {showGoogle && visibleGoogleEvents.length > 0 && (
-                    <span className="rounded-full bg-gold/20 px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums leading-none">{visibleGoogleEvents.length}</span>
+                    <span className="rounded-full bg-gold/20 px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums leading-none">{visibleGoogleEvents.length}</span>
                   )}
                 </button>
               ) : (
                 <a href="/settings" title="Connect Google Calendar to see your events here"
-                  className={`${pillBtn} border-gold/15 text-parchment/50 hover:text-gold`}>
+                  className={`${pillBtn} border-gold/15 text-parchment/65 hover:text-gold`}>
                   <Calendar className="w-3.5 h-3.5" /> Google <Plus className="w-3 h-3" />
                 </a>
               )}
@@ -1067,7 +957,7 @@ export default function DayPage() {
                 onOpenEvent={ev => { setQuick(null); setOpenEvent(ev) }}
                 onToggle={handleToggleTask}
               />
-              <p className="px-1 text-caption text-parchment/40">
+              <p className="hidden px-1 text-caption text-parchment/60 pointer-fine:block">
                 Click or drag on empty time to add · drag a deed to move it, its bottom edge to resize · ← → change day · N to type
               </p>
             </>
@@ -1086,13 +976,10 @@ export default function DayPage() {
           )}
         </div>
 
-        <div className="space-y-6">
-          <FrogCard
-            frogTasks={frogTasks}
-            onAdd={() => openAddDeed({ ...nextSlotTimes(), isFrog: true })}
-            onToggle={handleToggleTask}
-            onDelete={handleDeleteTask}
-          />
+        <div className={cx('min-w-0 space-y-4 sm:space-y-6 xl:block', part !== 'journal' && 'hidden')}>
+          <div className="hidden xl:block">
+            <FrogCard frogTasks={frogTasks} onAdd={() => openAddDeed({ ...nextSlotTimes(), isFrog: true })} onToggle={handleToggleTask} onDelete={handleDeleteTask} />
+          </div>
 
           <ReflectionCard
             key={primaryGoal?.id ?? 'no-goal'}
@@ -1125,25 +1012,12 @@ export default function DayPage() {
         </div>
       </div>
 
-      <HabitTracker
-        displayedHabits={displayedHabits}
-        offDayHabits={offDayHabits}
-        hasOverview={habitOverview.length > 0}
-        habitDetail={habitDetail}
-        habitSeriesByTitle={habitSeriesByTitle}
-        habitHistory={habitHistory}
-        range={habitGraphRange}
-        customStart={habitGraphCustomStart}
-        customEnd={habitGraphCustomEnd}
-        onRangeChange={setHabitGraphRange}
-        onCustomStart={setHabitGraphCustomStart}
-        onCustomEnd={setHabitGraphCustomEnd}
-        onApplyCustom={() => { void fetchHabitHistory() }}
-        onQuickAdd={handleQuickAddHabit}
-        onToggleHabit={handleToggleHabit}
-        onDelete={handleDeleteTask}
-        onRename={handleRenameHabit}
-      />
+      <section aria-label="Habits" className={cx('min-w-0 xl:block', part !== 'habits' && 'hidden')}>
+        <h2 className="mb-3 hidden text-base font-semibold xl:block">Habits</h2>
+        <HabitBoard day={dateStr} />
+      </section>
+
+      {moving && <MoveSheet tasks={[moving]} onClose={() => setMoving(null)} />}
 
       {showNoteModal && (
         <RichNoteModal
@@ -1170,6 +1044,7 @@ export default function DayPage() {
             onToggleComplete={handleToggleSelectedComplete}
             onSave={handleSaveDeedChanges}
             onClose={() => setSelectedDeed(null)}
+            onMove={() => { setMoving(selectedDeed.task); setSelectedDeed(null) }}
             onDelete={async (e, id) => {
               await handleDeleteTask(e, id)
               setSelectedDeed(null)

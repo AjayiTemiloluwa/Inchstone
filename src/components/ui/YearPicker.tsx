@@ -84,21 +84,21 @@ export function useYearOptions() {
 
   const nextYear = (options[0]?.year ?? new Date().getFullYear()) + 1
 
-  const createYear = async (): Promise<number | null> => {
+  const createYear = async (year = nextYear): Promise<number | null> => {
     setCreating(true)
     try {
       const res = await fetch('/api/years', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ year: nextYear }),
+        body: JSON.stringify({ year }),
       })
       if (!res.ok) return null
       // Pull the fresh workspace (year + category skeleton) into the store…
       const data = await fetch('/api/items').then(r => r.json()).catch(() => null)
       if (data?.items) setItems(toTree(data.items))
       // …and switch to it.
-      useYearStore.getState().setYear(nextYear)
-      return nextYear
+      useYearStore.getState().setYear(year)
+      return year
     } catch {
       return null
     } finally {
@@ -128,12 +128,12 @@ function YearMenuContents({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <p className="px-4 pb-1 pt-3 font-mono text-[9px] uppercase tracking-[0.28em] text-parchment/35">
+      <p className="px-4 pb-1 pt-3 font-medium text-[12px] text-parchment/65">
         Your year workspaces
       </p>
 
       {options.length === 0 && (
-        <p className="px-4 py-3 text-sm text-parchment/45">No years yet — open your first one below.</p>
+        <p className="px-4 py-3 text-sm text-parchment/65">No years yet — open your first one below.</p>
       )}
 
       <div className="max-h-[min(300px,40vh)] overflow-y-auto" data-lenis-prevent>
@@ -157,7 +157,7 @@ function YearMenuContents({ onClose }: { onClose: () => void }) {
               </span>
               <span className="flex min-w-0 items-center gap-2">
                 {o.theme && (
-                  <span className="max-w-[96px] truncate font-mono text-[10px] uppercase tracking-wider text-parchment/35">
+                  <span className="max-w-[96px] truncate font-medium text-[12px] text-parchment/65">
                     {o.theme}
                   </span>
                 )}
@@ -306,7 +306,7 @@ export function YearPickerChip() {
           transition={{ type: 'spring', stiffness: 420, damping: 28 }}
           className="inline-flex"
         >
-          <ChevronDown className="h-3.5 w-3.5 text-parchment/40" />
+          <ChevronDown className="h-3.5 w-3.5 text-parchment/65" />
         </motion.span>
       </button>
 

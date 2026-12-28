@@ -52,9 +52,9 @@ export function ReflectionCard({
         onChange={next => { setText(next); scheduleSave(next) }}
         placeholder="Reflect on today…  e.g. I did @Workout 400 press-ups"
         sourceRef={`day-${dateStr}`}
-        className="w-full h-40 bg-black/20 border border-white/10 rounded-xl p-4 text-sm text-ink resize-none focus:outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-ink/30 transition-all"
+        className="w-full h-40 bg-black/20 border border-white/10 rounded-xl p-4 text-sm text-ink resize-none focus:outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-parchment/50 transition-all"
       />
-      <p className="text-[10px] text-ink/40">Auto-saves as you type — pick a saved template above to quick-fill.</p>
+      <p className="text-[12px] text-parchment/60">Auto-saves as you type — pick a saved template above to quick-fill.</p>
     </Card>
   )
 }

@@ -1,123 +1,73 @@
 'use client'
 
-import { Card } from '@/components/ui/Card'
-import { ReviewModal } from '@/components/ui/ReviewModal'
-import { useState, useEffect, useCallback } from 'react'
-import { Magnetic, Scramble } from '@/components/ui/motion'
+import { useCallback, useEffect, useState } from 'react'
+import { format, getISOWeek } from 'date-fns'
+import { Plus } from 'lucide-react'
+import { Button, EmptyState, Page, PageHeader, Panel } from '@/components/ds'
 import { Loader } from '@/components/ui/Loader'
+import { ReviewModal } from '@/components/ui/ReviewModal'
 
 interface Review {
   id: string
   periodType: string
   periodStart: string
-  mood: number
-  energy: number
-  reflection: string
+  mood: number | null
+  energy: number | null
+  reflection: string | null
   wins?: string | null
+  misses?: string | null
+}
+
+const MOOD = ['', 'Low', 'Okay', 'Good', 'Great']
+
+/** What the review covers, in words: "Week 52", "December 2026", "Q4 2026"… */
+function periodName(r: Review) {
+  const d = new Date(r.periodStart)
+  switch (r.periodType) {
+    case 'weekly': return `Week ${getISOWeek(d)}, ${format(d, 'yyyy')}`
+    case 'monthly': return format(d, 'MMMM yyyy')
+    case 'quarterly': return format(d, 'QQQ yyyy')
+    case 'yearly': return format(d, 'yyyy')
+    default: return format(d, 'EEEE d MMMM')
+  }
 }
 
 export default function ReviewsPage() {
   const [reviews, setReviews] = useState<Review[]>([])
-  const [showModal, setShowModal] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [writing, setWriting] = useState(false)
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
 
-  const loadReviews = useCallback(() => {
-    return fetch('/api/reviews')
-      .then(r => r.json())
-      .then(data => setReviews(data.reviews || []))
-      .catch(() => {})
-  }, [])
+  const load = useCallback(() => fetch('/api/reviews')
+    .then((r) => { if (!r.ok) throw new Error(); return r.json() })
+    .then((data: { reviews?: Review[] }) => { setReviews(data.reviews || []); setState('ready') })
+    .catch(() => setState('failed')), [])
+  useEffect(() => { void load() }, [load])
 
-  useEffect(() => {
-    loadReviews().finally(() => setLoading(false))
-  }, [loadReviews])
+  if (state === 'loading') return <Loader routeKey="reviews" />
+  const write = <Button variant="primary" icon={Plus} onClick={() => setWriting(true)}>New review</Button>
 
   return (
-    <div className="max-w-[720px] lg:max-w-4xl mx-auto space-y-6 pb-24">
-      {/* Full-page standard loading gate — same pattern as every other route. */}
-      {loading && <Loader label="Snagging your reviews…" routeKey="reviews" />}
-
-      {!loading && (
-        <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h1 text-parchment"><Scramble text="Periodic Reviews" mono={false} /></h1>
-        <Magnetic>
-          <button
-            onClick={() => setShowModal(true)}
-            data-cursor="Write it while it's fresh"
-            className="btn-shine rounded-md bg-gold px-5 py-3 sm:py-2.5 text-sm font-semibold text-ink hover:bg-gold-glow transition-colors"
-          >
-            New Review
-          </button>
-        </Magnetic>
-      </div>
-
-      <div>
-        {reviews.length === 0 ? (
-          <div className="rounded-[8px] border border-dashed border-gold-dim/30 py-12 text-center">
-            <p className="text-sm text-parchment/60">
-              Nothing reviewed yet — a short honest review is a good place to start.
-            </p>
-            <button
-              onClick={() => setShowModal(true)}
-              data-cursor="Start your first review"
-              className="mt-4 py-2 text-sm font-medium text-gold hover:text-gold/80 transition-colors"
-            >
-              Write your first review
-            </button>
-          </div>
-        ) : (
-          reviews.map((review, i) => (
-            <div
-              key={review.id}
-              className={i > 0 ? 'mt-5' : ''}
-              style={
-                reviews.length > 1
-                  ? { position: 'sticky', top: `${96 + i * 18}px`, zIndex: i + 1 }
-                  : undefined
-              }
-            >
-              <Card
-                className={`hover:border-gold/40 transition-colors bg-surface-solid ${
-                  i < reviews.length - 1 ? 'shadow-xl shadow-black/30' : ''
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-parchment">
-                      {review.periodType} Review
-                    </h3>
-                    <p className="mt-0.5 font-mono text-xs text-parchment/50">
-                      {new Date(review.periodStart).toLocaleDateString()}
-                    </p>
+    <Page width="narrow">
+      <PageHeader title="Reviews" description="A few honest lines on how a day, week or month went." actions={reviews.length > 0 ? write : undefined} />
+      {state === 'failed' ? <EmptyState title="Your reviews did not load" action={<Button onClick={() => { setState('loading'); void load() }}>Try again</Button>} />
+        : reviews.length === 0 ? <EmptyState title="No reviews yet" body="Two minutes: what went well, what did not, and what comes next." action={write} /> : (
+          <ul className="space-y-3">
+            {reviews.map((r) => (
+              <li key={r.id}>
+                <Panel as="article" className="space-y-3">
+                  <div>
+                    <h2 className="text-base font-semibold">{periodName(r)}</h2>
+                    <p className="text-[13px] text-parchment/65">{[r.mood ? `Mood: ${MOOD[r.mood] ?? r.mood}` : null, r.energy != null ? `Energy: ${r.energy} of 10` : null].filter(Boolean).join(' · ')}</p>
                   </div>
-                  <div className="font-mono text-xs text-parchment/60 tabular-nums">
-                    <span>mood {review.mood} / 4</span>
-                    <span className="text-gold-dim"> · </span>
-                    <span>energy {review.energy} / 10</span>
-                  </div>
-                </div>
-                <p className="mt-3 break-words text-sm leading-relaxed text-parchment/80">{review.reflection}</p>
-                {review.wins && (
-                  <div className="mt-3 border-l-2 border-moss pl-3">
-                    <p className="font-mono text-xs uppercase tracking-wider text-parchment/50">Wins</p>
-                    <p className="mt-1 text-sm text-parchment/70">{review.wins}</p>
-                  </div>
-                )}
-              </Card>
-            </div>
-          ))
+                  {r.reflection && <p className="whitespace-pre-line break-words text-[15px] leading-relaxed text-parchment/90">{r.reflection}</p>}
+                  {r.wins && <div><h3 className="text-[13px] font-semibold text-good">Went well</h3><p className="whitespace-pre-line text-[15px] text-parchment/85">{r.wins}</p></div>}
+                  {r.misses && <div><h3 className="text-[13px] font-semibold text-parchment/70">Could be better</h3><p className="whitespace-pre-line text-[15px] text-parchment/85">{r.misses}</p></div>}
+                </Panel>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-
-      {showModal && (
-        <ReviewModal
-          onClose={() => setShowModal(false)}
-          onSaved={loadReviews}
-        />
-      )}
-        </>
-      )}
-    </div>
+      {writing && <ReviewModal onClose={() => setWriting(false)} onSaved={() => { void load() }} />}
+    </Page>
   )
 }

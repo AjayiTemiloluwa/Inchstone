@@ -29,7 +29,7 @@ function buildItemTree(flat: Item[]): Item[] {
 
 /* Token-styled range input shared by the weight and score sliders. */
 const rangeClass = 'h-1.5 w-full cursor-pointer appearance-none rounded-full bg-parchment/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40'
-const microLabel = 'block font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45'
+const microLabel = 'block font-medium text-[12px] text-parchment/65'
 
 export default function WeekPage() {
   const router = useRouter()
@@ -157,11 +157,11 @@ export default function WeekPage() {
   }
 
   const handleScoreChange = (dayId: string, newScore: number) => {
-    updateItemScoreMode(dayId, 'manual', newScore)
+    updateItemScoreMode(dayId, 'manual', newScore).catch(() => showToast('Could not save that score', 'error'))
   }
 
   const resetScores = () => {
-    dailyGoals.forEach(d => updateItemScoreMode(d.id, 'auto'))
+    dailyGoals.forEach(d => updateItemScoreMode(d.id, 'auto').catch(() => showToast('Could not save that score', 'error')))
   }
 
   const reflectionText = reflectionDraft ?? weekItem?.reflection ?? ''
@@ -217,12 +217,12 @@ export default function WeekPage() {
   })
 
   const crumbLink = 'rounded transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40'
-  const crumbSep = <ChevronRight className="h-3 w-3 shrink-0 text-parchment/25" aria-hidden="true" />
+  const crumbSep = <ChevronRight className="h-3 w-3 shrink-0 text-parchment/65" aria-hidden="true" />
 
   return (
     <Page width="wide" className="pb-12">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="-mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-mono text-parchment/45 sm:-mb-6">
+      <nav aria-label="Breadcrumb" className="-mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-mono text-parchment/65 sm:-mb-6">
         <button type="button" onClick={() => router.push('/year')} className={crumbLink}>Year</button>
         {crumbSep}
         {parentCategory && <><span>{parentCategory.title}</span>{crumbSep}</>}
@@ -259,7 +259,7 @@ export default function WeekPage() {
               onClick={() => {
                 const newMode = weekScoreMode === 'manual' ? 'auto' : 'manual'
                 setWeekScoreMode(newMode)
-                updateItemScoreMode(weekItem.id, newMode, newMode === 'manual' ? Math.round(wScore) : undefined)
+                updateItemScoreMode(weekItem.id, newMode, newMode === 'manual' ? Math.round(wScore) : undefined).catch(() => showToast('Could not save that score', 'error'))
               }}
             >
               {weekScoreMode === 'manual' ? 'Manual' : 'Auto'}
@@ -294,7 +294,7 @@ export default function WeekPage() {
                   <input type="number" min="0" max="100" value={Math.round(wScore)}
                     onChange={e => updateItem(weekItem.id, { progress: parseFloat(e.target.value) || 0 })}
                     className={cx(inputClass, 'w-20 px-2 text-right font-mono tabular-nums pointer-fine:min-h-9')} />
-                  <span className="font-mono text-mono text-parchment/45">%</span>
+                  <span className="font-mono text-mono text-parchment/65">%</span>
                 </label>
                 <Badge tone="gold">{Math.round(weekItem.weight || 0)}% weight</Badge>
               </div>
@@ -332,7 +332,7 @@ export default function WeekPage() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className={cx('font-mono text-[11px] uppercase tracking-[0.2em]', isToday ? 'text-gold' : 'text-parchment/50')}>{format(date, 'EEE')}</p>
+                        <p className={cx('font-medium text-[12px] ', isToday ? 'text-gold' : 'text-parchment/65')}>{format(date, 'EEE')}</p>
                         <p className={cx('font-display text-heading tabular-nums', isToday ? 'text-gold' : 'text-parchment')}>{format(date, 'd')}</p>
                       </div>
                       {dayGoal && (
@@ -366,7 +366,7 @@ export default function WeekPage() {
                           <label className="block space-y-1">
                             <span className="flex items-baseline justify-between">
                               <span className={microLabel}>Weight</span>
-                              <span className="font-mono text-[10px] tabular-nums text-parchment/50">{Math.round(w)}%</span>
+                              <span className="font-mono text-[12px] tabular-nums text-parchment/65">{Math.round(w)}%</span>
                             </span>
                             <input type="range" min="0" max="100" step={1} value={w}
                               onChange={e => handleWeightChange(dayGoal.id, parseFloat(e.target.value) || 0)}
@@ -375,7 +375,7 @@ export default function WeekPage() {
                           <label className="block space-y-1">
                             <span className="flex items-baseline justify-between">
                               <span className={microLabel}>Score</span>
-                              <span className="font-mono text-[10px] tabular-nums text-parchment/50">{Math.round(dScore)}%</span>
+                              <span className="font-mono text-[12px] tabular-nums text-parchment/65">{Math.round(dScore)}%</span>
                             </span>
                             <input type="range" min="0" max="100" step={1} value={Math.round(dScore)}
                               onChange={e => handleScoreChange(dayGoal!.id, parseFloat(e.target.value) || 0)}
@@ -384,14 +384,14 @@ export default function WeekPage() {
                         </div>
                       </>
                     ) : (
-                      <p className="mt-3 text-caption text-parchment/30">No goal set</p>
+                      <p className="mt-3 text-caption text-parchment/65">No goal set</p>
                     )}
                   </Panel>
                 )
               })}
             </div>
             {dailyGoals.length === 0 && (
-              <p className="text-caption text-parchment/40">No days yet.</p>
+              <p className="text-caption text-parchment/65">No days yet.</p>
             )}
           </div>
         </div>
@@ -412,7 +412,7 @@ export default function WeekPage() {
             onChange={(e) => { setReflectionDraft(e.target.value); saveReflection(e.target.value) }}
             placeholder="Reflect on this week..."
             className={cx(inputClass, 'h-32 resize-none py-3 leading-relaxed')} />
-          <p className="text-caption text-parchment/40">Auto-saves as you type — pick a saved template above to quick-fill.</p>
+          <p className="text-caption text-parchment/65">Auto-saves as you type — pick a saved template above to quick-fill.</p>
         </Panel>
       </Section>
     </Page>

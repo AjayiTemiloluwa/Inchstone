@@ -29,6 +29,8 @@ type Sort = 'match' | 'deadline' | 'newest'
 
 const typeLabel = (v: string) => APPLICATION_TYPES.find((t) => t.value === v)?.label ?? 'Other'
 const DAY = 86_400_000
+/** How many finds to draw at a time: hundreds at once made the page a hundred screens long. */
+const PAGE = 20
 
 export default function OpportunitiesPage() {
   const { showToast, confirm } = useToast()
@@ -130,6 +132,10 @@ export default function OpportunitiesPage() {
     return list.sort((a, b) => sort === 'deadline' ? dl(a) - dl(b) : sort === 'newest' ? +new Date(b.foundAt) - +new Date(a.foundAt) : b.match - a.match)
   }, [opps, view, scope, type, sort, sectionDefs])
 
+  const listKey = [view, scope, type, sort].join()
+  const [pages, setPages] = useState({ key: listKey, n: PAGE })
+  const limit = pages.key === listKey ? pages.n : PAGE
+
   if (loading) return <Loader routeKey="challenge" />
 
   const inView = opps.filter((o) => o.status === view)
@@ -195,14 +201,14 @@ export default function OpportunitiesPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <label className="flex items-start gap-2 rounded-xl border border-gold/15 p-3 text-sm text-parchment/80">
               <input type="checkbox" checked={draft.fundedOnly} onChange={(e) => set('fundedOnly', e.target.checked)} className="mt-1 accent-[rgb(var(--gold-rgb))]" />
-              <span><span className="font-semibold text-parchment">Only fully funded</span><span className="block text-caption text-parchment/50">Grad school, scholarships and tech events must pay tuition and living costs, or flights and stay. Partly funded ones are left out.</span></span>
+              <span><span className="font-semibold text-parchment">Only fully funded</span><span className="block text-caption text-parchment/65">Grad school, scholarships and tech events must pay tuition and living costs, or flights and stay. Partly funded ones are left out.</span></span>
             </label>
             <Field label="Leave out" hint="Words that rule a find out, separated by commas, e.g. US citizens only, self-funded, unpaid.">
               <input value={draft.exclude} onChange={(e) => set('exclude', e.target.value)} placeholder="unpaid, self-funded" className={inputClass} />
             </Field>
           </div>
           <div className="space-y-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">Sites to check</p>
+            <p className="font-medium text-[12px] text-parchment/65">Sites to check</p>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const s = site.trim(); if (s && !draft.sources.includes(s)) set('sources', [...draft.sources, s]); setSite('') }}>
               <input value={site} onChange={(e) => setSite(e.target.value)} placeholder="Add a site, e.g. https://careers.flutterwave.com or a scholarship blog" inputMode="url" className={inputClass} />
               <Button type="submit" icon={Plus} disabled={!site.trim()}>Add</Button>
@@ -212,14 +218,14 @@ export default function OpportunitiesPage() {
                 {draft.sources.map((s) => (
                   <li key={s} className="inline-flex items-center gap-1 rounded-full border border-gold/20 py-1 pl-3 pr-1 text-xs text-parchment/80">
                     {s.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
-                    <button type="button" aria-label={`Remove ${s}`} onClick={() => set('sources', draft.sources.filter((x) => x !== s))} className="rounded-full p-1 text-parchment/40 hover:text-ember"><X className="h-3 w-3" /></button>
+                    <button type="button" aria-label={`Remove ${s}`} onClick={() => set('sources', draft.sources.filter((x) => x !== s))} className="tap rounded-full p-1 text-parchment/65 hover:text-ember"><X className="h-3.5 w-3.5" /></button>
                   </li>
                 ))}
               </ul>
             )}
             <label className="flex items-start gap-2 text-sm text-parchment/75">
               <input type="checkbox" checked={draft.builtIn} onChange={(e) => set('builtIn', e.target.checked)} className="mt-1 accent-[rgb(var(--gold-rgb))]" />
-              <span>Also check well-known opportunity sites <span className="text-parchment/45">({builtIns.map((b) => b.name).join(', ')})</span></span>
+              <span>Also check well-known opportunity sites <span className="text-parchment/65">({builtIns.map((b) => b.name).join(', ')})</span></span>
             </label>
           </div>
           <div className="flex justify-end gap-2">
@@ -231,12 +237,15 @@ export default function OpportunitiesPage() {
 
       {/* Last run */}
       {profile && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-parchment/55">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-parchment/65">
           {progress && <span role="status" className="inline-flex items-center gap-1.5 font-semibold text-gold"><Radar className="h-3.5 w-3.5 animate-pulse" aria-hidden />Scouting {progress}… each section takes up to a minute</span>}
-          <span>{profile.lastRunAt ? <>Last scouted {ago(profile.lastRunAt)}{profile.lastRunNote ? ` · ${profile.lastRunNote}` : ''}</> : 'Not scouted yet. Press Scout now, or wait for tomorrow morning.'}</span>
+          <span>{profile.lastRunAt ? <>Last scouted {ago(profile.lastRunAt)}</> : 'Not scouted yet. Press Scout now, or wait: it runs every two hours.'}</span>
+          {profile.lastRunAt && profile.lastRunNote && (
+            <details className="min-w-0"><summary className="flex min-h-11 cursor-pointer items-center text-gold-dim hover:text-gold pointer-fine:min-h-9">What it checked</summary><p className="pb-2 break-words">{profile.lastRunNote}</p></details>
+          )}
           {counts.new > 0 && (
             <button type="button" onClick={() => setDigest(true)}
-              className="inline-flex items-center gap-1.5 text-gold-dim hover:text-gold"><Mail className="h-3.5 w-3.5" /> Choose what the email sends</button>
+              className="inline-flex min-h-11 pointer-fine:min-h-9 items-center gap-1.5 text-gold-dim hover:text-gold"><Mail className="h-3.5 w-3.5" /> Choose what the email sends</button>
           )}
         </div>
       )}
@@ -257,25 +266,25 @@ export default function OpportunitiesPage() {
             const n = d.type === 'all' ? inView.filter((o) => scope === 'all' || o.scope === scope).length : typeCount(d.type)
             return (
               <button key={d.type} type="button" role="tab" aria-selected={type === d.type} onClick={() => { setType(d.type); setSelected(new Set()) }}
-                className={cx('inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors pointer-fine:min-h-9',
+                className={cx('inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors pointer-fine:min-h-9',
                   type === d.type ? 'border-gold/60 bg-gold/15 font-semibold text-gold' : 'border-gold/15 text-parchment/65 hover:border-gold/35 hover:text-parchment')}>
-                {d.tab}<span className={cx('rounded-full px-1.5 font-mono text-[10px]', type === d.type ? 'bg-gold/20' : 'bg-parchment/10 text-parchment/50')}>{n}</span>
+                {d.tab}<span className={cx('rounded-full px-1.5 font-mono text-[12px]', type === d.type ? 'bg-gold/20' : 'bg-parchment/10 text-parchment/65')}>{n}</span>
               </button>
             )
           })}
         </div>
         {type !== 'all' && sectionDefs.find((d) => d.type === type) && (
-          <p className="-mt-1 text-caption text-parchment/50">{sectionDefs.find((d) => d.type === type)!.blurb}</p>
+          <p className="-mt-1 text-caption text-parchment/65">{sectionDefs.find((d) => d.type === type)!.blurb}</p>
         )}
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex gap-1 rounded-xl border border-gold/15 p-1" role="group" aria-label="Local or global">
             {([['all', `All · ${inView.length}`], ['local', `Local · ${scopeCount('local')}`], ['global', `Global · ${scopeCount('global')}`]] as const).map(([v, label]) => (
               <button key={v} type="button" aria-pressed={scope === v} onClick={() => setScope(v)}
-                className={cx('min-h-8 rounded-lg px-3 text-xs font-medium transition-colors', scope === v ? 'bg-gold/15 text-gold' : 'text-parchment/55 hover:text-parchment')}>{label}</button>
+                className={cx('min-h-10 rounded-lg px-3 text-[13px] font-medium transition-colors pointer-fine:min-h-8', scope === v ? 'bg-gold/15 text-gold' : 'text-parchment/65 hover:text-parchment')}>{label}</button>
             ))}
           </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className={cx(inputClass, 'h-10 w-auto')}>
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Sort" className={cx(inputClass, 'h-11 !w-auto')}>
             <option value="match">Best match first</option>
             <option value="deadline">Closing soonest</option>
             <option value="newest">Newest finds</option>
@@ -286,7 +295,7 @@ export default function OpportunitiesPage() {
         {shown.length > 0 && view !== 'approved' && (
           <div className="sticky top-16 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-gold/20 bg-surface-solid px-3 py-2">
             <label className="mr-auto flex min-h-11 pointer-fine:min-h-9 items-center gap-2 text-sm text-parchment/75">
-              <input type="checkbox" checked={allPicked} onChange={() => setSelected(allPicked ? new Set() : new Set(shownIds))} className="h-4 w-4 accent-[rgb(var(--gold-rgb))]" />
+              <input type="checkbox" checked={allPicked} onChange={() => setSelected(allPicked ? new Set() : new Set(shownIds))} className="h-5 w-5 accent-[rgb(var(--gold-rgb))]" />
               {picked.length ? `${picked.length} selected` : 'Select all'}
             </label>
             {view === 'new' && (picked.length ? (
@@ -306,26 +315,26 @@ export default function OpportunitiesPage() {
         {shown.length === 0 ? (
           <EmptyState
             title={view === 'new' ? (opps.length ? 'All caught up' : 'Nothing found yet') : view === 'approved' ? 'Nothing approved yet' : 'Nothing dismissed'}
-            body={view === 'new' ? 'New finds land here each morning. Press Scout now to look straight away.' : undefined}
+            body={view === 'new' ? 'New finds land here as the scout turns them up. Press Scout now to look straight away.' : undefined}
             action={view === 'new' ? <Button variant="primary" icon={Radar} disabled={scouting} onClick={scout}>{scouting ? 'Scouting…' : 'Scout now'}</Button> : undefined}
           />
         ) : (
           <ul className="overflow-hidden rounded-2xl border border-gold/15">
-            <li aria-hidden className="hidden grid-cols-[2rem_minmax(0,1fr)_8.5rem_7.5rem_6rem_6.5rem] gap-3 border-b border-gold/15 bg-gold/[0.04] px-4 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-parchment/45 lg:grid">
+            <li aria-hidden className="hidden grid-cols-[2rem_minmax(0,1fr)_8.5rem_7.5rem_6rem_6.5rem] gap-3 border-b border-gold/15 bg-gold/[0.04] px-4 py-2 font-medium text-[12px] text-parchment/65 lg:grid">
               <span /><span>Opportunity</span><span>Where</span><span>Deadline</span><span>Match</span><span />
             </li>
-            {shown.map((o) => {
+            {shown.slice(0, limit).map((o) => {
               const days = o.deadline ? Math.ceil((+new Date(o.deadline) - nowMs) / DAY) : null
               return (
                 <li key={o.id} className={cx('grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 gap-y-2 border-b border-gold/10 px-4 py-3 last:border-0 lg:grid-cols-[2rem_minmax(0,1fr)_8.5rem_7.5rem_6rem_6.5rem] lg:items-center', selected.has(o.id) && 'bg-gold/[0.05]')}>
-                  <span className="pt-1 lg:pt-0">
-                    {view !== 'approved' && <input type="checkbox" aria-label={`Select ${o.title}`} checked={selected.has(o.id)} onChange={() => toggle(o.id)} className="h-4 w-4 accent-[rgb(var(--gold-rgb))]" />}
+                  <span>
+                    {view !== 'approved' && <label className="-ml-3 -mt-2.5 flex h-11 w-11 cursor-pointer items-center justify-center lg:mt-0"><input type="checkbox" aria-label={`Select ${o.title}`} checked={selected.has(o.id)} onChange={() => toggle(o.id)} className="h-5 w-5 accent-[rgb(var(--gold-rgb))]" /></label>}
                   </span>
                   <div className="min-w-0">
                     <a href={o.url} target="_blank" rel="noreferrer" className="group inline-flex items-baseline gap-1.5 font-semibold text-parchment hover:text-gold">
-                      <span>{o.title}</span><ExternalLink className="h-3 w-3 shrink-0 text-parchment/30 group-hover:text-gold" aria-hidden />
+                      <span>{o.title}</span><ExternalLink className="h-3 w-3 shrink-0 text-parchment/65 group-hover:text-gold" aria-hidden />
                     </a>
-                    <p className="text-caption text-parchment/50">{[o.organization, secLabel(o.type), o.value && !/^(unknown|n\/?a|none|not stated|null)$/i.test(o.value.trim()) ? o.value : null].filter(Boolean).join(' · ')}</p>
+                    <p className="text-caption text-parchment/65">{[o.organization, secLabel(o.type), o.value && !/^(unknown|n\/?a|none|not stated|null)$/i.test(o.value.trim()) ? o.value : null].filter(Boolean).join(' · ')}</p>
                     {(o.funding === 'full' || o.funding === 'partial' || o.eligible) && (
                       <div className="mt-1 flex flex-wrap gap-1.5">
                         {o.funding === 'full' && <Badge tone="moss"><Wallet className="h-3 w-3" />Fully funded</Badge>}
@@ -335,11 +344,11 @@ export default function OpportunitiesPage() {
                       </div>
                     )}
                     {o.summary && <p className="mt-1 line-clamp-2 text-sm text-parchment/70">{o.summary}</p>}
-                    {o.eligibility && <p className="mt-0.5 line-clamp-1 text-caption text-parchment/45">Who can apply: {o.eligibility}</p>}
+                    {o.eligibility && <p className="mt-0.5 line-clamp-1 text-caption text-parchment/65">Who can apply: {o.eligibility}</p>}
                     {o.details && Object.keys(o.details).length > 0 && (
                       <>
                         <button type="button" onClick={() => toggleDetails(o.id)} aria-expanded={openDetails.has(o.id)}
-                          className="mt-1.5 inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-gold-dim hover:text-gold">
+                          className="mt-0.5 inline-flex min-h-11 pointer-fine:min-h-8 items-center gap-1 text-xs font-semibold text-gold-dim hover:text-gold">
                           <ChevronDown className={cx('h-3.5 w-3.5 transition-transform', openDetails.has(o.id) && 'rotate-180')} aria-hidden />
                           {openDetails.has(o.id) ? 'Hide details' : `Details (${Object.keys(o.details).length})`}
                         </button>
@@ -349,7 +358,7 @@ export default function OpportunitiesPage() {
                               .filter((d) => o.details?.[d.key])
                               .map((d) => (
                                 <div key={d.key} className="contents">
-                                  <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-parchment/45 sm:pt-0.5">{d.label}</dt>
+                                  <dt className="font-medium text-[12px] text-parchment/65 sm:pt-0.5">{d.label}</dt>
                                   <dd className="text-parchment/80">{o.details![d.key]}</dd>
                                 </div>
                               ))}
@@ -359,22 +368,22 @@ export default function OpportunitiesPage() {
                     )}
                   </div>
                   {/* Small screens: meta under the title */}
-                  <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-parchment/55 lg:col-start-auto lg:block lg:space-y-1">
+                  <div className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-parchment/65 lg:col-start-auto lg:block lg:space-y-1">
                     <Badge tone={o.scope === 'local' ? 'moss' : 'gold'}>{o.scope === 'local' ? <MapPin className="h-3 w-3" /> : <Globe2 className="h-3 w-3" />}{o.scope}</Badge>
-                    {o.location && <span className="block truncate lg:text-[11px]">{o.location}</span>}
+                    {o.location && <span className="block truncate lg:text-[12px]">{o.location}</span>}
                   </div>
                   <div className="col-start-2 text-caption lg:col-start-auto">
                     {o.deadline ? (
                       <>
                         <span className="text-parchment/80">{new Date(o.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                        <span className={cx('ml-2 lg:ml-0 lg:block', days !== null && days <= 7 ? 'text-ember' : 'text-parchment/45')}>{days !== null && (days <= 0 ? 'today' : `in ${days} days`)}</span>
+                        <span className={cx('ml-2 lg:ml-0 lg:block', days !== null && days <= 7 ? 'text-ember' : 'text-parchment/65')}>{days !== null && (days <= 0 ? 'today' : `in ${days} days`)}</span>
                       </>
-                    ) : <span className="text-parchment/40">Not stated</span>}
+                    ) : <span className="text-parchment/65">No closing date given</span>}
                   </div>
                   <div className="col-start-2 lg:col-start-auto" title={o.matchReason ?? undefined}>
                     <span className="font-mono text-sm tabular-nums text-parchment">{o.match}%</span>
                     <Meter value={o.match} tone={o.match >= 75 ? 'moss' : o.match >= 50 ? 'gold' : 'neutral'} className="mt-1 max-w-24" />
-                    {o.matchReason && <p className="mt-1 line-clamp-2 text-[11px] text-parchment/45 lg:hidden">{o.matchReason}</p>}
+                    {o.matchReason && <p className="mt-1 line-clamp-2 text-[12px] text-parchment/65 lg:hidden">{o.matchReason}</p>}
                   </div>
                   <div className="col-start-2 flex items-center gap-1 lg:col-start-auto lg:justify-end">
                     {o.status === 'new' && (
@@ -392,6 +401,11 @@ export default function OpportunitiesPage() {
               )
             })}
           </ul>
+        )}
+        {shown.length > limit && (
+          <Button variant="secondary" className="w-full" onClick={() => setPages({ key: listKey, n: limit + PAGE })}>
+            Show {Math.min(PAGE, shown.length - limit)} more of {shown.length}
+          </Button>
         )}
       </div>
     </Page>

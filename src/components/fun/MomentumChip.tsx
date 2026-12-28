@@ -153,16 +153,16 @@ export function MomentumChip() {
             />
           </svg>
           <EmblemIcon className="momentum-emblem relative h-4 w-4 text-gold" strokeWidth={2} aria-hidden="true" />
-          <span className="absolute -bottom-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 font-mono text-[9px] font-bold leading-none text-ink">
+          <span className="absolute -bottom-0.5 -right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-gold px-1 font-mono text-[12px] font-bold leading-none text-ink">
             {lp.level}
           </span>
         </span>
         <span className="hidden flex-col items-start leading-none sm:flex">
           <span className="text-[12px] font-semibold text-parchment">{lp.title}</span>
-          <span className="mt-1 font-mono text-[10px] text-parchment/50">{lp.toNext} XP to go</span>
+          <span className="mt-1 font-mono text-[12px] text-parchment/65">{lp.toNext} XP to go</span>
         </span>
         {combo > 1 && (
-          <span key={combo} className="combo-badge absolute -top-2 left-6 rounded-full bg-ember px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink">
+          <span key={combo} className="combo-badge absolute -top-2 left-6 rounded-full bg-ember px-1.5 py-0.5 font-mono text-[12px] font-bold text-ink">
             ×{combo}
           </span>
         )}
@@ -211,10 +211,10 @@ function Scoreboard({ stats, xp, combo, onClose, anchor }: { stats: MomentumStat
       <span aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-gold/20 blur-3xl" />
       <div className="relative flex items-start justify-between">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-parchment/50">Level {lp.level}</p>
+          <p className="font-medium text-[12px] text-parchment/65">Level {lp.level}</p>
           <p className="mt-1 font-display text-[1.75rem] font-bold leading-none text-gold">{lp.title}</p>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-parchment/50 hover:bg-parchment/[0.06] hover:text-parchment">
+        <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-parchment/65 hover:bg-parchment/[0.06] hover:text-parchment">
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -223,7 +223,7 @@ function Scoreboard({ stats, xp, combo, onClose, anchor }: { stats: MomentumStat
         <div className="h-2.5 overflow-hidden rounded-full bg-parchment/10">
           <div data-xpbar className="h-full w-full rounded-full" style={{ transform: `scaleX(${lp.progress})`, transformOrigin: '0% 50%', background: 'linear-gradient(90deg, rgb(var(--gold-rgb)), rgb(var(--volt-rgb)))' }} />
         </div>
-        <p className="mt-2 flex justify-between font-mono text-[11px] text-parchment/55">
+        <p className="mt-2 flex justify-between font-mono text-[12px] text-parchment/65">
           <span className="tabular-nums">{xp.toLocaleString()} XP</span>
           <span>{lp.toNext} XP → {lp.nextTitle === lp.title ? `Level ${lp.level + 1}` : lp.nextTitle}</span>
         </p>
@@ -254,7 +254,7 @@ function Tile({ icon, label, value, tone }: { icon: React.ReactNode; label: stri
     <div data-pop className="rounded-xl border border-gold/15 p-2.5 text-center">
       <span className={`mx-auto grid h-7 w-7 place-items-center rounded-full ${tone ? 'bg-gold/15 text-gold' : 'bg-parchment/[0.06] text-parchment/60'}`}>{icon}</span>
       <p className="mt-1.5 font-display text-xl font-bold leading-none tabular-nums text-parchment">{value}</p>
-      <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-parchment/45">{label}</p>
+      <p className="mt-1 font-medium text-[12px] text-parchment/65">{label}</p>
     </div>
   )
 }

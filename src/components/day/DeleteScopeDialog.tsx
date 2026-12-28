@@ -46,11 +46,11 @@ export function DeleteScopeDialog({
         onClick={e => e.stopPropagation()}
       >
               <div className="border-b border-white/10 px-6 py-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-gold">
+                <p className="text-[12px] font-bold text-gold">
                   {target.isHabit ? 'Delete habit' : 'Delete repeating deed'}
                 </p>
                 <h3 className="mt-1 truncate font-display text-lg font-bold text-ink">{target.title}</h3>
-                <p className="mt-1 text-xs text-ink/50">This one repeats. How much should go?</p>
+                <p className="mt-1 text-xs text-parchment/60">This one repeats. How much should go?</p>
               </div>
 
               <div className="space-y-1.5 px-4 py-4">
@@ -58,12 +58,12 @@ export function DeleteScopeDialog({
                   onClick={() => onDelete('single')}
                   className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06]"
                 >
-                  <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-ink/40" />
+                  <Calendar className="mt-0.5 h-4 w-4 shrink-0 text-parchment/60" />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-ink">
                       {target.isHabit ? 'Just today' : 'Just this one'}
                     </span>
-                    <span className="block text-[11px] text-ink/45">
+                    <span className="block text-[12px] text-parchment/60">
                       {target.isHabit
                         ? 'Skips today only — the habit is back tomorrow.'
                         : 'Skips this occurrence only — the series carries on.'}
@@ -75,10 +75,10 @@ export function DeleteScopeDialog({
                   onClick={() => onDelete('future')}
                   className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/[0.06]"
                 >
-                  <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-ink/40" />
+                  <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-parchment/60" />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-ink">This and all future</span>
-                    <span className="block text-[11px] text-ink/45">
+                    <span className="block text-[12px] text-parchment/60">
                       Stops everything from this day forward; earlier days are kept.
                     </span>
                   </span>
@@ -91,7 +91,7 @@ export function DeleteScopeDialog({
                   <Trash2 className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-danger">The entire series</span>
-                    <span className="block text-[11px] text-ink/45">
+                    <span className="block text-[12px] text-parchment/60">
                       {target.isHabit
                         ? 'Every instance, past and future — this erases the history too.'
                         : 'Every occurrence, past and future.'}
@@ -103,7 +103,7 @@ export function DeleteScopeDialog({
               <div className="flex justify-end border-t border-white/10 bg-black/20 px-6 py-3">
                 <button
                   onClick={onClose}
-                  className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-ink/60 transition hover:bg-white/5 hover:text-ink"
+                  className="flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold text-parchment/60 transition hover:bg-white/5 hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                   <span>Cancel</span>

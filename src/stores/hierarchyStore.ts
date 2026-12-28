@@ -67,6 +67,8 @@ type HierarchyState = {
   items: Item[]
   completionMap: Record<string, number> // 0-100 weighted completion
   completedMap: Record<string, boolean>
+  /** The plan has been fetched at least once this visit: pages can draw it at once and refresh behind. */
+  loaded: boolean
 
   setItems: (items: Item[]) => void
   updateItem: (id: string, updates: Partial<Item>) => void
@@ -80,6 +82,7 @@ export const useHierarchyStore = create<HierarchyState>((set, get) => ({
   items: [],
   completionMap: {},
   completedMap: {},
+  loaded: false,
 
   getFlatItems: () => {
     const result: Item[] = []
@@ -94,7 +97,7 @@ export const useHierarchyStore = create<HierarchyState>((set, get) => ({
   },
 
   setItems: (items) => {
-    set({ items })
+    set({ items, loaded: true })
     get().recalculateRollups()
   },
 
@@ -127,11 +130,12 @@ export const useHierarchyStore = create<HierarchyState>((set, get) => ({
       ? JSON.stringify({ mode: 'manual', score: score || 0 })
       : JSON.stringify({ mode: 'auto' })
 
-    await fetch(`/api/items/${id}/score`, {
+    const saved = await fetch(`/api/items/${id}/score`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body
     })
+    if (!saved.ok) throw new Error('Could not save the score')
 
     // Refresh items to get updated data
     const res = await fetch('/api/items')
@@ -144,7 +148,7 @@ export const useHierarchyStore = create<HierarchyState>((set, get) => ({
         if (item.parentId) { const parent = itemMap.get(item.parentId); const child = itemMap.get(item.id); if (parent && child) parent.children!.push(child) }
         else { const root = itemMap.get(item.id); if (root) tree.push(root) }
       })
-      set({ items: tree })
+      get().setItems(tree)
     }
   },
 

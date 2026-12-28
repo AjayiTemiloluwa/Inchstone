@@ -99,7 +99,7 @@ export function GoalDetailModal({ goalId, onClose, onEdit }: Props) {
       eyebrow={sectionName}
       onClose={onClose}
       size="xl"
-      zClass="z-[55]"
+      zClass="z-[110]"
       // Pause this dialog's key handling while a nested milestone form or confirm is on top
       active={!msModal.open && !confirming}
       overlay={
@@ -119,7 +119,7 @@ export function GoalDetailModal({ goalId, onClose, onEdit }: Props) {
           {goal.isDraft && <DraftBadge />}
           <StatusBadge status={goal.status} />
           {overdue && <Badge tone="ember">Overdue</Badge>}
-          <span className="font-mono text-[11px] tabular-nums text-parchment/45">
+          <span className="font-mono text-[12px] tabular-nums text-parchment/65">
             {format(new Date(goal.startDate), 'd MMM yyyy')} → {format(new Date(goal.targetDate), 'd MMM yyyy')}
           </span>
         </div>
@@ -128,7 +128,7 @@ export function GoalDetailModal({ goalId, onClose, onEdit }: Props) {
           <p className="flex flex-wrap items-center gap-1.5 text-sm text-parchment/60">
             <Link2 className="h-4 w-4 shrink-0 text-gold-dim" strokeWidth={1.75} aria-hidden="true" />
             Rolls up from yearly tracker: <span className="text-gold">{linked.title}</span>
-            <span className="font-mono tabular-nums text-parchment/45">· {Math.round(linked.progress)}% complete</span>
+            <span className="font-mono tabular-nums text-parchment/65">· {Math.round(linked.progress)}% complete</span>
           </p>
         )}
 
@@ -156,9 +156,9 @@ export function GoalDetailModal({ goalId, onClose, onEdit }: Props) {
       <dl className="grid gap-x-6 gap-y-5 border-t border-gold/10 pt-5 sm:grid-cols-2">
         {BLOCK_LABELS.map(b => (
           <div key={String(b.key)} className={b.key === 'overallGoal' ? 'sm:col-span-2' : ''}>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">{b.label}</dt>
+            <dt className="font-medium text-[12px] text-parchment/65">{b.label}</dt>
             <dd className="mt-1.5 whitespace-pre-wrap text-body text-parchment/85">
-              {(goal[b.key] as string | null)?.trim() || <span className="text-parchment/35">— not filled</span>}
+              {(goal[b.key] as string | null)?.trim() || <span className="text-parchment/65">— not filled</span>}
             </dd>
           </div>
         ))}
@@ -174,7 +174,7 @@ export function GoalDetailModal({ goalId, onClose, onEdit }: Props) {
         }
       >
         {(goal.milestones?.length ?? 0) === 0 ? (
-          <p className="text-caption text-parchment/45">
+          <p className="text-caption text-parchment/65">
             No checkpoints yet — break longer goals into dated milestones and they’ll appear on the Gantt bar.
           </p>
         ) : (
@@ -191,7 +191,7 @@ export function GoalDetailModal({ goalId, onClose, onEdit }: Props) {
                   }`}
                 />
                 <span className="min-w-0 flex-1 truncate text-sm text-parchment/85" title={m.notes || undefined}>{m.title}</span>
-                <span className="shrink-0 font-mono text-[11px] tabular-nums text-parchment/45">{format(new Date(m.targetDate), 'd MMM yyyy')}</span>
+                <span className="shrink-0 font-mono text-[12px] tabular-nums text-parchment/65">{format(new Date(m.targetDate), 'd MMM yyyy')}</span>
                 <RowActions
                   label={`Actions for ${m.title}`}
                   actions={[

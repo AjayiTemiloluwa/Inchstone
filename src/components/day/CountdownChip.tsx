@@ -22,7 +22,7 @@ export function CountdownChip({ task, now }: { task: Pick<Task, 'startTime' | 'e
   const Icon = p.state === 'live' ? Activity : Clock
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wide tabular-nums ${tone}`}
+      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-medium text-[12px] font-bold tabular-nums ${tone}`}
       title={`Scheduled ${format(new Date(task.startTime), 'h:mm a')}`}
     >
       <Icon className="w-3 h-3" />

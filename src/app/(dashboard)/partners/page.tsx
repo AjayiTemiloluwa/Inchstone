@@ -1,5 +1,6 @@
 'use client'
 
+import { intoView } from '@/lib/intoView'
 import { useState, useEffect, useRef, type ElementType } from 'react'
 import { useUser } from '@clerk/nextjs'
 import {
@@ -58,7 +59,7 @@ interface Partner {
 }
 
 /** What an owner can choose to share with a partner. */
-export const SHARE_SCOPE_OPTIONS: { key: string; label: string; hint: string; icon: ElementType }[] = [
+const SHARE_SCOPE_OPTIONS: { key: string; label: string; hint: string; icon: ElementType }[] = [
   { key: 'deeds', label: 'Deeds', hint: "Today's to-dos done/total", icon: ListChecks },
   { key: 'habits', label: 'Habits', hint: "Today's habit completions", icon: Sprout },
   { key: 'frog', label: 'Frog', hint: 'Hardest task done?', icon: Target },
@@ -518,11 +519,11 @@ export default function PartnersPage() {
           {(() => {
             const st = checkins?.partners.find(p => p.partnerId === selectedPartner.id)
             return st
-              ? <p className="flex items-center gap-2 truncate text-caption text-parchment/50">
+              ? <p className="flex items-center gap-2 truncate text-caption text-parchment/65">
                   <span className={cx('inline-flex items-center gap-1', st.checkedIn ? 'text-moss' : '')}>{st.checkedIn ? 'Checked in today' : 'Not checked in yet'}</span>
                   <span className="inline-flex items-center gap-1 text-ember"><Handshake className="h-3 w-3" aria-hidden /> {st.together}d together</span>
                 </p>
-              : <p className="truncate text-caption text-parchment/50">{selectedPartner.role}</p>
+              : <p className="truncate text-caption text-parchment/65">{selectedPartner.role}</p>
           })()}
         </div>
         <IconButton icon={X} label="Close conversation" onClick={handleBack} className="max-lg:hidden" />
@@ -542,7 +543,7 @@ export default function PartnersPage() {
               <MessageSquare className="h-5 w-5 text-gold" strokeWidth={1.5} aria-hidden="true" />
             </span>
             <h3 className="text-heading text-parchment/80">Say hello</h3>
-            <p className="mt-2 max-w-xs text-body text-parchment/50">
+            <p className="mt-2 max-w-xs text-body text-parchment/65">
               This is the start of your conversation with {selectedPartner.name}. Your first message appears right here.
             </p>
           </div>
@@ -558,7 +559,7 @@ export default function PartnersPage() {
                 {newDay && (
                   <div className="my-2 flex items-center gap-3" aria-hidden>
                     <span className="h-px flex-1 bg-gold/10" />
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/40">
+                    <span className="font-medium text-[12px] text-parchment/65">
                       {isToday(when) ? 'Today' : isYesterday(when) ? 'Yesterday' : format(when, 'EEE d MMM')}
                     </span>
                     <span className="h-px flex-1 bg-gold/10" />
@@ -570,7 +571,7 @@ export default function PartnersPage() {
                   <div className={isSent ? 'message-bubble-sent' : 'message-bubble-received'}>
                     <p className="text-sm leading-relaxed">{msg.message}</p>
                   </div>
-                  <span className="mt-1 flex items-center gap-1 px-1 font-mono text-[10px] tabular-nums text-parchment/40">
+                  <span className="mt-1 flex items-center gap-1 px-1 font-mono text-[12px] tabular-nums text-parchment/65">
                     {format(when, 'h:mm a')}
                     {lastMine && (msg.read
                       ? <span className="inline-flex items-center gap-0.5 text-moss"><CheckCheck className="h-3 w-3" aria-hidden /> Seen</span>
@@ -646,7 +647,7 @@ export default function PartnersPage() {
                   className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gold/25 text-parchment/70 transition-colors hover:border-gold/50 hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
                 >
                   <Bell className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1 font-mono text-[10px] tabular-nums text-surface">
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-ember px-1 font-mono text-[12px] tabular-nums text-surface">
                     {incomingNudges.length}
                   </span>
                 </button>
@@ -682,7 +683,7 @@ export default function PartnersPage() {
                   <p className="text-heading text-parchment">
                     {`You and ${inviteNotice.name} are linked — they were already on Inchstone.`}
                   </p>
-                  <p className="mt-1 text-caption text-parchment/55">
+                  <p className="mt-1 text-caption text-parchment/65">
                     {inviteNotice.emailSent
                       ? 'A confirmation email is on its way to them.'
                       : 'Email delivery is not configured, so no confirmation email was sent — they still see the link in-app.'}
@@ -693,14 +694,14 @@ export default function PartnersPage() {
                   <p className="text-heading text-parchment">
                     {`Invite email sent to ${inviteNotice.name}.`}
                   </p>
-                  <p className="mt-1 text-caption text-parchment/55">They&apos;ll accept from their inbox — the link stays valid here too.</p>
+                  <p className="mt-1 text-caption text-parchment/65">They&apos;ll accept from their inbox — the link stays valid here too.</p>
                 </>
               ) : (
                 <>
                   <p className="text-heading text-parchment">
                     {`${inviteNotice.name} was added, but the invite email couldn't be sent.`}
                   </p>
-                  <p className="mt-1 text-caption text-parchment/55">
+                  <p className="mt-1 text-caption text-parchment/65">
                     {inviteNotice.emailReason === 'sender_not_verified' ? (
                       <>
                         Your email provider is ready, but it needs a <strong>verified domain</strong> before it can
@@ -734,7 +735,7 @@ export default function PartnersPage() {
                         aria-label="Invite link"
                         value={inviteNotice.acceptUrl}
                         onFocus={e => e.currentTarget.select()}
-                        className={cx(inputClass, 'min-w-0 flex-1 font-mono text-[11px] text-parchment/70')}
+                        className={cx(inputClass, 'min-w-0 flex-1 font-mono text-[12px] text-parchment/70')}
                       />
                       <Button
                         icon={Copy}
@@ -765,7 +766,7 @@ export default function PartnersPage() {
                         From {nudge.partner?.name || 'a partner'}
                       </p>
                       <p className="mt-0.5 text-body text-parchment/85">&quot;{nudge.message}&quot;</p>
-                      <p className="mt-1 font-mono text-[10px] tabular-nums text-parchment/40">
+                      <p className="mt-1 font-mono text-[12px] tabular-nums text-parchment/65">
                         {format(new Date(nudge.createdAt), 'MMM d, h:mm a')}
                       </p>
                     </div>
@@ -781,7 +782,7 @@ export default function PartnersPage() {
         {adding && (
           <Panel>
             <form onSubmit={handleAdd} className="space-y-5">
-              <h3 className="text-heading text-parchment">Invite a new partner</h3>
+              <h3 ref={intoView} className="scroll-mt-28 text-heading text-parchment">Invite a new partner</h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Field label="Name">
                   <input
@@ -858,12 +859,12 @@ export default function PartnersPage() {
                               <span className="flex items-center gap-2">
                                 <span className="block truncate text-heading text-parchment transition-colors group-hover:text-gold">{partner.name}</span>
                                 {unread[partner.id] > 0 && (
-                                  <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-ember px-1.5 font-mono text-[10px] font-bold tabular-nums text-ink" aria-label={`${unread[partner.id]} unread`}>
+                                  <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-ember px-1.5 font-mono text-[12px] font-bold tabular-nums text-ink" aria-label={`${unread[partner.id]} unread`}>
                                     {unread[partner.id]}
                                   </span>
                                 )}
                               </span>
-                              <span className="mt-0.5 flex items-center gap-1 truncate text-caption text-parchment/50">
+                              <span className="mt-0.5 flex items-center gap-1 truncate text-caption text-parchment/65">
                                 <Mail className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="truncate">{partner.email}</span>
                               </span>
@@ -889,21 +890,21 @@ export default function PartnersPage() {
                           if (!st) return null
                           return (
                             <div className="flex flex-wrap items-center gap-2 pl-1 sm:pl-[3.75rem]">
-                              <span className={cx('inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[11px] tabular-nums',
-                                st.checkedIn ? 'border-moss/40 bg-moss/10 text-moss' : 'border-gold/15 text-parchment/50')}>
+                              <span className={cx('inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-mono text-[12px] tabular-nums',
+                                st.checkedIn ? 'border-moss/40 bg-moss/10 text-moss' : 'border-gold/15 text-parchment/65')}>
                                 {st.checkedIn ? <Check className="h-3 w-3" strokeWidth={3} aria-hidden /> : null}
                                 {st.checkedIn ? 'In today' : 'Not in yet'}
                               </span>
-                              <span className="inline-flex items-center gap-1 rounded-full border border-ember/30 px-2.5 py-1 font-mono text-[11px] tabular-nums text-ember" title={`${partner.name.split(' ')[0]}'s streak`}>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-ember/30 px-2.5 py-1 font-mono text-[12px] tabular-nums text-ember" title={`${partner.name.split(' ')[0]}'s streak`}>
                                 <Flame className="h-3 w-3" aria-hidden /> {st.streak}
                               </span>
-                              <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 px-2.5 py-1 font-mono text-[11px] tabular-nums text-gold" title={`Days you both checked in in a row (best ${st.bestTogether})`}>
+                              <span className="inline-flex items-center gap-1 rounded-full border border-gold/30 px-2.5 py-1 font-mono text-[12px] tabular-nums text-gold" title={`Days you both checked in in a row (best ${st.bestTogether})`}>
                                 <Handshake className="h-3 w-3" aria-hidden /> {st.together}d together
                               </span>
                               <DayDots days={st.days} tone="moss" />
                               {!st.checkedIn && (
                                 <button type="button" onClick={() => nudgeToCheckIn(partner)}
-                                  className="ml-auto rounded-full border border-gold/25 px-3 py-1 text-xs text-gold transition-colors hover:bg-gold/10">
+                                  className="ml-auto min-h-11 rounded-full border border-gold/25 px-4 text-[13px] font-semibold text-gold pointer-fine:min-h-9 transition-colors hover:bg-gold/10">
                                   Nudge to check in
                                 </button>
                               )}
@@ -922,7 +923,7 @@ export default function PartnersPage() {
                               'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors pointer-fine:min-h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40',
                               partner.shareProgress
                                 ? 'border-moss/40 bg-moss/10 text-moss'
-                                : 'border-gold/20 text-parchment/55 hover:border-gold/40 hover:text-gold',
+                                : 'border-gold/20 text-parchment/65 hover:border-gold/40 hover:text-gold',
                             )}
                           >
                             <span aria-hidden="true" className={cx('h-1.5 w-1.5 rounded-full', partner.shareProgress ? 'bg-moss' : 'bg-parchment/25')} />
@@ -933,13 +934,13 @@ export default function PartnersPage() {
                               type="button"
                               onClick={() => copyInviteLink(partner.inviteCode!, partner.id)}
                               title="Copy their invite link to share"
-                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-gold/20 px-3 text-xs text-parchment/55 transition-colors pointer-fine:min-h-8 hover:border-gold/40 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-gold/20 px-3 text-xs text-parchment/65 transition-colors pointer-fine:min-h-8 hover:border-gold/40 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
                             >
                               <Copy className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
                               {copiedId === partner.id ? 'Copied' : 'Copy invite'}
                             </button>
                           )}
-                          <span className="ml-auto flex items-center gap-3 text-caption text-parchment/50">
+                          <span className="ml-auto flex items-center gap-3 text-caption text-parchment/65">
                             <span>{partner.role}</span>
                             <span className="flex items-center gap-1 font-mono tabular-nums text-moss" title="Shared links">
                               <LinkIcon className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
@@ -951,7 +952,7 @@ export default function PartnersPage() {
                         {/* What to share — granular, per partner, opt-in scopes */}
                         {accepted && partner.shareProgress && (
                           <div className="space-y-2 pl-1 sm:pl-[3.75rem]">
-                            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">
+                            <p className="font-medium text-[12px] text-parchment/65">
                               What {partner.name.split(' ')[0]} can see
                             </p>
                             <div className="flex flex-wrap gap-1.5">
@@ -969,7 +970,7 @@ export default function PartnersPage() {
                                       'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs transition-colors pointer-fine:min-h-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40',
                                       active
                                         ? 'border-gold/50 bg-gold/10 text-gold'
-                                        : 'border-gold/15 text-parchment/50 hover:border-gold/30 hover:text-parchment/75',
+                                        : 'border-gold/15 text-parchment/65 hover:border-gold/30 hover:text-parchment/75',
                                     )}
                                   >
                                     <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -978,7 +979,7 @@ export default function PartnersPage() {
                                 )
                               })}
                             </div>
-                            <p className="text-caption text-parchment/40">
+                            <p className="text-caption text-parchment/65">
                               Pick exactly what&apos;s shared — nothing else leaves your account.
                             </p>
                           </div>
@@ -1045,7 +1046,7 @@ function SharedProgress({ shared }: { shared: SharedSummary }) {
                         })}
                       </div>
                       {/* Stats per scope */}
-                      <p className="mt-1.5 font-mono text-[11px] tabular-nums text-parchment/50">
+                      <p className="mt-1.5 font-mono text-[12px] tabular-nums text-parchment/65">
                         {[
                           hasDeeds ? `${s.tasksDone}/${s.tasksTotal} deeds done today` : null,
                           typeof s.habitsTotal === 'number' ? `${s.habitsDone}/${s.habitsTotal} habits` : null,
@@ -1063,14 +1064,14 @@ function SharedProgress({ shared }: { shared: SharedSummary }) {
         )}
         {shared.iShareWith.length > 0 && (
           <div className="space-y-2">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">You share with</p>
+            <p className="font-medium text-[12px] text-parchment/65">You share with</p>
             <div className="flex flex-wrap gap-1.5">
               {shared.iShareWith.map(s => {
                 const scopes = (s.shareWhat || 'deeds').split(',').filter(Boolean)
                 return (
                   <span key={s.email} className="rounded-full border border-gold/15 px-3 py-1 text-caption text-parchment/65">
                     {s.name}
-                    <span className="text-parchment/40"> · {scopes.map(sc => SHARE_SCOPE_OPTIONS.find(o => o.key === sc)?.label || sc).join(', ')}</span>
+                    <span className="text-parchment/65"> · {scopes.map(sc => SHARE_SCOPE_OPTIONS.find(o => o.key === sc)?.label || sc).join(', ')}</span>
                   </span>
                 )
               })}

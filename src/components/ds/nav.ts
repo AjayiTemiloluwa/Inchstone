@@ -1,6 +1,7 @@
 // Inchstone v3 navigation: the single list the sidebar, bottom nav and top bar
 // all read, grouped by what the user is doing rather than alphabetically.
 import {
+  Activity,
   BarChart3,
   Calendar,
   CalendarDays,
@@ -38,7 +39,8 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Daily',
     links: [
       { name: 'Home', short: 'Home', href: '/dashboard', icon: Home, hint: 'What to do today', desc: 'Today at a glance' },
-      { name: 'This week', short: 'Week', href: '/week', icon: CalendarRange, hint: 'Seven days at a glance', desc: 'Plan and review the current week' },
+      { name: 'Week', short: 'Week', href: '/week', icon: CalendarRange, hint: 'Seven days at a glance', desc: 'Plan and review the current week' },
+      { name: 'Habits', href: '/habits', icon: Activity, hint: 'Check in and see your streaks', desc: 'Check in, streaks and graphs' },
       { name: 'Calendar', href: '/calendar', icon: CalendarDays, hint: 'Every day, month by month', desc: 'Every day, month by month' },
     ],
   },
@@ -46,7 +48,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: 'Goals',
     links: [
       { name: 'Year', short: 'Year', href: '/year', icon: Calendar, hint: 'The year at a glance', desc: 'Quarters, months and habits for the year' },
-      { name: 'Long-term', href: '/plans', icon: Target, hint: 'Goals for years ahead', desc: 'Goals across months, years and decades' },
+      { name: 'Long-term plans', href: '/plans', icon: Target, hint: 'Goals for years ahead', desc: 'Goals across months, years and decades' },
       { name: 'Challenges', href: '/challenge', icon: FlaskConical, hint: 'Bottles, applications, learning', desc: 'Challenge bottles, applications and learning' },
     ],
   },
@@ -66,7 +68,7 @@ export const SETTINGS_LINK: NavLink = { name: 'Settings', href: '/settings', ico
 export const ALL_LINKS: NavLink[] = [...NAV_GROUPS.flatMap((g) => g.links), SETTINGS_LINK]
 
 /** Tabs on the mobile bar; everything else lives in the More sheet. */
-// Two either side of the assistant button: Home, Calendar | Assistant | Finance, More.
+// Two either side of the add button: Home, Calendar | + | Finance, More.
 export const MOBILE_TABS = ['/dashboard', '/calendar', '/finance']
 
 /** Pages reached by drilling down, which are not in the nav. */

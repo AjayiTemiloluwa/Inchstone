@@ -110,7 +110,7 @@ function Stage({ step, setStep, name, onFinish }: { step: number; setStep: (n: n
             ))}
           </div>
           {step < STEPS.length - 1 && (
-            <button type="button" onClick={onFinish} className="text-[12px] text-parchment/45 hover:text-parchment/80">
+            <button type="button" onClick={onFinish} className="tap text-[12px] text-parchment/65 hover:text-parchment/80">
               Skip
             </button>
           )}
@@ -126,7 +126,7 @@ function Stage({ step, setStep, name, onFinish }: { step: number; setStep: (n: n
 
         <div className="relative mt-7 flex items-center justify-between gap-3">
           {step > 0 ? (
-            <button type="button" onClick={() => go(step - 1)} className="rounded-xl px-3 py-2.5 text-[13px] text-parchment/55 hover:text-parchment">
+            <button type="button" onClick={() => go(step - 1)} className="rounded-xl px-3 py-2.5 text-[13px] text-parchment/65 hover:text-parchment">
               Back
             </button>
           ) : (
@@ -158,7 +158,7 @@ function Chars({ text, className }: { text: string; className?: string }) {
 function Hello({ name }: { name: string | null }) {
   return (
     <div>
-      <p data-in className="font-mono text-[11px] uppercase tracking-[0.26em] text-gold">Welcome to Inchstone</p>
+      <p data-in className="font-medium text-[12px] text-gold">Welcome to Inchstone</p>
       <h2 className="mt-3 font-display text-[2.6rem] font-black leading-[1.02] text-parchment sm:text-[3.2rem]">
         <Chars text={name ? `Hey ${name},` : 'Hey there,'} />
         <br />
@@ -167,7 +167,7 @@ function Hello({ name }: { name: string | null }) {
       <p data-in className="mt-5 max-w-[40ch] text-[15px] leading-relaxed text-parchment/65">
         Inchstone turns big goals into small daily deeds. Plan the day, finish what matters, and watch small wins compound.
       </p>
-      <p data-in className="mt-4 flex items-center gap-2 text-[13px] text-parchment/45">
+      <p data-in className="mt-4 flex items-center gap-2 text-[13px] text-parchment/65">
         <Sparkles className="h-4 w-4 text-gold" /> Three quick choices and you&apos;re in. Try flinging the shapes.
       </p>
     </div>
@@ -186,7 +186,7 @@ function Mood() {
   }
   return (
     <div>
-      <p data-in className="font-mono text-[11px] uppercase tracking-[0.26em] text-gold">Step 1 · Your colour mood</p>
+      <p data-in className="font-medium text-[12px] text-gold">Step 1 · Your colour mood</p>
       <h2 className="mt-3 font-display text-[2rem] font-black leading-tight text-parchment sm:text-[2.4rem]">
         <Chars text="Pick your vibe." />
       </h2>
@@ -239,7 +239,7 @@ function EmblemStep() {
   const Big = current.Icon
   return (
     <div>
-      <p data-in className="font-mono text-[11px] uppercase tracking-[0.26em] text-gold">Step 2 · Your emblem</p>
+      <p data-in className="font-medium text-[12px] text-gold">Step 2 · Your emblem</p>
       <div className="mt-3 flex items-center gap-4">
         <span data-in className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full" style={{ background: 'conic-gradient(rgb(var(--gold-rgb)) 0 20%, rgb(var(--parchment-rgb) / 0.12) 20% 100%)' }}>
           <span className="grid h-[54px] w-[54px] place-items-center rounded-full bg-surface-solid">
@@ -252,7 +252,7 @@ function EmblemStep() {
           <Chars text="Pick your mark." />
         </h2>
       </div>
-      <p data-in className="mt-2 text-[13px] text-parchment/55">It stands for you around the app, and in your level ring if you turn on XP.</p>
+      <p data-in className="mt-2 text-[13px] text-parchment/65">It stands for you around the app, and in your level ring if you turn on XP.</p>
       <div role="radiogroup" aria-label="Emblem" className="mt-4 grid grid-cols-4 gap-2.5 sm:grid-cols-8">
         {EMBLEMS.map(({ id, label, Icon }) => {
           const on = current.id === id
@@ -300,7 +300,7 @@ function Alerts() {
   }
   return (
     <div>
-      <p data-in className="font-mono text-[11px] uppercase tracking-[0.26em] text-gold">Step 3 · Live alerts</p>
+      <p data-in className="font-medium text-[12px] text-gold">Step 3 · Live alerts</p>
       <div className="mt-3 flex items-start gap-4">
         <span ref={bell} data-in className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gold/15 text-gold">
           <BellRing className="h-7 w-7" />
@@ -351,7 +351,7 @@ function Ready() {
           <circle ref={ring} cx="50" cy="50" r="42" fill="none" stroke="rgb(var(--gold-rgb))" strokeWidth="7" strokeLinecap="round" strokeDasharray="264" strokeDashoffset="250" />
         </svg>
         <Icon className="h-11 w-11 text-gold" strokeWidth={2} />
-        {game && <span className="absolute -bottom-1 right-1 rounded-full bg-gold px-2 py-0.5 font-mono text-[11px] font-bold text-ink">Lv 1</span>}
+        {game && <span className="absolute -bottom-1 right-1 rounded-full bg-gold px-2 py-0.5 font-mono text-[12px] font-bold text-ink">Lv 1</span>}
       </div>
       <h2 className="mt-5 font-display text-[2.2rem] font-black leading-tight text-parchment">
         <Chars text={game ? "You're a Spark." : "You're all set."} />
@@ -364,14 +364,14 @@ function Ready() {
         ].map(([k, v]) => (
           <div key={k} data-in className="rounded-xl border border-gold/15 p-3">
             <p className="font-display text-[15px] font-bold text-gold">{k}</p>
-            <p className="mt-1 text-[11px] leading-snug text-parchment/55">{v}</p>
+            <p className="mt-1 text-[12px] leading-snug text-parchment/65">{v}</p>
           </div>
         ))}
       </div>
       <div data-in className="mx-auto mt-5 flex max-w-[380px] items-center justify-between gap-4 rounded-xl border border-gold/15 p-3 text-left">
         <div className="min-w-0">
           <p className="text-[14px] font-semibold text-parchment">Play it as a game?</p>
-          <p className="mt-0.5 text-[12px] leading-snug text-parchment/55">{game ? 'Your level ring sits in the top bar. Tap it for the scoreboard.' : 'Off by default. You can switch it on later in Settings → Game.'}</p>
+          <p className="mt-0.5 text-[12px] leading-snug text-parchment/65">{game ? 'Your level ring sits in the top bar. Tap it for the scoreboard.' : 'Off by default. You can switch it on later in Settings → Game.'}</p>
         </div>
         <GameModeSwitch />
       </div>

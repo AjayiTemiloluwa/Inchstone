@@ -2,22 +2,23 @@
 
 import { GamifiedLoader } from '@/components/effects/GamifiedLoader'
 import type { LoaderRouteKey } from '@/components/effects/GamifiedLoader'
+import { useGameMode } from '@/lib/gameMode'
+
+const Block = ({ className }: { className: string }) => <div className={`rounded-xl bg-parchment/[0.06] ${className}`} />
 
 /**
- * Fun, gamified loading state used across every page.
- * A pixel hero sprints along a track collecting coins while a blocky
- * progress bar fills with a counting percent and fun mono micro-copy.
- * Same API as before ({ label, compact }) plus an optional routeKey that
- * makes the micro-copy contextual and time-of-day aware via the voice bank.
+ * The first load of a page: quiet blocks where the content will be, so nothing
+ * jumps when it arrives. With Game mode on (Settings) the pixel hero runs instead.
  */
-export function Loader({
-  label = '',
-  compact = false,
-  routeKey,
-}: {
-  label?: string
-  compact?: boolean
-  routeKey?: LoaderRouteKey
-}) {
-  return <GamifiedLoader label={label} compact={compact} routeKey={routeKey} />
+export function Loader({ label = '', compact = false, routeKey }: { label?: string; compact?: boolean; routeKey?: LoaderRouteKey }) {
+  const game = useGameMode()
+  if (game) return <GamifiedLoader label={label} compact={compact} routeKey={routeKey} />
+  return (
+    <div role="status" aria-live="polite" className={`soft-pulse mx-auto w-full max-w-[1040px] ${compact ? 'space-y-3 py-4' : 'space-y-5'}`}>
+      <span className="sr-only">Loading…</span>
+      {!compact && <Block className="h-8 w-2/5 sm:h-24 sm:w-full" />}
+      {!compact && <div className="grid grid-cols-2 gap-3"><Block className="h-24" /><Block className="h-24" /></div>}
+      {Array.from({ length: compact ? 3 : 5 }, (_, i) => <Block key={i} className="h-14" />)}
+    </div>
+  )
 }

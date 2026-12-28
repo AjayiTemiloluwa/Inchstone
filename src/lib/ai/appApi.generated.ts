@@ -37,38 +37,40 @@ import * as r33 from '@/app/api/learning/route'
 import * as r34 from '@/app/api/learning/sections/[sid]/route'
 import * as r35 from '@/app/api/messages/route'
 import * as r36 from '@/app/api/messages/unread/route'
-import * as r37 from '@/app/api/notes/route'
-import * as r38 from '@/app/api/nudges/route'
-import * as r39 from '@/app/api/opportunities/route'
-import * as r40 from '@/app/api/partner-links/route'
-import * as r41 from '@/app/api/partners/[id]/route'
-import * as r42 from '@/app/api/partners/accept/route'
-import * as r43 from '@/app/api/partners/route'
-import * as r44 from '@/app/api/partners/shared/route'
-import * as r45 from '@/app/api/plan-goals/[id]/route'
-import * as r46 from '@/app/api/plan-goals/reorder/route'
-import * as r47 from '@/app/api/plan-goals/route'
-import * as r48 from '@/app/api/plan-milestones/[id]/route'
-import * as r49 from '@/app/api/plan-milestones/route'
-import * as r50 from '@/app/api/plan-sections/[id]/route'
-import * as r51 from '@/app/api/plan-sections/reorder/route'
-import * as r52 from '@/app/api/plan-sections/route'
-import * as r53 from '@/app/api/plans/[id]/review-sessions/route'
-import * as r54 from '@/app/api/plans/[id]/route'
-import * as r55 from '@/app/api/plans/route'
-import * as r56 from '@/app/api/profile/route'
-import * as r57 from '@/app/api/purses/route'
-import * as r58 from '@/app/api/reflections/[id]/route'
-import * as r59 from '@/app/api/reflections/route'
-import * as r60 from '@/app/api/reports/route'
-import * as r61 from '@/app/api/reviews/route'
-import * as r62 from '@/app/api/status-log/route'
-import * as r63 from '@/app/api/suggestions/route'
-import * as r64 from '@/app/api/tasks/[id]/route'
-import * as r65 from '@/app/api/tasks/route'
-import * as r66 from '@/app/api/trackers/[id]/route'
-import * as r67 from '@/app/api/trackers/route'
-import * as r68 from '@/app/api/years/route'
+import * as r37 from '@/app/api/momentum/route'
+import * as r38 from '@/app/api/notes/route'
+import * as r39 from '@/app/api/nudges/route'
+import * as r40 from '@/app/api/opportunities/route'
+import * as r41 from '@/app/api/partner-links/route'
+import * as r42 from '@/app/api/partners/[id]/route'
+import * as r43 from '@/app/api/partners/accept/route'
+import * as r44 from '@/app/api/partners/route'
+import * as r45 from '@/app/api/partners/shared/route'
+import * as r46 from '@/app/api/plan-goals/[id]/route'
+import * as r47 from '@/app/api/plan-goals/reorder/route'
+import * as r48 from '@/app/api/plan-goals/route'
+import * as r49 from '@/app/api/plan-milestones/[id]/route'
+import * as r50 from '@/app/api/plan-milestones/route'
+import * as r51 from '@/app/api/plan-sections/[id]/route'
+import * as r52 from '@/app/api/plan-sections/reorder/route'
+import * as r53 from '@/app/api/plan-sections/route'
+import * as r54 from '@/app/api/plans/[id]/review-sessions/route'
+import * as r55 from '@/app/api/plans/[id]/route'
+import * as r56 from '@/app/api/plans/route'
+import * as r57 from '@/app/api/profile/route'
+import * as r58 from '@/app/api/purses/route'
+import * as r59 from '@/app/api/reflections/[id]/route'
+import * as r60 from '@/app/api/reflections/route'
+import * as r61 from '@/app/api/reports/route'
+import * as r62 from '@/app/api/reviews/route'
+import * as r63 from '@/app/api/status-log/route'
+import * as r64 from '@/app/api/suggestions/route'
+import * as r65 from '@/app/api/tasks/[id]/route'
+import * as r66 from '@/app/api/tasks/route'
+import * as r67 from '@/app/api/trackers/[id]/route'
+import * as r68 from '@/app/api/trackers/route'
+import * as r69 from '@/app/api/years/carry/route'
+import * as r70 from '@/app/api/years/route'
 
 export interface AppRoute { pattern: string; mod: Record<string, unknown>; methods: string[] }
 export const APP_ROUTES: AppRoute[] = [
@@ -109,38 +111,40 @@ export const APP_ROUTES: AppRoute[] = [
   { pattern: '/api/learning/sections/:sid', mod: r34 as Record<string, unknown>, methods: ["PATCH","POST","DELETE"] },
   { pattern: '/api/messages', mod: r35 as Record<string, unknown>, methods: ["GET","POST"] },
   { pattern: '/api/messages/unread', mod: r36 as Record<string, unknown>, methods: ["GET"] },
-  { pattern: '/api/notes', mod: r37 as Record<string, unknown>, methods: ["GET","POST","PUT","DELETE"] },
-  { pattern: '/api/nudges', mod: r38 as Record<string, unknown>, methods: ["GET","POST","PATCH"] },
-  { pattern: '/api/opportunities', mod: r39 as Record<string, unknown>, methods: ["GET","PUT","POST"] },
-  { pattern: '/api/partner-links', mod: r40 as Record<string, unknown>, methods: ["POST","DELETE"] },
-  { pattern: '/api/partners/:id', mod: r41 as Record<string, unknown>, methods: ["PATCH"] },
-  { pattern: '/api/partners/accept', mod: r42 as Record<string, unknown>, methods: ["POST"] },
-  { pattern: '/api/partners', mod: r43 as Record<string, unknown>, methods: ["GET","POST","DELETE"] },
-  { pattern: '/api/partners/shared', mod: r44 as Record<string, unknown>, methods: ["GET"] },
-  { pattern: '/api/plan-goals/:id', mod: r45 as Record<string, unknown>, methods: ["PATCH","DELETE"] },
-  { pattern: '/api/plan-goals/reorder', mod: r46 as Record<string, unknown>, methods: ["PATCH"] },
-  { pattern: '/api/plan-goals', mod: r47 as Record<string, unknown>, methods: ["POST"] },
-  { pattern: '/api/plan-milestones/:id', mod: r48 as Record<string, unknown>, methods: ["PATCH","DELETE"] },
-  { pattern: '/api/plan-milestones', mod: r49 as Record<string, unknown>, methods: ["POST"] },
-  { pattern: '/api/plan-sections/:id', mod: r50 as Record<string, unknown>, methods: ["PATCH","DELETE"] },
-  { pattern: '/api/plan-sections/reorder', mod: r51 as Record<string, unknown>, methods: ["PATCH"] },
-  { pattern: '/api/plan-sections', mod: r52 as Record<string, unknown>, methods: ["POST"] },
-  { pattern: '/api/plans/:id/review-sessions', mod: r53 as Record<string, unknown>, methods: ["GET","POST"] },
-  { pattern: '/api/plans/:id', mod: r54 as Record<string, unknown>, methods: ["GET","PATCH","DELETE"] },
-  { pattern: '/api/plans', mod: r55 as Record<string, unknown>, methods: ["GET","POST"] },
-  { pattern: '/api/profile', mod: r56 as Record<string, unknown>, methods: ["GET"] },
-  { pattern: '/api/purses', mod: r57 as Record<string, unknown>, methods: ["GET","POST","PUT","DELETE"] },
-  { pattern: '/api/reflections/:id', mod: r58 as Record<string, unknown>, methods: ["PUT","PATCH","DELETE"] },
-  { pattern: '/api/reflections', mod: r59 as Record<string, unknown>, methods: ["GET","POST","PATCH","PUT","DELETE"] },
-  { pattern: '/api/reports', mod: r60 as Record<string, unknown>, methods: ["GET"] },
-  { pattern: '/api/reviews', mod: r61 as Record<string, unknown>, methods: ["GET","POST","PUT","DELETE"] },
-  { pattern: '/api/status-log', mod: r62 as Record<string, unknown>, methods: ["GET","POST"] },
-  { pattern: '/api/suggestions', mod: r63 as Record<string, unknown>, methods: ["GET","POST","PATCH"] },
-  { pattern: '/api/tasks/:id', mod: r64 as Record<string, unknown>, methods: ["PUT","DELETE"] },
-  { pattern: '/api/tasks', mod: r65 as Record<string, unknown>, methods: ["GET","POST"] },
-  { pattern: '/api/trackers/:id', mod: r66 as Record<string, unknown>, methods: ["PUT","DELETE"] },
-  { pattern: '/api/trackers', mod: r67 as Record<string, unknown>, methods: ["GET","POST"] },
-  { pattern: '/api/years', mod: r68 as Record<string, unknown>, methods: ["POST"] },
+  { pattern: '/api/momentum', mod: r37 as Record<string, unknown>, methods: ["GET"] },
+  { pattern: '/api/notes', mod: r38 as Record<string, unknown>, methods: ["GET","POST","PUT","DELETE"] },
+  { pattern: '/api/nudges', mod: r39 as Record<string, unknown>, methods: ["GET","POST","PATCH"] },
+  { pattern: '/api/opportunities', mod: r40 as Record<string, unknown>, methods: ["GET","PUT","POST"] },
+  { pattern: '/api/partner-links', mod: r41 as Record<string, unknown>, methods: ["POST","DELETE"] },
+  { pattern: '/api/partners/:id', mod: r42 as Record<string, unknown>, methods: ["PATCH"] },
+  { pattern: '/api/partners/accept', mod: r43 as Record<string, unknown>, methods: ["POST"] },
+  { pattern: '/api/partners', mod: r44 as Record<string, unknown>, methods: ["GET","POST","DELETE"] },
+  { pattern: '/api/partners/shared', mod: r45 as Record<string, unknown>, methods: ["GET"] },
+  { pattern: '/api/plan-goals/:id', mod: r46 as Record<string, unknown>, methods: ["PATCH","DELETE"] },
+  { pattern: '/api/plan-goals/reorder', mod: r47 as Record<string, unknown>, methods: ["PATCH"] },
+  { pattern: '/api/plan-goals', mod: r48 as Record<string, unknown>, methods: ["POST"] },
+  { pattern: '/api/plan-milestones/:id', mod: r49 as Record<string, unknown>, methods: ["PATCH","DELETE"] },
+  { pattern: '/api/plan-milestones', mod: r50 as Record<string, unknown>, methods: ["POST"] },
+  { pattern: '/api/plan-sections/:id', mod: r51 as Record<string, unknown>, methods: ["PATCH","DELETE"] },
+  { pattern: '/api/plan-sections/reorder', mod: r52 as Record<string, unknown>, methods: ["PATCH"] },
+  { pattern: '/api/plan-sections', mod: r53 as Record<string, unknown>, methods: ["POST"] },
+  { pattern: '/api/plans/:id/review-sessions', mod: r54 as Record<string, unknown>, methods: ["GET","POST"] },
+  { pattern: '/api/plans/:id', mod: r55 as Record<string, unknown>, methods: ["GET","PATCH","DELETE"] },
+  { pattern: '/api/plans', mod: r56 as Record<string, unknown>, methods: ["GET","POST"] },
+  { pattern: '/api/profile', mod: r57 as Record<string, unknown>, methods: ["GET"] },
+  { pattern: '/api/purses', mod: r58 as Record<string, unknown>, methods: ["GET","POST","PUT","DELETE"] },
+  { pattern: '/api/reflections/:id', mod: r59 as Record<string, unknown>, methods: ["PUT","PATCH","DELETE"] },
+  { pattern: '/api/reflections', mod: r60 as Record<string, unknown>, methods: ["GET","POST","PATCH","PUT","DELETE"] },
+  { pattern: '/api/reports', mod: r61 as Record<string, unknown>, methods: ["GET"] },
+  { pattern: '/api/reviews', mod: r62 as Record<string, unknown>, methods: ["GET","POST","PUT","DELETE"] },
+  { pattern: '/api/status-log', mod: r63 as Record<string, unknown>, methods: ["GET","POST"] },
+  { pattern: '/api/suggestions', mod: r64 as Record<string, unknown>, methods: ["GET","POST","PATCH"] },
+  { pattern: '/api/tasks/:id', mod: r65 as Record<string, unknown>, methods: ["PUT","DELETE"] },
+  { pattern: '/api/tasks', mod: r66 as Record<string, unknown>, methods: ["GET","POST"] },
+  { pattern: '/api/trackers/:id', mod: r67 as Record<string, unknown>, methods: ["PUT","DELETE"] },
+  { pattern: '/api/trackers', mod: r68 as Record<string, unknown>, methods: ["GET","POST"] },
+  { pattern: '/api/years/carry', mod: r69 as Record<string, unknown>, methods: ["GET","POST"] },
+  { pattern: '/api/years', mod: r70 as Record<string, unknown>, methods: ["POST"] },
 ]
 
 /** One line per endpoint: METHOD path ?query {body fields}. */
@@ -198,7 +202,7 @@ export const APP_API_CATALOG: string[] = [
   "GET /api/habits ?range&date&start&end",
   "DELETE /api/habits ?title&deleteAll",
   "PATCH /api/habits {oldTitle,newTitle}",
-  "POST /api/habits {title,recurrenceEnd,recurrencePattern}",
+  "POST /api/habits {recurrenceEnd,recurrencePattern,title}",
   "PUT /api/items/:id",
   "PATCH /api/items/:id",
   "DELETE /api/items/:id",
@@ -221,6 +225,7 @@ export const APP_API_CATALOG: string[] = [
   "GET /api/messages ?partnerId",
   "POST /api/messages {partnerId,message}",
   "GET /api/messages/unread",
+  "GET /api/momentum ?today",
   "GET /api/notes ?date&itemId",
   "POST /api/notes {title,content,itemId,date}",
   "PUT /api/notes {id,title,content,itemId,date}",
@@ -280,7 +285,7 @@ export const APP_API_CATALOG: string[] = [
   "GET /api/suggestions",
   "POST /api/suggestions {toUserId,itemId,suggestedTitle}",
   "PATCH /api/suggestions {suggestionId,status}",
-  "PUT /api/tasks/:id {title,weight,progress,completed,scheduledTime,startTime,endTime,categoryId,estimatedDuration,priority,goalId,color,reflection,isFrog,isHabit,isRecurring,recurrencePattern,isImportant,reminderMinutes,notifyDeed,endWarnMinutes,scope}",
+  "PUT /api/tasks/:id {title,weight,progress,completed,scheduledTime,startTime,endTime,categoryId,estimatedDuration,priority,goalId,color,reflection,isFrog,isHabit,isRecurring,recurrencePattern,recurrenceEnd,isImportant,reminderMinutes,notifyDeed,endWarnMinutes,extendMinutes,date,scope}",
   "DELETE /api/tasks/:id ?scope&deleteAll",
   "GET /api/tasks ?date&goalId&habit",
   "POST /api/tasks {goalId,title,date,startTime,endTime,estimatedDuration,priority,categoryId,weight,color,reflection,isRecurring,recurrencePattern,recurrenceEnd,isFrog,isHabit,isImportant,reminderMinutes,notifyDeed,endWarnMinutes}",
@@ -288,5 +293,7 @@ export const APP_API_CATALOG: string[] = [
   "DELETE /api/trackers/:id",
   "GET /api/trackers ?date&range",
   "POST /api/trackers {title,date}",
+  "GET /api/years/carry ?from",
+  "POST /api/years/carry {from,keys}",
   "POST /api/years {year}"
 ]

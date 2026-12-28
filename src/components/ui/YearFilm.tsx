@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
 import { useHierarchyStore } from '@/stores/hierarchyStore'
-import { format, startOfYear, endOfYear, eachDayOfInterval, parseISO } from 'date-fns'
+import { format, eachDayOfInterval } from 'date-fns'
+import { dayScoreOf, tasksByDay } from '@/components/day/dayTasks'
 import { Play, Pause } from 'lucide-react'
-import { Scramble } from './motion'
 
 interface DayFrame {
   date: Date
@@ -21,45 +21,25 @@ interface DayFrame {
  * scrubbable via slider or horizontal drag, with autoplay.
  */
 export function YearFilm({ year }: { year: number }) {
-  const { getFlatItems, completionMap } = useHierarchyStore()
+  const items = useHierarchyStore(s => s.items)
+  const getFlatItems = useHierarchyStore(s => s.getFlatItems)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
-  const [idx, setIdx] = useState(0)
+  const [moved, setIdx] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
 
-  // ── Build frames from the live hierarchy ──
-  const frames: DayFrame[] = (() => {
-    const start = startOfYear(new Date(year, 0, 1))
-    const end = endOfYear(start)
-    const all = eachDayOfInterval({ start, end })
-    const flat = getFlatItems()
-    const byDate = new Map<string, { pct: number; done: number; total: number }>()
-    for (const it of flat) {
-      if (it.layer !== 6 || !it.startDate) continue
-      const d = typeof it.startDate === 'string' ? parseISO(it.startDate) : new Date(it.startDate)
-      if (d.getFullYear() !== year) continue
-      const key = format(d, 'yyyy-MM-dd')
-      const tasks = (it as any).tasks || []
-      const total = tasks.length
-      const done = tasks.filter((t: any) => t.completed).length
-      const pct = completionMap[it.id] ?? (total > 0 ? (done / total) * 100 : 0)
-      const prev = byDate.get(key)
-      if (!prev || done > prev.done) byDate.set(key, { pct, done, total })
-    }
-    return all.map(date => {
-      const rec = byDate.get(format(date, 'yyyy-MM-dd')) || { pct: 0, done: 0, total: 0 }
-      return {
-        date,
-        label: format(date, 'MMMM d'),
-        weekday: format(date, 'EEEE'),
-        pct: rec.pct,
-        done: rec.done,
-        total: rec.total,
-      }
-    })
-  })()
+  // ── One frame per day, counted the way the Day page counts it ──
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- getFlatItems reads the same tree
+  const plan = useMemo(() => tasksByDay(getFlatItems()), [items])
+  const frames: DayFrame[] = useMemo(() => eachDayOfInterval({ start: new Date(year, 0, 1), end: new Date(year, 11, 31) }).map(date => {
+    const tasks = plan.get(format(date, 'yyyy-MM-dd')) ?? []
+    return { date, label: format(date, 'MMMM d'), weekday: format(date, 'EEEE'), pct: dayScoreOf(tasks), done: tasks.filter(t => t.completed).length, total: tasks.length }
+  }), [plan, year])
 
   const totalFrames = Math.max(frames.length, 1)
+  // Opens on the first day that had a plan, not on an empty 1 January.
+  const opening = Math.max(0, frames.findIndex(f => f.total > 0))
+  const idx = moved ?? opening
 
   // ── Canvas painter ──
   const paint = useCallback((i: number) => {
@@ -81,29 +61,31 @@ export function YearFilm({ year }: { year: number }) {
     const ctx = canvas.getContext('2d')!
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     const css = getComputedStyle(document.documentElement)
-    const MONO = (css.getPropertyValue('--font-mono').trim() || 'ui-monospace') + ', monospace'
-    const SERIF = (css.getPropertyValue('--font-playfair').trim() || 'Georgia') + ', Georgia, serif'
+    const SANS = getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif'
+    const accentRgb = css.getPropertyValue('--gold-rgb').trim().split(/[\s,]+/).join(',') || '61,220,151'
+    // The film stays dark in both themes; how full a day was is one colour, faint to strong.
+    const shade = (pct: number) => (pct > 0 ? `rgba(${accentRgb},${0.35 + 0.65 * Math.min(1, pct / 100)})` : 'rgba(243,239,230,0.28)')
 
     ctx.fillStyle = '#0a0908'
     ctx.fillRect(0, 0, W, H)
 
     ctx.textAlign = 'left'
-    ctx.fillStyle = 'rgba(243,239,230,0.4)'
-    ctx.font = `600 11px ${MONO}`
-    ctx.fillText(`${year} · DAY ${i + 1}/${frames.length}`, 20, 30)
+    ctx.fillStyle = 'rgba(243,239,230,0.65)'
+    ctx.font = `600 13px ${SANS}`
+    ctx.fillText(`${year} · Day ${i + 1} of ${frames.length}`, 20, 30)
 
     ctx.fillStyle = '#f3efe6'
-    ctx.font = `700 44px ${SERIF}`
+    ctx.font = `700 44px ${SANS}`
     ctx.fillText(frame.weekday, 18, 92)
     ctx.fillStyle = 'rgba(243,239,230,0.55)'
-    ctx.font = `500 16px ${MONO}`
-    ctx.fillText(frame.label.toUpperCase(), 20, 118)
+    ctx.font = `500 16px ${SANS}`
+    ctx.fillText(frame.label, 20, 118)
 
     // Completion ring
     const cx = W - 78
     const cy = 86
     const r = 46
-    const accent = frame.pct >= 80 ? '#7fa871' : frame.pct >= 40 ? '#b8935a' : '#cf8a68'
+    const accent = shade(frame.pct)
     ctx.lineWidth = 7
     ctx.strokeStyle = 'rgba(243,239,230,0.08)'
     ctx.beginPath()
@@ -119,14 +101,14 @@ export function YearFilm({ year }: { year: number }) {
     }
     ctx.textAlign = 'center'
     ctx.fillStyle = '#f3efe6'
-    ctx.font = `700 22px ${MONO}`
+    ctx.font = `700 22px ${SANS}`
     ctx.fillText(`${Math.round(frame.pct)}%`, cx, cy + 8)
 
     ctx.textAlign = 'left'
-    ctx.fillStyle = 'rgba(243,239,230,0.5)'
-    ctx.font = `500 12px ${MONO}`
+    ctx.fillStyle = 'rgba(243,239,230,0.7)'
+    ctx.font = `500 13px ${SANS}`
     ctx.fillText(
-      frame.total > 0 ? `${frame.done}/${frame.total} deeds completed` : 'No deeds planned',
+      frame.total > 0 ? `${frame.done} of ${frame.total} done` : 'Nothing planned',
       20,
       152,
     )
@@ -139,7 +121,7 @@ export function YearFilm({ year }: { year: number }) {
       const f = frames[d]
       let color = 'rgba(243,239,230,0.10)'
       if (d <= i && f.total > 0) {
-        color = f.pct >= 80 ? '#7fa871' : f.pct >= 40 ? '#b8935a' : '#cf8a68'
+        color = shade(f.pct)
       }
       ctx.fillStyle = color
       const h = d === i ? 26 : 14
@@ -149,12 +131,12 @@ export function YearFilm({ year }: { year: number }) {
     ctx.fillStyle = '#f3efe6'
     ctx.fillRect(pad + i * tickW - (tickW > 3 ? 1 : 0), stripY - 6, Math.max(tickW, 2), 40)
 
-    ctx.fillStyle = 'rgba(243,239,230,0.3)'
-    ctx.font = `600 10px ${MONO}`
+    ctx.fillStyle = 'rgba(243,239,230,0.6)'
+    ctx.font = `600 12px ${SANS}`
     ctx.textAlign = 'left'
-    ctx.fillText('DRAG TO SCRUB', 20, H - 10)
+    ctx.fillText('Drag to move', 20, H - 10)
     ctx.textAlign = 'right'
-    ctx.fillText('JAN —— DEC', W - 20, H - 10)
+    ctx.fillText('Jan to Dec', W - 20, H - 10)
   }, [frames, year])
 
   // Repaint on index / data / resize
@@ -169,13 +151,14 @@ export function YearFilm({ year }: { year: number }) {
   useEffect(() => {
     if (!playing) return
     const id = window.setInterval(() => {
-      setIdx(i => {
+      setIdx(at => {
+        const i = at ?? opening
         if (i >= totalFrames - 1) { setPlaying(false); return i }
         return i + 1
       })
     }, 85)
     return () => window.clearInterval(id)
-  }, [playing, totalFrames])
+  }, [playing, totalFrames, opening])
 
   // Horizontal drag scrub
   useEffect(() => {
@@ -215,25 +198,22 @@ export function YearFilm({ year }: { year: number }) {
   return (
     <div className="rounded-xl border border-gold/15 bg-surface-solid overflow-hidden" data-lenis-prevent>
       <div className="flex items-center justify-between gap-3 flex-wrap px-4 pt-4 pb-3 border-b border-gold/10 sm:px-6">
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.24em] text-parchment/50">
-          <Scramble text={`${year} at a glance`} className="text-parchment/70" />
-        </h2>
-        <p className="text-xs text-parchment/40 font-mono">Your {year}, one day at a time</p>
+        <h2 className="text-[15px] font-semibold">Play the year back</h2>
       </div>
 
       <div ref={wrapRef} className="relative select-none">
         <canvas ref={canvasRef} data-cursor="Drag" className="block w-full cursor-grab active:cursor-grabbing touch-pan-y" />
-        <div className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
+        
       </div>
 
       <div className="flex items-center gap-3 px-4 py-3 border-t border-white/10">
         <button
           onClick={() => {
-            if (!playing && idx >= totalFrames - 1) setIdx(0)
+            if (!playing && idx >= totalFrames - 1) setIdx(opening)
             setPlaying(p => !p)
           }}
           aria-label={playing ? 'Pause' : 'Play'}
-          className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-gold text-ink hover:bg-gold-glow transition-colors"
+          className="h-11 w-11 shrink-0 flex items-center justify-center rounded-xl bg-gold text-ink hover:bg-gold-glow transition-colors"
         >
           {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
         </button>
@@ -246,7 +226,7 @@ export function YearFilm({ year }: { year: number }) {
           aria-label="Scrub through the year"
           className="min-w-0 flex-1 h-1 bg-gold/15 rounded-full appearance-none cursor-pointer accent-gold"
         />
-        <span className="font-mono text-[11px] text-parchment/40 whitespace-nowrap tabular-nums">
+        <span className="font-mono text-[12px] text-parchment/65 whitespace-nowrap tabular-nums">
           {current ? format(current.date, 'MMM d') : '—'}
         </span>
       </div>

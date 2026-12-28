@@ -22,7 +22,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <span className="font-display text-base font-bold tracking-tight text-parchment">Inchstone</span>
         </Link>
         <div className="flex items-center gap-2">
-          <span className="hidden text-xs text-ink/50 sm:inline">Pick your colour</span>
+          <span className="hidden text-xs text-parchment/60 sm:inline">Pick your colour</span>
           <PaintDrops className={btn} />
         </div>
       </header>

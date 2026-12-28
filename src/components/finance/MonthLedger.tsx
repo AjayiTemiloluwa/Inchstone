@@ -37,7 +37,7 @@ export function MonthLedger({ month, recon, income, spent, refreshKey }: { month
     return { e, balance: running }
   })
 
-  const th = 'px-2 py-2 text-right font-mono text-[10px] font-normal uppercase tracking-[0.14em] text-parchment/55'
+  const th = 'px-2 py-2 text-right font-medium text-[12px] font-normal text-parchment/65'
   const td = 'px-2 py-2 text-right font-mono text-xs tabular-nums text-parchment/85'
 
   return (
@@ -91,16 +91,16 @@ export function MonthLedger({ month, recon, income, spent, refreshKey }: { month
       <Panel padded={false} className="overflow-hidden">
         <ul className="divide-y divide-gold/10">
           <li className="flex items-center justify-between gap-3 bg-gold/[0.04] px-4 py-2.5 text-caption text-parchment/70"><span>Opening balance</span><span className="font-mono tabular-nums">{naira(recon.openingNetWorth)}</span></li>
-          {entries === null && <li className="px-4 py-3 text-caption text-parchment/55">Loading the month…</li>}
-          {entries !== null && lines.length === 0 && <li className="px-4 py-3 text-caption text-parchment/55">Nothing was recorded this month.</li>}
+          {entries === null && <li className="px-4 py-3 text-caption text-parchment/65">Loading the month…</li>}
+          {entries !== null && lines.length === 0 && <li className="px-4 py-3 text-caption text-parchment/65">Nothing was recorded this month.</li>}
           {lines.map(({ e, balance }) => {
             const isTransfer = e.type === 'transfer_out'
             return (
               <li key={e.id} className="flex items-center gap-3 px-4 py-2.5">
-                <span className="w-12 shrink-0 font-mono text-[11px] tabular-nums text-parchment/55">{new Date(e.entryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+                <span className="w-12 shrink-0 font-mono text-[12px] tabular-nums text-parchment/65">{new Date(e.entryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-parchment">{e.allocationId || isTransfer ? (e.description ?? 'Transfer') : e.category}</span>
-                  <span className="block text-caption text-parchment/55">{e.purse}{isTransfer ? ' · between your purses' : ''}</span>
+                  <span className="block text-caption text-parchment/65">{e.purse}{isTransfer ? ' · between your purses' : ''}</span>
                 </span>
                 <span className={cx('shrink-0 font-mono text-sm tabular-nums', e.type === 'income' ? 'text-moss' : 'text-parchment')}>{isTransfer ? naira(e.amount) : `${e.type === 'income' ? '+' : '-'}${naira(e.amount)}`}</span>
                 <span className="hidden w-28 shrink-0 text-right font-mono text-xs tabular-nums text-parchment/60 sm:block" title="Running balance">{isTransfer ? '' : naira(balance)}</span>

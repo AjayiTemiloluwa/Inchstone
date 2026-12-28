@@ -2,7 +2,7 @@
 
 import { motion } from 'motion/react'
 import { usePathname } from 'next/navigation'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 /**
  * PageTransition — springs every page in with a soft fluid rise.
@@ -14,12 +14,15 @@ import type { ReactNode } from 'react'
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname()
+  // The page the app opened on is shown straight away: starting it invisible left a blank
+  // screen on slow phones until the scripts had loaded.
+  const [opened] = useState(pathname)
 
   return (
     <motion.div
       key={pathname}
       data-page-content
-      initial={{ opacity: 0, y: 18, scale: 0.99 }}
+      initial={pathname === opened ? false : { opacity: 0, y: 18, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: 'spring', stiffness: 430, damping: 36, mass: 0.9 }}
     >

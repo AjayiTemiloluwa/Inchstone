@@ -135,7 +135,7 @@ export function ReviewTab({ plan }: { plan: LongTermPlanRecord }) {
           <Panel className={cx('flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between', cadenceDue && 'border-gold/40')}>
             <div className="flex items-start gap-3">
               <CalendarCheck
-                className={cx('mt-0.5 h-5 w-5 shrink-0', cadenceDue ? 'text-gold' : 'text-parchment/50')}
+                className={cx('mt-0.5 h-5 w-5 shrink-0', cadenceDue ? 'text-gold' : 'text-parchment/65')}
                 strokeWidth={1.5}
                 aria-hidden="true"
               />
@@ -168,7 +168,7 @@ export function ReviewTab({ plan }: { plan: LongTermPlanRecord }) {
 
           <Section title={<>Past reviews · <span className="tabular-nums">{sessions.length}</span></>}>
             {sessions.length === 0 ? (
-              <p className="text-caption text-parchment/45">
+              <p className="text-caption text-parchment/65">
                 Reviews you complete will appear here, so you can scroll back and watch how the plan evolved.
               </p>
             ) : (
@@ -176,11 +176,11 @@ export function ReviewTab({ plan }: { plan: LongTermPlanRecord }) {
                 {sessions.map(s => (
                   <li key={s.id} className="relative">
                     <span aria-hidden className="absolute -left-[24.5px] top-1.5 block h-2 w-2 rotate-45 bg-gold-dim" />
-                    <p className="font-mono text-[11px] tabular-nums text-parchment/45">{format(new Date(s.conductedAt), 'EEEE d MMMM yyyy · HH:mm')}</p>
+                    <p className="font-mono text-[12px] tabular-nums text-parchment/65">{format(new Date(s.conductedAt), 'EEEE d MMMM yyyy · HH:mm')}</p>
                     {s.summaryNote ? (
                       <p className="mt-1 whitespace-pre-wrap text-body italic text-parchment/75">“{s.summaryNote}”</p>
                     ) : (
-                      <p className="mt-1 text-caption text-parchment/40">No reflection note.</p>
+                      <p className="mt-1 text-caption text-parchment/65">No reflection note.</p>
                     )}
                   </li>
                 ))}
@@ -202,11 +202,11 @@ export function ReviewTab({ plan }: { plan: LongTermPlanRecord }) {
         >
           <Panel className="space-y-5">
             <div className="space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-gold-dim">{walkItems[idx].sectionName}</p>
+              <p className="font-medium text-[12px] text-gold-dim">{walkItems[idx].sectionName}</p>
               <h3 className="whitespace-pre-wrap font-display text-xl leading-snug text-parchment">
                 {(walkItems[idx].goal.overallGoal ?? '').trim() || 'Untitled draft'}
               </h3>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums text-parchment/45">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] tabular-nums text-parchment/65">
                 <StatusBadge status={walkItems[idx].goal.status} />
                 <span>target {format(new Date(walkItems[idx].goal.targetDate), 'd MMM yyyy')}</span>
                 {(walkItems[idx].goal.milestones?.length ?? 0) > 0 && (
@@ -216,7 +216,7 @@ export function ReviewTab({ plan }: { plan: LongTermPlanRecord }) {
             </div>
 
             <div className="space-y-3 border-t border-gold/10 pt-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">Still on track?</p>
+              <p className="font-medium text-[12px] text-parchment/65">Still on track?</p>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => applyStatus(walkItems[idx].goal)} className={cx(CHOICE, 'border-moss/50 text-moss hover:bg-moss/10')}>
                   Yes

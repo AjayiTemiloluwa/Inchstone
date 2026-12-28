@@ -8,7 +8,6 @@ import {
 } from 'lucide-react'
 import { format, parseISO, addMonths, addWeeks, addQuarters, addYears, addDays } from 'date-fns'
 import jsPDF from 'jspdf'
-import { Scramble } from '@/components/ui/motion'
 import type { Report, ReportTask, ReportType } from '@/lib/reports/types'
 import { ScoreBarChart, CompletionDonut, BreakdownBars, scoreColor } from '@/components/reports/charts'
 import {
@@ -59,6 +58,7 @@ export default function ReportsPage() {
     const [customStart, setCustomStart] = useState('')
     const [customEnd, setCustomEnd] = useState('')
     const [search, setSearch] = useState('')
+    const [shownDays, setShownDays] = useState(7)
 
     const buildURL = (anchor: Date, type: ReportType) => {
         const base = new URL('/api/reports', window.location.origin)
@@ -74,6 +74,7 @@ export default function ReportsPage() {
     const fetchReport = async (anchor: Date, type: ReportType, isInitial = false) => {
         if (!isInitial) {
             setLoading(true)
+            setShownDays(7)
             setReport(null)
         }
         try {
@@ -213,7 +214,7 @@ export default function ReportsPage() {
             ['Weighted completion', `${report.stats.completion}%`],
             ['Avg score', `${report.stats.avgScore}%`],
             ['Active days / total', `${report.stats.activeDays}/${report.days.length}`],
-            ['Best day', report.stats.bestDay ? `${fmtDayShort(report.stats.bestDay)} (${report.stats.bestDayScore}%)` : '—'],
+            ['Best day', report.stats.bestDay && report.stats.bestDayScore ? `${fmtDayShort(report.stats.bestDay)} (${report.stats.bestDayScore}%)` : '—'],
             ['Worst day', report.stats.worstDay ? `${fmtDayShort(report.stats.worstDay)} (${report.stats.worstDayScore}%)` : '—'],
             ['Best streak', `${report.stats.bestStreak} day(s)`],
             ['Current streak', `${report.stats.currentStreak} day(s)`],
@@ -267,7 +268,7 @@ export default function ReportsPage() {
             <div className="space-y-6">
                 <PageHeader
                     eyebrow={report ? `${fmtDate(report.period.start)} → ${fmtDate(report.period.end)}` : 'Activity'}
-                    title={<Scramble text="Reports" mono={false} />}
+                    title="Reports"
                     description="Customisable activity reports: charts, filters and time ranges."
                     actions={report && (
                         <Button variant="secondary" icon={Download} onClick={downloadPDF} data-cursor="Save it as a PDF">
@@ -317,8 +318,8 @@ export default function ReportsPage() {
                     <Section id="reports-summary" title="Summary">
                         <StatGrid>
                             <Stat label="Best day" tone="moss"
-                                value={report.stats.bestDay ? fmtDayShort(report.stats.bestDay) : '—'}
-                                caption={report.stats.bestDay ? <span className="font-mono tabular-nums">{report.stats.bestDayScore}%</span> : undefined} />
+                                value={report.stats.bestDay && report.stats.bestDayScore ? fmtDayShort(report.stats.bestDay) : '—'}
+                                caption={report.stats.bestDayScore ? <span className="font-mono tabular-nums">{report.stats.bestDayScore}%</span> : undefined} />
                             <Stat label="Worst active" tone="ember"
                                 value={report.stats.worstDay ? fmtDayShort(report.stats.worstDay) : '—'}
                                 caption={report.stats.worstDay ? <span className="font-mono tabular-nums">{report.stats.worstDayScore}%</span> : undefined} />
@@ -339,7 +340,7 @@ export default function ReportsPage() {
                                 title="Daily score trend"
                                 aside={`Avg ${report.stats.avgScore}%`}
                                 footer={
-                                    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-parchment/45">
+                                    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[12px] text-parchment/65">
                                         {legend.map(l => (
                                             <li key={l.label} className="flex items-center gap-1.5">
                                                 <i aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: l.color }} />
@@ -355,7 +356,7 @@ export default function ReportsPage() {
                             <ChartPanel
                                 title="Completion"
                                 footer={
-                                    <dl className="space-y-2 font-mono text-mono text-parchment/50 tabular-nums">
+                                    <dl className="space-y-2 font-mono text-mono text-parchment/65 tabular-nums">
                                         <div className="flex justify-between"><dt>By task</dt><dd className="text-parchment">{report.stats.completedTasks}/{report.stats.totalTasks}</dd></div>
                                         <div className="flex justify-between"><dt>Weighted</dt><dd className="text-parchment">{report.stats.completion}%</dd></div>
                                         <div className="flex justify-between"><dt>Frogs</dt><dd className="text-parchment">{report.stats.frogsCompleted}/{report.stats.frogsTotal}</dd></div>
@@ -401,7 +402,7 @@ export default function ReportsPage() {
                                 <div className="flex flex-col gap-3 border-t border-gold/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
                                     <label className="relative block w-full sm:max-w-xs">
                                         <span className="sr-only">Search tasks</span>
-                                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-parchment/35" strokeWidth={1.5} aria-hidden="true" />
+                                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-parchment/65" strokeWidth={1.5} aria-hidden="true" />
                                         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search tasks…"
                                             className={cx(inputClass, 'pl-9')} />
                                     </label>
@@ -409,10 +410,10 @@ export default function ReportsPage() {
                                         <span className={monoLabel}>Sort by</span>
                                         <select value={sort} onChange={e => setSort(e.target.value as TaskSort)}
                                             className={selectClass}>
-                                            <option value="date-asc">Date ↑</option>
-                                            <option value="date-desc">Date ↓</option>
-                                            <option value="score-desc">Score ↓</option>
-                                            <option value="tasks-desc">Task count ↓</option>
+                                            <option value="date-desc">Newest first</option>
+                                            <option value="date-asc">Oldest first</option>
+                                            <option value="score-desc">Best score</option>
+                                            <option value="tasks-desc">Most tasks</option>
                                         </select>
                                     </label>
                                 </div>
@@ -437,7 +438,7 @@ export default function ReportsPage() {
                                             </div>
                                         ))}
                                     </div>
-                                    <p className="mt-4 border-t border-gold/10 pt-3 font-mono text-[10px] text-parchment/40 tabular-nums">
+                                    <p className="mt-4 border-t border-gold/10 pt-3 font-mono text-[12px] text-parchment/65 tabular-nums">
                                         Within current filters · {filtered.completed}/{filtered.total} tasks done · {filtered.completion}% of points
                                     </p>
                                 </Panel>
@@ -451,7 +452,7 @@ export default function ReportsPage() {
                                 />
                             ) : (
                                 <ul className="space-y-3">
-                                    {breakdownDays.map(day => {
+                                    {breakdownDays.slice(0, shownDays).map(day => {
                                         const showNotes = !filters.frogsOnly && !filters.habitsOnly
                                         return (
                                             <li key={day.date}>
@@ -459,21 +460,21 @@ export default function ReportsPage() {
                                                     <DayHeader date={day.date} score={day.score} count={day.tasks.length + (showNotes ? day.notes.length : 0)} />
                                                     <div className="space-y-1.5">
                                                         {day.tasks.length === 0 && !showNotes && (
-                                                            <p className="text-caption text-parchment/40">No activity</p>
+                                                            <p className="text-caption text-parchment/65">No activity</p>
                                                         )}
                                                         {day.tasks.map(t => (
                                                             <div key={t.id} className="flex items-start gap-2 text-sm sm:items-center">
-                                                                <span aria-hidden="true" className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full sm:mt-0', t.completed ? 'bg-moss' : 'bg-gold')} />
-                                                                <span className={cx('min-w-0 break-words', t.completed ? 'line-through text-parchment/45' : 'text-parchment')}>{t.title}</span>
-                                                                <span className="hidden font-mono text-mono text-parchment/35 sm:inline">{t.categoryTitle ?? t.priority ?? ''}</span>
-                                                                <span className="ml-auto shrink-0 font-mono text-mono text-parchment/40 tabular-nums">{t.weight} pts</span>
+                                                                <span aria-hidden="true" className={cx('mt-1.5 h-2 w-2 shrink-0 rounded-full sm:mt-0', t.completed ? 'bg-moss' : 'border border-parchment/40')} />
+                                                                <span className={cx('min-w-0 break-words', t.completed ? 'line-through text-parchment/65' : 'text-parchment')}>{t.title}</span>
+                                                                <span className="hidden font-mono text-mono text-parchment/65 sm:inline">{t.categoryTitle ?? t.priority ?? ''}</span>
+                                                                <span className="ml-auto shrink-0 font-mono text-mono text-parchment/65 tabular-nums">{t.weight} pts</span>
                                                             </div>
                                                         ))}
                                                         {showNotes && day.notes.map(n => (
                                                             <div key={n.id} className="flex items-center gap-2 text-sm">
                                                                 <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-gold-dim" />
-                                                                <span className="min-w-0 break-words text-parchment/55">{n.title}</span>
-                                                                <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-parchment/35">note</span>
+                                                                <span className="min-w-0 break-words text-parchment/65">{n.title}</span>
+                                                                <span className="ml-auto font-medium text-[12px] text-parchment/65">note</span>
                                                             </div>
                                                         ))}
                                                     </div>
@@ -482,6 +483,11 @@ export default function ReportsPage() {
                                         )
                                     })}
                                 </ul>
+                            )}
+                            {breakdownDays.length > shownDays && (
+                                <Button variant="secondary" className="w-full" onClick={() => setShownDays(n => n + 14)}>
+                                    Show {Math.min(14, breakdownDays.length - shownDays)} more of {breakdownDays.length} days
+                                </Button>
                             )}
                         </div>
                     </Section>

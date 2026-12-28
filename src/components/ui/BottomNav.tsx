@@ -5,20 +5,20 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
-  ArrowLeftRight, BookOpenCheck, ChevronRight, ClipboardList, FlaskConical, GraduationCap, LayoutGrid, Radar, Search, Sparkles, Sun, X,
+  ArrowLeftRight, BookOpenCheck, ChevronRight, ClipboardList, FlaskConical, GraduationCap, LayoutGrid, Plus, Radar, Search, Sparkles, Sun, X,
   type LucideIcon,
 } from 'lucide-react'
 import { ALL_LINKS, MOBILE_TABS, NAV_GROUPS, SETTINGS_LINK, isNavActive, type NavLink } from '@/components/ds/nav'
 import { useDialog } from '@/components/ui/useDialog'
-import { openAssistant, openCommand } from '@/lib/uiEvents'
+import { openAdd, openAssistant, openCommand } from '@/lib/uiEvents'
 import { useUnread } from '@/lib/useUnread'
 
 /**
  * Phone navigation (v5).
  *
- * The dock: five equal slots in one flat bar, Home · Calendar · Assistant ·
- * Finance · More. The assistant sits inside the bar (it no longer rises over
- * it), and every tab is a real link.
+ * The dock: five equal slots in one flat bar, Home · Calendar · Add ·
+ * Finance · More. The centre button adds anything (deed, habit, event, note,
+ * money) from any page; the assistant is in the top bar. Every tab is a real link.
  *
  * Getting stuck can't happen: if a tap hasn't changed the page within
  * 2.5 s (a stalled client-side navigation), the app loads the page directly.
@@ -111,8 +111,8 @@ export function BottomNav() {
       className="relative flex min-h-[52px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
     >
       {active && <motion.span layoutId="dock-active" aria-hidden className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-gold/[0.12]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
-      <Icon className={`relative h-5 w-5 ${active ? 'text-gold' : 'text-parchment/55'}`} strokeWidth={active ? 2 : 1.7} aria-hidden />
-      <span className={`relative text-[10.5px] leading-none ${active ? 'font-semibold text-gold' : 'font-medium text-parchment/55'}`}>{name}</span>
+      <Icon className={`relative h-5 w-5 ${active ? 'text-gold' : 'text-parchment/65'}`} strokeWidth={active ? 2 : 1.7} aria-hidden />
+      <span className={`relative text-[12px] leading-none ${active ? 'font-semibold text-parchment' : 'font-medium text-parchment/65'}`}>{name}</span>
     </Link>
   )
 
@@ -123,15 +123,15 @@ export function BottomNav() {
           {tab({ ...tabs[0], active: isNavActive(pathname, tabs[0].href) })}
           {tab({ ...tabs[1], active: isNavActive(pathname, tabs[1].href) })}
 
-          {/* centre: the assistant, inside the bar */}
+          {/* centre: add anything */}
           <div className="flex justify-center">
             <button
               type="button"
-              onClick={openAssistant}
-              aria-label="Ask the assistant"
+              onClick={() => openAdd()}
+              aria-label="Add something"
               className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold text-ink shadow-[0_6px_18px_rgb(var(--gold-rgb)/0.35)] transition-transform active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
             >
-              <Sparkles className="h-[22px] w-[22px]" strokeWidth={2} aria-hidden />
+              <Plus className="h-6 w-6" strokeWidth={2.4} aria-hidden />
             </button>
           </div>
 
@@ -147,10 +147,10 @@ export function BottomNav() {
           >
             {(!onTab || showMore) && <motion.span layoutId="dock-active" aria-hidden className="absolute inset-x-1.5 inset-y-0.5 rounded-2xl bg-gold/[0.12]" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
             <span className="relative">
-              <LayoutGrid className={`h-5 w-5 ${!onTab || showMore ? 'text-gold' : 'text-parchment/55'}`} strokeWidth={1.7} aria-hidden />
-              {unread > 0 && <span aria-hidden className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 font-mono text-[9px] font-bold text-ink">{unread}</span>}
+              <LayoutGrid className={`h-5 w-5 ${!onTab || showMore ? 'text-gold' : 'text-parchment/65'}`} strokeWidth={1.7} aria-hidden />
+              {unread > 0 && <span aria-hidden className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 font-mono text-[12px] font-bold text-ink">{unread}</span>}
             </span>
-            <span className={`relative text-[10.5px] leading-none ${!onTab || showMore ? 'font-semibold text-gold' : 'font-medium text-parchment/55'}`}>More</span>
+            <span className={`relative text-[12px] leading-none ${!onTab || showMore ? 'font-semibold text-parchment' : 'font-medium text-parchment/65'}`}>More</span>
           </button>
         </nav>
       </div>
@@ -178,8 +178,8 @@ export function BottomNav() {
               <div className="shrink-0 px-4 pt-2.5">
                 <div aria-hidden className="mx-auto h-1 w-10 rounded-full bg-parchment/15" />
                 <div className="flex items-center justify-between pb-3 pt-2">
-                  <h2 className="font-display text-xl font-bold text-parchment">All pages</h2>
-                  <button type="button" onClick={() => setShowMore(false)} aria-label="Close" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-parchment/55 hover:text-parchment">
+                  <h2 className="text-lg font-bold text-parchment">All pages</h2>
+                  <button type="button" onClick={() => setShowMore(false)} aria-label="Close" className="-mr-2 flex h-11 w-11 items-center justify-center rounded-xl text-parchment/65 hover:text-parchment">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
@@ -197,7 +197,7 @@ export function BottomNav() {
                 <div className="space-y-4">
                   {groups.map((group) => (
                     <section key={group.label} aria-label={group.label}>
-                      <p className="mb-1.5 px-1 font-mono text-[10px] uppercase tracking-[0.22em] text-parchment/40">{group.label}</p>
+                      <p className="mb-1.5 px-1 text-[13px] font-semibold text-parchment/60">{group.label}</p>
                       <ul className="divide-y divide-parchment/[0.06] overflow-hidden rounded-2xl border border-parchment/[0.08] bg-parchment/[0.02]">
                         {group.rows.map((r) => {
                           const Icon = r.icon
@@ -213,13 +213,13 @@ export function BottomNav() {
                               >
                                 <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-gold text-ink' : 'bg-gold/[0.08] text-gold'}`}>
                                   <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden />
-                                  {r.href === '/partners' && unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 font-mono text-[9px] font-bold text-ink">{unread}</span>}
+                                  {r.href === '/partners' && unread > 0 && <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 font-mono text-[12px] font-bold text-ink">{unread}</span>}
                                 </span>
                                 <span className="min-w-0 flex-1">
                                   <span className={`block text-[14.5px] leading-tight ${active ? 'font-semibold text-gold' : 'font-medium text-parchment'}`}>{r.name}</span>
-                                  <span className="block truncate text-[12px] leading-snug text-parchment/45">{r.hint}</span>
+                                  <span className="block truncate text-[13px] leading-snug text-parchment/60">{r.hint}</span>
                                 </span>
-                                <ChevronRight className="h-4 w-4 shrink-0 text-parchment/25" aria-hidden />
+                                <ChevronRight className="h-4 w-4 shrink-0 text-parchment/65" aria-hidden />
                               </Link>
                             </li>
                           )

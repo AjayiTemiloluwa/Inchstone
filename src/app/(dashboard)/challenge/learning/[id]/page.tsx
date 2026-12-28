@@ -33,7 +33,7 @@ interface Track {
  */
 type Tab = 'notes' | 'concepts' | 'cards'
 
-const textarea = 'w-full rounded-lg border border-gold/20 bg-ink/40 px-3 py-2.5 text-sm leading-relaxed text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'
+const textarea = 'w-full rounded-lg border border-gold/20 bg-ink/40 px-3 py-2.5 text-sm leading-relaxed text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'
 const shortDate = (d: string) => new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
 
@@ -216,7 +216,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
       {/* Track header: back, name, one line of facts, the actions */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0 space-y-1">
-          <Link href="/challenge/learning" className="inline-flex min-h-11 pointer-fine:min-h-9 items-center gap-1.5 text-sm text-parchment/55 hover:text-parchment">
+          <Link href="/challenge/learning" className="inline-flex min-h-11 pointer-fine:min-h-9 items-center gap-1.5 text-sm text-parchment/65 hover:text-parchment">
             <ArrowLeft className="h-4 w-4" /> Learning Lab
           </Link>
           <h1 className="flex items-center gap-3 font-display text-3xl font-bold text-parchment sm:text-4xl">
@@ -224,7 +224,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
             <span className="min-w-0 truncate">{track.title}</span>
             {track.completedAt && <Badge tone="moss">Finished</Badge>}
           </h1>
-          <p className="text-sm text-parchment/55">
+          <p className="text-sm text-parchment/65">
             {plural(track.sections.length, 'section')} · {plural(totalNotes, 'note')} · {plural(totalCards, 'flashcard')}
             {track.inOrder && track.sections.length > 0 && <> · {track.progress.done} of {track.progress.total} finished</>}
           </p>
@@ -252,7 +252,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-semibold text-parchment">Import notes into sections</p>
-              <p className="text-caption text-parchment/55">Paste a syllabus, class notes or a chapter. The AI splits it into sections using only your text, and files each part as a note.</p>
+              <p className="text-caption text-parchment/65">Paste a syllabus, class notes or a chapter. The AI splits it into sections using only your text, and files each part as a note.</p>
             </div>
             <IconButton icon={X} label="Close" onClick={() => setImporting(null)} />
           </div>
@@ -266,7 +266,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
               onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) { const t = await f.text(); setImporting((o) => o && { ...o, text: (o.text ? o.text + '\n\n' : '') + t.slice(0, 24000) }) } }} />
             <Button size="sm" variant="ghost" icon={NotebookPen} onClick={() => setImporting({ ...importing, picking: true })}>From Notes page</Button>
             <Button size="sm" variant="ghost" icon={Upload} onClick={() => importFileRef.current?.click()}>Text file</Button>
-            <span className="font-mono text-[10px] text-parchment/40">{importing.text.length.toLocaleString()} / 24,000</span>
+            <span className="font-mono text-[12px] text-parchment/65">{importing.text.length.toLocaleString()} / 24,000</span>
             <Button className="ml-auto" variant="primary" icon={Sparkles} disabled={ai === 'import' || importing.text.trim().length < 40} onClick={runImport}>
               {ai === 'import' ? 'Making sections… (about 30s)' : 'Make sections'}
             </Button>
@@ -277,7 +277,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
       <div className="grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
         {/* Sections list */}
         <nav aria-label="Sections" className="space-y-2 lg:sticky lg:top-20 lg:self-start">
-          <p className="px-1 font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">Sections</p>
+          <p className="px-1 font-medium text-[12px] text-parchment/65">Sections</p>
           {track.sections.length > 0 && (
             <ul className="space-y-0.5">
               {track.sections.map((s) => {
@@ -288,12 +288,12 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                       className={cx('flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors',
                         s.id === selected ? 'bg-gold/[0.12] text-parchment' : 'text-parchment/75 hover:bg-gold/[0.05]')}>
                       <span className="min-w-0 flex-1">
-                        <span className={cx('block truncate text-sm font-semibold', s.state === 'locked' && 'text-parchment/45')}>{s.title}</span>
-                        <span className="block font-mono text-[10px] text-parchment/40">{plural(n, 'note')} · {plural(s.cards.length, 'card')}</span>
+                        <span className={cx('block truncate text-sm font-semibold', s.state === 'locked' && 'text-parchment/65')}>{s.title}</span>
+                        <span className="block font-mono text-[12px] text-parchment/65">{plural(n, 'note')} · {plural(s.cards.length, 'card')}</span>
                       </span>
                       {s.state === 'done' ? <Check className="h-4 w-4 shrink-0 text-moss" aria-label="Finished" />
-                        : s.state === 'locked' ? <Lock className="h-3.5 w-3.5 shrink-0 text-parchment/30" aria-label="Locked" />
-                          : s.due > 0 ? <span className="shrink-0 rounded-full bg-ember/15 px-1.5 font-mono text-[10px] text-ember">{s.due}</span> : null}
+                        : s.state === 'locked' ? <Lock className="h-3.5 w-3.5 shrink-0 text-parchment/65" aria-label="Locked" />
+                          : s.due > 0 ? <span className="shrink-0 rounded-full bg-ember/15 px-1.5 font-mono text-[12px] text-ember">{s.due}</span> : null}
                     </button>
                   </li>
                 )
@@ -313,7 +313,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
               <div className="min-w-0">
                 <h2 className="font-display text-2xl font-bold text-parchment sm:text-3xl">{sec.title}</h2>
                 {sec.summary && <p className="mt-1 text-sm text-parchment/60">{sec.summary}</p>}
-                {locked && <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-parchment/55"><Lock className="h-3.5 w-3.5" /> Opens when you finish the section before it. You can still add notes.</p>}
+                {locked && <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-parchment/65"><Lock className="h-3.5 w-3.5" /> Opens when you finish the section before it. You can still add notes.</p>}
               </div>
               <div className="flex items-center gap-2">
                 {sec.cards.length > 0 && <Button icon={BookOpen} onClick={() => setStudy({ cards: sec.cards, title: sec.title })}>Study</Button>}
@@ -338,12 +338,12 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
               <div className="space-y-3">
                 <Panel className="space-y-2">
                   <input value={quick.title} onChange={(e) => setQuick({ ...quick, title: e.target.value })} placeholder="Topic (optional)" aria-label="Note topic"
-                    className="w-full bg-transparent text-sm font-semibold text-parchment placeholder:text-parchment/35 focus:outline-none" />
+                    className="w-full bg-transparent text-sm font-semibold text-parchment placeholder:text-parchment/50 focus:outline-none" />
                   <textarea value={quick.text} onChange={(e) => setQuick({ ...quick, text: e.target.value })} rows={4}
                     onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void saveQuick(false) } }}
                     placeholder={`Write a note on ${sec.title}…`} aria-label="Note" className={textarea} />
                   <div className="flex flex-wrap items-center justify-end gap-2">
-                    <button type="button" onClick={() => setPickNotes((v) => !v)} className="mr-auto inline-flex min-h-11 pointer-fine:min-h-9 items-center gap-1.5 text-xs text-parchment/50 hover:text-gold">
+                    <button type="button" onClick={() => setPickNotes((v) => !v)} className="mr-auto inline-flex min-h-11 pointer-fine:min-h-9 items-center gap-1.5 text-xs text-parchment/65 hover:text-gold">
                       <NotebookPen className="h-3.5 w-3.5" /> Bring in from Notes page
                     </button>
                     <Button variant="ghost" disabled={!quick.text.trim() || !!ai} onClick={() => saveQuick(false)}>Save</Button>
@@ -382,7 +382,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                 )}
 
                 {notes.length === 0 && !sec.notes ? (
-                  <p className="py-6 text-center text-sm text-parchment/45">No notes yet. Write your first one above.</p>
+                  <p className="py-6 text-center text-sm text-parchment/65">No notes yet. Write your first one above.</p>
                 ) : (
                   <ul className="space-y-2">
                     {notes.map((m) => (
@@ -404,7 +404,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                               <div className="flex items-start gap-2">
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm font-semibold text-parchment">{m.title}</p>
-                                  <p className="font-mono text-[10px] text-parchment/40">{shortDate(m.createdAt)}{m.extractedAt ? ' · cards made' : ''}</p>
+                                  <p className="font-mono text-[12px] text-parchment/65">{shortDate(m.createdAt)}{m.extractedAt ? ' · cards made' : ''}</p>
                                 </div>
                                 {!m.extractedAt && m.content && (
                                   <Button size="sm" variant="ghost" icon={Sparkles} disabled={!!ai} onClick={() => extract(m.id)}>
@@ -436,7 +436,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                 {/* Attachments: files and links that go with this section */}
                 <div className="space-y-2 pt-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="mr-auto font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">Files and links</p>
+                    <p className="mr-auto font-medium text-[12px] text-parchment/65">Files and links</p>
                     <input ref={fileRef} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void upload(f) }} />
                     <Button size="sm" variant="ghost" icon={Upload} onClick={() => fileRef.current?.click()}>Attach file</Button>
                     <Button size="sm" variant="ghost" icon={Link2} onClick={() => setAttach({ title: '', url: '' })}>Add link</Button>
@@ -458,7 +458,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                         <li key={m.id} className="flex items-center gap-3 px-3 py-2">
                           {m.kind === 'link' ? <Link2 className="h-4 w-4 shrink-0 text-gold-dim" /> : m.kind === 'file' ? <Paperclip className="h-4 w-4 shrink-0 text-gold-dim" /> : <FileText className="h-4 w-4 shrink-0 text-gold-dim" />}
                           <a href={m.kind === 'link' ? m.url ?? '#' : `/api/learning/items/material/${m.id}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate text-sm text-parchment hover:text-gold">{m.title}</a>
-                          {m.kind === 'file' && m.size ? <span className="font-mono text-[10px] text-parchment/35">{Math.round(m.size / 1024)} KB</span> : null}
+                          {m.kind === 'file' && m.size ? <span className="font-mono text-[12px] text-parchment/65">{Math.round(m.size / 1024)} KB</span> : null}
                           <IconButton icon={Trash2} tone="danger" label={`Remove ${m.title}`} onClick={async () => { if (await confirm(`Remove "${m.title}"?`) && await api(`/api/learning/items/material/${m.id}`, 'DELETE')) await load() }} />
                         </li>
                       ))}
@@ -494,7 +494,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                       <Panel key={c.id} className="group relative space-y-1">
                         <button type="button" onClick={() => setEditConcept(c)} className="block w-full pr-8 text-left" title="Edit">
                           <p className="font-display text-lg font-bold text-gold">{c.term}</p>
-                          <p className="text-sm leading-relaxed text-parchment/75">{c.explanation || <span className="text-parchment/35">Add what it means</span>}</p>
+                          <p className="text-sm leading-relaxed text-parchment/75">{c.explanation || <span className="text-parchment/65">Add what it means</span>}</p>
                         </button>
                         <IconButton icon={Trash2} tone="danger" label={`Remove ${c.term}`} className="absolute right-2 top-2 can-hover:opacity-0 can-hover:group-hover:opacity-100"
                           onClick={async () => { if (await patchSection({ concepts: sec.concepts.filter((x) => x.id !== c.id) })) await load() }} />
@@ -516,7 +516,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                 </form>
                 <div className="flex flex-wrap items-center gap-2">
                   {sec.mastery !== null && (
-                    <div className="mr-auto flex items-center gap-2 text-xs text-parchment/55">
+                    <div className="mr-auto flex items-center gap-2 text-xs text-parchment/65">
                       <Meter value={sec.mastery} tone="moss" className="w-24" /> {sec.mastery}% learned
                     </div>
                   )}
@@ -534,7 +534,7 @@ export default function TrackPage({ params }: { params: Promise<{ id: string }> 
                         <Panel key={c.id} padded={false} className="group relative p-4">
                           <p className="pr-8 text-sm font-semibold text-parchment">{c.front}</p>
                           <p className="mt-1 text-sm text-parchment/60">{c.back}</p>
-                          <p className="mt-2 font-mono text-[10px] text-parchment/35">
+                          <p className="mt-2 font-mono text-[12px] text-parchment/65">
                             {c.reps === 0 ? 'New' : isDue ? 'Due now' : `Next in ${Math.max(1, Math.round((new Date(c.due).getTime() - nowMs) / 86400000))}d`}
                           </p>
                           <IconButton icon={Trash2} tone="danger" label="Delete card" className="absolute right-2 top-2 can-hover:opacity-0 can-hover:group-hover:opacity-100"

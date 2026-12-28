@@ -17,8 +17,10 @@
  * no hardcoded colors, so both themes keep working.
  */
 import type { ElementType, ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import { WorkClock } from '@/components/ui/WorkClock'
 import { RevealLines } from '@/components/ui/motion'
+import { routeMeta } from './nav'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -31,7 +33,7 @@ const WIDTH: Record<PageWidth, string> = {
 }
 
 export function Page({ children, width = 'default', className }: { children: ReactNode; width?: PageWidth; className?: string }) {
-  return <div className={cx('mx-auto w-full min-w-0 space-y-8 sm:space-y-10 lg:space-y-12', WIDTH[width], className)}>{children}</div>
+  return <div className={cx('mx-auto w-full min-w-0 space-y-6 sm:space-y-8 lg:space-y-10', WIDTH[width], className)}>{children}</div>
 }
 
 export function PageHeader({
@@ -40,6 +42,7 @@ export function PageHeader({
   description,
   actions,
   meta,
+  wideActions,
   className,
 }: {
   /** Mono kicker above the title, e.g. "Week 44 · Oct 27 – Nov 2". */
@@ -48,31 +51,36 @@ export function PageHeader({
   description?: ReactNode
   /** Primary/secondary buttons; they wrap under the title on phones. */
   actions?: ReactNode
+  /** The actions are hidden on phones, where the page offers them elsewhere. */
+  wideActions?: boolean
   /** A small trailing read (count, date range) beside the title. */
   meta?: ReactNode
   className?: string
 }) {
-  // Every page opens the same calm way: a small label strip over a hairline, a clear
-  // title, and one line saying what the page is for. Compact, so the page's real content
-  // starts on the first screen.
+  // Wide screens: a small label strip over a hairline, a clear title, one line on what the page is
+  // for. Phones: no box, no explanation, and no title when the bar above already says it, so the
+  // page's real content starts at the top of the first screen.
+  const bar = routeMeta(usePathname()).title
+  const repeated = typeof title === 'string' && title === bar
+  const bare = repeated && (!actions || wideActions)
   return (
-    <header data-noreveal data-sig="head" className={cx('page-head relative overflow-hidden rounded-xl border border-gold/15 bg-surface-solid p-5 sm:p-6', className)}>
+    <header data-noreveal data-sig="head" className={cx(bare && 'page-bare sr-only sm:not-sr-only', 'page-head relative sm:overflow-hidden sm:rounded-xl sm:border sm:border-gold/15 sm:bg-surface-solid sm:p-6', className)}>
       {(eyebrow || meta) && (
-        <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-parchment/[0.07] pb-3">
-          {eyebrow ? <div className="min-w-0 font-mono text-[11px] uppercase tracking-[0.22em] text-parchment/45">{eyebrow}</div> : <span />}
-          {meta && <div className="shrink-0 font-mono text-[11px] tabular-nums text-parchment/50">{meta}</div>}
+        <div className={cx('relative', repeated ? 'hidden sm:flex' : 'flex', 'flex-wrap items-center justify-between gap-x-6 gap-y-1 sm:border-b sm:border-parchment/[0.07] sm:pb-3')}>
+          {eyebrow ? <div className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-parchment/60 sm:tracking-[0.2em]">{eyebrow}</div> : <span />}
+          {meta && <div className="shrink-0 font-mono text-[11px] tabular-nums text-parchment/60">{meta}</div>}
         </div>
       )}
-      <div className={cx('relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between', !!(eyebrow || meta) && 'mt-4 sm:mt-5')}>
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[clamp(1.75rem,3.4vw,2.6rem)] font-bold leading-[1.1] tracking-[-0.01em] text-parchment">
+      <div className={cx('relative flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:gap-y-4 lg:items-end', !!(eyebrow || meta) && (repeated ? 'sm:mt-5' : 'mt-1.5 sm:mt-5'))}>
+        <div className={cx('min-w-0 sm:flex-1', repeated ? 'contents sm:block' : 'flex-[1_1_12rem]')}>
+          <h1 className={cx(repeated && 'sr-only sm:not-sr-only', "font-display text-[clamp(1.6rem,3.4vw,2.6rem)] font-bold leading-[1.1] tracking-[-0.01em] text-parchment")}>
             {typeof title === 'string' ? <RevealLines key={title} delay={60} lines={[title]} /> : title}
           </h1>
           {description && (
-            <div className="mt-2 max-w-[60ch] text-body text-parchment/60">{description}</div>
+            <div className="mt-2 hidden max-w-[60ch] text-body text-parchment/60 sm:block">{description}</div>
           )}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex max-w-full flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </header>
   )
@@ -100,13 +108,13 @@ export function Section({
     <Tag id={id} aria-labelledby={title && headingId ? headingId : undefined} className={cx('min-w-0', className)}>
       {title && (
         // Above the panels below it: a panel leaning toward the pointer (MotionFx tilt) must never cover its heading.
-        <div className="relative z-[2] mb-4 flex items-center gap-3">
-          <h2 id={headingId} className="shrink-0 font-mono text-[11px] uppercase tracking-[0.24em] text-parchment/50">{title}</h2>
-          <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-gold/15" />
-          {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
+        <div className="relative z-[2] mb-3 flex items-center gap-2 sm:gap-3">
+          <h2 id={headingId} className="min-w-0 text-[15px] font-semibold text-parchment sm:text-base">{title}</h2>
+          <span aria-hidden="true" className="h-px min-w-2 flex-1 sm:bg-parchment/[0.07]" />
+          {action && <div className="flex min-w-0 shrink-0 flex-wrap justify-end items-center gap-2">{action}</div>}
         </div>
       )}
-      {description && <p className="-mt-2 mb-4 text-caption text-parchment/50">{description}</p>}
+      {description && <p className="-mt-2 mb-3 text-caption text-parchment/60">{description}</p>}
       {children}
     </Tag>
   )
@@ -179,30 +187,30 @@ export function Stat({
   className?: string
 }) {
   return (
-    <Panel className={cx('flex flex-col gap-3', className)}>
+    <Panel className={cx('flex flex-col gap-2 !p-4 sm:gap-3', className)}>
       <div className="flex items-center justify-between gap-2">
-        <p className="truncate font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">{label}</p>
+        <p className="truncate text-[13px] font-medium text-parchment/65">{label}</p>
         {Icon && <Icon className="h-4 w-4 shrink-0 text-gold-dim" strokeWidth={1.5} aria-hidden="true" />}
       </div>
-      <p className={cx('font-display text-[1.75rem] leading-none tabular-nums lining-nums sm:text-[2.25rem]', TONE_TEXT[tone])}>{value}</p>
-      {caption && <p className="text-caption text-parchment/50">{caption}</p>}
+      <p className={cx('text-[1.6rem] font-bold leading-none tracking-[-0.02em] tabular-nums sm:text-[2rem]', TONE_TEXT[tone])}>{value}</p>
+      {caption && <div className="text-caption text-parchment/60">{caption}</div>}
     </Panel>
   )
 }
 
 export function EmptyState({ title, body, action, className }: { title: ReactNode; body?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cx('flex flex-col items-center gap-3 rounded-xl border border-dashed border-gold/20 px-6 py-10 text-center', className)}>
+    <div className={cx('flex flex-col items-center gap-3 rounded-xl border border-dashed border-gold/20 px-5 py-8 text-center sm:py-10', className)}>
       <WorkClock size={40} progress={0} className="opacity-40" />
       <p className="text-heading text-parchment/80">{title}</p>
-      {body && <p className="max-w-[44ch] text-body text-parchment/50">{body}</p>}
+      {body && <p className="max-w-[44ch] text-body text-parchment/60">{body}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   )
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cx('rounded-xl border border-gold-dim/10 bg-gold-dim/[0.08]', className)} />
+  return <div aria-hidden="true" className={cx('soft-pulse rounded-xl bg-parchment/[0.06]', className)} />
 }
 
 /** Thin progress bar in token colours (replaces the legacy glow ProgressBar). */
@@ -227,9 +235,9 @@ export function Meter({ value, tone = 'gold', label, className }: { value: numbe
 export function Field({ label, children, hint }: { label: ReactNode; children: ReactNode; hint?: ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">{label}</span>
+      <span className="text-[13px] font-medium text-parchment/70">{label}</span>
       {children}
-      {hint && <span className="text-caption text-parchment/40">{hint}</span>}
+      {hint && <span className="text-caption text-parchment/60">{hint}</span>}
     </label>
   )
 }

@@ -211,7 +211,7 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
   return (
     <Page>
       <div>
-        <Link href="/challenge/applications" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-parchment/55 hover:text-parchment">
+        <Link href="/challenge/applications" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-parchment/65 hover:text-parchment">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> All applications
         </Link>
       </div>
@@ -282,7 +282,7 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
                     className="group flex w-full flex-col gap-2 rounded-lg p-2 text-left hover:bg-gold/[0.05]"
                   >
                     <span className={cx('h-1 rounded-full', reached ? 'bg-gold' : 'bg-gold/15')} />
-                    <span className={cx('text-xs', current ? 'font-semibold text-parchment' : reached ? 'text-parchment/70' : 'text-parchment/40')}>
+                    <span className={cx('text-xs', current ? 'font-semibold text-parchment' : reached ? 'text-parchment/70' : 'text-parchment/65')}>
                       {APPLICATION_STATUSES.find((x) => x.value === s)?.label}
                     </span>
                   </button>
@@ -290,7 +290,7 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
               )
             })}
           </ol>
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gold/10 pt-3 text-caption text-parchment/50">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-gold/10 pt-3 text-caption text-parchment/65">
             <span>Outcome:</span>
             <Button size="sm" variant={app.status === 'rejected' ? 'danger' : 'ghost'} onClick={() => patch({ status: 'rejected' }, 'Marked not successful')}>Not successful</Button>
             <Button size="sm" variant={app.status === 'withdrawn' ? 'secondary' : 'ghost'} onClick={() => patch({ status: 'withdrawn' }, 'Marked withdrawn')}>Withdrawn</Button>
@@ -365,12 +365,12 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
                 <Paperclip className="h-4 w-4 shrink-0 text-gold-dim" aria-hidden="true" />
                 <a href={`/api/applications/${app.id}/files/${f.id}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1">
                   <p className="truncate text-sm text-parchment hover:text-gold">{f.name}</p>
-                  <p className="text-caption text-parchment/40">
+                  <p className="text-caption text-parchment/65">
                     {[f.label, formatBytes(f.size), new Date(f.createdAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })].filter(Boolean).join(' · ')}
                   </p>
                 </a>
                 <a href={`/api/applications/${app.id}/files/${f.id}?download=1`} aria-label={`Download ${f.name}`} title="Download"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-parchment/50 hover:bg-gold/[0.08] hover:text-parchment pointer-fine:h-9 pointer-fine:w-9">
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-parchment/65 hover:bg-gold/[0.08] hover:text-parchment pointer-fine:h-9 pointer-fine:w-9">
                   <Download className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <IconButton icon={Trash2} tone="danger" label={`Delete ${f.name}`} onClick={() => deleteFile(f)} />
@@ -392,19 +392,19 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
               <ReminderPicker value={offsets} onChange={(v) => patch({ reminderOffsets: v }, undefined, { reminderOffsets: v.join(",") })} />
               {upcoming.length > 0 ? (
                 <div className="space-y-1.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">Coming up</p>
+                  <p className="font-medium text-[12px] text-parchment/65">Coming up</p>
                   <ul className="space-y-1">
                     {upcoming.map((r) => (
                       <li key={r.m} className="flex items-center gap-2 text-sm text-parchment/75">
                         <Bell className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                         {new Date(r.at).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
-                        <span className="text-parchment/40">· {REMINDER_CHOICES.find((c) => c.minutes === r.m)?.label}</span>
+                        <span className="text-parchment/65">· {REMINDER_CHOICES.find((c) => c.minutes === r.m)?.label}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
               ) : (
-                <p className="text-caption text-parchment/45">No reminders left before the deadline.</p>
+                <p className="text-caption text-parchment/65">No reminders left before the deadline.</p>
               )}
             </>
           )}
@@ -432,8 +432,8 @@ export default function ApplicationDetailPage({ params }: { params: Promise<{ id
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">{label}</dt>
-      <dd className={cx('mt-1 text-sm', value ? 'text-parchment' : 'text-parchment/30')}>{value || 'Not set'}</dd>
+      <dt className="font-medium text-[12px] text-parchment/65">{label}</dt>
+      <dd className={cx('mt-1 text-sm', value ? 'text-parchment' : 'text-parchment/65')}>{value || 'Not set'}</dd>
     </div>
   )
 }
@@ -441,8 +441,8 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
 function Prose({ label, text, empty }: { label: string; text: string | null; empty: string }) {
   return (
     <div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">{label}</p>
-      <p className={cx('mt-1 whitespace-pre-wrap text-body', text ? 'text-parchment/85' : 'text-parchment/35')}>{text || empty}</p>
+      <p className="font-medium text-[12px] text-parchment/65">{label}</p>
+      <p className={cx('mt-1 whitespace-pre-wrap text-body', text ? 'text-parchment/85' : 'text-parchment/65')}>{text || empty}</p>
     </div>
   )
 }
@@ -525,7 +525,7 @@ function ContactsEditor({ contacts, onSave }: { contacts: Contact[]; onSave: (c:
               <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-gold-dim" aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="text-sm text-parchment">{p.name}</p>
-                {p.role && <p className="text-caption text-parchment/50">{p.role}</p>}
+                {p.role && <p className="text-caption text-parchment/65">{p.role}</p>}
                 {p.email && <a href={`mailto:${p.email}`} className="flex items-center gap-1.5 truncate text-caption text-gold hover:underline"><Mail className="h-3 w-3" aria-hidden="true" />{p.email}</a>}
                 {p.phone && <a href={`tel:${p.phone}`} className="flex items-center gap-1.5 text-caption text-gold hover:underline"><Phone className="h-3 w-3" aria-hidden="true" />{p.phone}</a>}
               </div>

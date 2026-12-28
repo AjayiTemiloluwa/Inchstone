@@ -114,7 +114,7 @@ export default function FinancePage() {
 
         <Panel className="mt-3 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/55">Monthly savings goal</p>
+            <p className="font-medium text-[12px] text-parchment/65">Monthly savings goal</p>
             <Button size="sm" variant="ghost" className="text-gold" onClick={() => { setEditGoal(!editGoal); setGoalInput(goal ? String(goal) : '') }}>{editGoal ? 'Cancel' : goal > 0 ? 'Edit' : 'Set'}</Button>
           </div>
           {editGoal ? (
@@ -125,11 +125,11 @@ export default function FinancePage() {
           ) : goal > 0 ? (
             <div className="space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="font-mono text-heading tabular-nums text-parchment">{naira(Math.max(data.net, 0))} <span className="text-mono text-parchment/55">/ {naira(goal)}</span></p>
+                <p className="font-mono text-heading tabular-nums text-parchment">{naira(Math.max(data.net, 0))} <span className="text-mono text-parchment/65">/ {naira(goal)}</span></p>
                 {data.net >= goal && <Badge tone="moss">Goal reached</Badge>}
               </div>
               <Meter value={Math.min(100, (Math.max(data.net, 0) / goal) * 100)} tone={data.net >= goal ? 'moss' : 'gold'} label="Savings goal progress" />
-              <p className="text-caption text-parchment/55">Saved this month = income minus expenses.</p>
+              <p className="text-caption text-parchment/65">Saved this month = income minus expenses.</p>
             </div>
           ) : (
             <p className="text-caption text-parchment/60">Tap Set to add a monthly target.</p>

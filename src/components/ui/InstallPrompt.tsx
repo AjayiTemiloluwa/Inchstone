@@ -92,7 +92,7 @@ export function InstallPrompt() {
                 </div>
                 <button
                     onClick={handleDismiss}
-                    className="flex-shrink-0 p-2 -m-1 text-parchment/50 hover:text-parchment transition-colors"
+                    className="flex-shrink-0 p-2 -m-1 text-parchment/65 hover:text-parchment transition-colors"
                     aria-label="Dismiss install prompt"
                 >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

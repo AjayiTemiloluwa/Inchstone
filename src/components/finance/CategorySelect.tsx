@@ -125,14 +125,14 @@ export function CategorySelect({
                     inputClass,
                     'flex items-center gap-2 pr-2.5 text-left transition-colors',
                     open ? 'border-gold/50' : 'hover:border-gold/35',
-                    !value && 'text-parchment/40',
+                    !value && 'text-parchment/65',
                 )}
             >
                 <span className="min-w-0 flex-1 truncate">
                     {selected ? selected.label : placeholder}
                 </span>
                 <ChevronDown
-                    className={cx('h-4 w-4 shrink-0 text-parchment/40 transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')}
+                    className={cx('h-4 w-4 shrink-0 text-parchment/65 transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-180')}
                     strokeWidth={1.75}
                     aria-hidden="true"
                 />
@@ -147,7 +147,7 @@ export function CategorySelect({
                     {othersMode ? (
                         /* ── Others: type your own, saved for next time ── */
                         <div className="p-2.5">
-                            <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">
+                            <p className="mb-2 font-medium text-[12px] text-parchment/65">
                                 Your own category
                             </p>
                             <div className="flex gap-1.5">
@@ -171,14 +171,14 @@ export function CategorySelect({
                                 </Button>
                                 <IconButton icon={X} label="Cancel" onClick={() => { setOthersMode(false); setDraft('') }} className="pointer-fine:h-11 pointer-fine:w-11" />
                             </div>
-                            <p className="mt-2 text-caption text-parchment/45">
+                            <p className="mt-2 text-caption text-parchment/65">
                                 Saved to this dropdown, so it&apos;s here next time.
                             </p>
                         </div>
                     ) : (
                         <div className="max-h-[min(16rem,50dvh)] overflow-y-auto" data-lenis-prevent>
                             {builtIns.length === 0 && customs.length === 0 && (
-                                <p className="px-3.5 py-4 text-body text-parchment/45">
+                                <p className="px-3.5 py-4 text-body text-parchment/65">
                                     Nothing here yet — add your own below.
                                 </p>
                             )}
@@ -203,7 +203,7 @@ export function CategorySelect({
 
                             {customs.length > 0 && (
                                 <>
-                                    <p className="border-t border-gold/10 px-3.5 pb-1 pt-2.5 font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">
+                                    <p className="border-t border-gold/10 px-3.5 pb-1 pt-2.5 font-medium text-[12px] text-parchment/65">
                                         Your categories
                                     </p>
                                     {customs.map(o => (
@@ -238,10 +238,10 @@ export function CategorySelect({
                                     <Pencil className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                    Others… <span className="font-normal text-parchment/45">type anything</span>
+                                    Others… <span className="font-normal text-parchment/65">type anything</span>
                                 </span>
                                 {value && !selected && (
-                                    <span className="max-w-[45%] truncate font-mono text-[10px] text-parchment/45">
+                                    <span className="max-w-[45%] truncate font-mono text-[12px] text-parchment/65">
                                         {value}
                                     </span>
                                 )}

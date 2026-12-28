@@ -20,7 +20,7 @@ export const STATUS_FILL: Record<GoalStatus, string> = {
 }
 
 export const STATUS_TEXT: Record<GoalStatus, string> = {
-  not_started: 'text-parchment/40',
+  not_started: 'text-parchment/65',
   in_progress: 'text-gold',
   at_risk: 'text-ember',
   achieved: 'text-moss',
@@ -37,7 +37,7 @@ export function StatusBadge({ status, className = '' }: { status: string; classN
 
 export function DraftBadge({ className = '' }: { className?: string }) {
   return (
-    <Badge className={`shrink-0 whitespace-nowrap border-dashed text-parchment/45 ${className}`}>
+    <Badge className={`shrink-0 whitespace-nowrap border-dashed text-parchment/65 ${className}`}>
       Incomplete
     </Badge>
   )
@@ -49,7 +49,7 @@ export function LinkedItemBadge({ title, progress, className = '' }: { title: st
   return (
     <span
       title={`Rolls up from yearly tracker: ${title}`}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-gold-dim/40 px-2 py-0.5 text-[11px] text-gold ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-gold-dim/40 px-2 py-0.5 text-[12px] text-gold ${className}`}
     >
       <Link2 className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       {short} · <span className="font-mono tabular-nums">{Math.round(progress)}%</span>

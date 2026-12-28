@@ -26,7 +26,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   danger: 'border border-ember/50 text-ember hover:bg-ember/10',
 }
 const SIZE: Record<ButtonSize, string> = {
-  sm: 'min-h-9 px-3 text-xs',
+  sm: 'min-h-11 px-3 text-sm pointer-fine:min-h-9 pointer-fine:text-xs',
   md: 'min-h-11 px-4 text-sm',
 }
 
@@ -34,7 +34,7 @@ export function buttonClass(variant: ButtonVariant = 'secondary', size: ButtonSi
   return cx(
     'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-150',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40',
-    'disabled:cursor-not-allowed disabled:opacity-25',
+    'disabled:cursor-not-allowed disabled:opacity-40',
     VARIANT[variant],
     SIZE[size],
     className,
@@ -77,8 +77,8 @@ export const IconButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTM
         title={label}
         className={cx(
           'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors pointer-fine:h-9 pointer-fine:w-9',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 disabled:cursor-not-allowed disabled:opacity-25',
-          tone === 'danger' ? 'text-parchment/50 hover:bg-ember/10 hover:text-ember' : 'text-parchment/50 hover:bg-gold/[0.08] hover:text-parchment',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 disabled:cursor-not-allowed disabled:opacity-40',
+          tone === 'danger' ? 'text-parchment/60 hover:bg-ember/10 hover:text-ember' : 'text-parchment/60 hover:bg-gold/[0.08] hover:text-parchment',
           className,
         )}
         {...rest}
@@ -164,7 +164,7 @@ const BADGE: Record<Tone, string> = {
 
 export function Badge({ children, tone = 'neutral', className }: { children: ReactNode; tone?: Tone; className?: string }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] tabular-nums', BADGE[tone], className)}>
+    <span className={cx('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-medium text-[12px] tabular-nums', BADGE[tone], className)}>
       {children}
     </span>
   )
@@ -172,4 +172,4 @@ export function Badge({ children, tone = 'neutral', className }: { children: Rea
 
 /** Shared text-input look so every form field matches. */
 export const inputClass =
-  'min-h-11 w-full rounded-lg border border-gold/20 bg-ink/40 px-3 text-sm text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'
+  'min-h-11 w-full rounded-lg border border-gold/20 bg-ink/40 px-3 text-sm text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'

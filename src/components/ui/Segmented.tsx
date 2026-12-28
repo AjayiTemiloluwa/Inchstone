@@ -31,7 +31,7 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`inline-flex max-w-full items-center gap-1 overflow-x-auto ${className}`}
+      className={`strip max-w-full items-center gap-1 ${className}`}
     >
       {options.map((opt) => {
         const active = opt.value === value
@@ -43,14 +43,14 @@ export function Segmented<T extends string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={[
-              'relative -mb-px flex min-h-11 items-center px-3 text-sm transition-colors',
+              'relative flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 text-sm transition-colors',
               mono ? 'font-mono' : 'font-medium',
-              active ? 'text-parchment' : 'text-parchment/45 hover:text-parchment/75',
+              active ? 'text-parchment' : 'text-parchment/60 hover:text-parchment',
             ].join(' ')}
           >
             {opt.label}
             {active && (
-              <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 bg-gold" />
+              <span aria-hidden className="absolute inset-x-2 bottom-0.5 h-0.5 bg-gold" />
             )}
           </button>
         )

@@ -8,6 +8,7 @@ import { RouteProgress } from "@/components/ui/RouteProgress";
 import { CommandPalette } from "@/components/ui/CommandPalette";
 import { TouchHint } from "@/components/ui/TouchHint";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { QuickAdd } from "@/components/ui/QuickAdd";
 import { AlarmRinger } from "@/components/ui/AlarmRinger";
 import { DeedCountdown } from "@/components/ui/DeedCountdown";
 import { ApplicationRinger } from "@/components/applications/ApplicationRinger";
@@ -33,6 +34,7 @@ export default function AppLayout({
         <DeedCountdown />
         <ApplicationRinger />
         <Assistant />
+        <QuickAdd />
         <MotionFx />
         <TickFx />
         <Welcome />

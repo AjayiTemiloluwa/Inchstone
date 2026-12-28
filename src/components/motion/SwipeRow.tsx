@@ -89,7 +89,7 @@ export function SwipeRow({
         </span>
       </div>
       <div ref={right} className="swipe-under justify-end bg-white/5 pr-5 opacity-0" aria-hidden="true">
-        <span className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-parchment/70">
+        <span className="flex items-center gap-2 font-medium text-[12px] text-parchment/70">
           Details <PanelRightOpen className="h-4 w-4" />
         </span>
       </div>

@@ -215,18 +215,18 @@ export function GanttChart({
       {/* Legend */}
       <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
         {LEGEND.map(({ key, label }) => (
-          <span key={key} className="inline-flex items-center gap-1.5 font-mono text-[11px] text-parchment/55">
+          <span key={key} className="inline-flex items-center gap-1.5 font-mono text-[12px] text-parchment/65">
             <span aria-hidden className={cx('inline-block h-2.5 w-2.5 rounded-sm', STATUS_FILL[key])} />
             {label}
           </span>
         ))}
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-ember">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-ember">
           <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-sm border border-ember" /> Overdue
         </span>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-parchment/55">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-parchment/65">
           <span aria-hidden className="inline-block h-2 w-2 rotate-45 bg-gold-dim" /> Milestone
         </span>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-parchment/55">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[12px] text-parchment/65">
           <span aria-hidden className="inline-block h-3 w-px bg-gold-glow" /> Today
         </span>
       </div>
@@ -246,7 +246,7 @@ export function GanttChart({
             className="sticky left-0 z-20 w-[132px] shrink-0 border-r border-gold/15 bg-surface-solid sm:w-[200px]"
           >
             <div className="sticky top-0 z-30 flex items-end border-b border-gold/15 bg-surface-solid px-3 pb-1.5" style={{ height: HEADER_H }}>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-parchment/40">Goals</span>
+              <span className="font-medium text-[12px] text-parchment/65">Goals</span>
             </div>
             {rows.map((r, i) => (
               <div
@@ -258,15 +258,15 @@ export function GanttChart({
               >
                 {r.kind === 'section' ? (
                   <>
-                    <span className="truncate font-mono text-[11px] uppercase tracking-[0.2em] text-gold">{r.label}</span>
-                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-parchment/45">{r.sub}</span>
+                    <span className="truncate font-medium text-[12px] text-gold">{r.label}</span>
+                    <span className="shrink-0 font-mono text-[12px] tabular-nums text-parchment/65">{r.sub}</span>
                   </>
                 ) : (
                   <button
                     type="button"
                     onClick={() => r.goal && onSelectGoal?.(r.goal.id)}
                     className={`h-full w-full truncate text-left text-xs transition-colors hover:text-gold focus-visible:text-gold sm:text-[13px] ${
-                      r.goal?.isDraft ? 'italic text-parchment/55' : 'text-parchment/80'
+                      r.goal?.isDraft ? 'italic text-parchment/65' : 'text-parchment/80'
                     }`}
                   >
                     {(r.goal?.overallGoal ?? '').trim().slice(0, 42) || 'Untitled draft'}
@@ -284,7 +284,7 @@ export function GanttChart({
                 {topTicks.map((t, i) => (
                   <span
                     key={i}
-                    className={`absolute top-0 flex h-full items-center whitespace-nowrap border-l pl-1.5 font-mono text-[11px] ${
+                    className={`absolute top-0 flex h-full items-center whitespace-nowrap border-l pl-1.5 font-mono text-[12px] ${
                       t.major ? 'border-gold/40 text-gold' : 'border-gold/10 text-parchment/60'
                     }`}
                     style={{ left: t.x }}
@@ -297,7 +297,7 @@ export function GanttChart({
                 {subTicks.map((t, i) => (
                   <span
                     key={i}
-                    className="absolute top-0 flex h-full items-center whitespace-nowrap border-l border-parchment/10 pl-1 font-mono text-[10px] text-parchment/45"
+                    className="absolute top-0 flex h-full items-center whitespace-nowrap border-l border-parchment/10 pl-1 font-mono text-[12px] text-parchment/65"
                     style={{ left: t.x }}
                   >
                     {t.label}

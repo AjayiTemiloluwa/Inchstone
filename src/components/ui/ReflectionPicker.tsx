@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
+import { useToast } from '@/components/ui/ToastProvider'
 
 export interface SavedReflection {
   id: string
@@ -53,6 +54,8 @@ export function ReflectionPicker({
   const loading = loadedKey !== periodId
   const [creating, setCreating] = useState(false)
   const [newContent, setNewContent] = useState('')
+  const [saving, setSaving] = useState(false)
+  const { showToast } = useToast()
 
   // Reload after a failed delete (resolves to the list, or null on failure)
   const refetch = useCallback(
@@ -78,8 +81,9 @@ export function ReflectionPicker({
 
   const handleSaveNew = async () => {
     const content = newContent.trim()
-    if (!content || !itemId) return
-    setCreating(true)
+    if (!content || saving) return
+    if (!itemId) { showToast('Could not save that reflection', 'error'); return }
+    setSaving(true)
     try {
       const res = await fetch('/api/reflections', {
         method: 'POST',
@@ -94,6 +98,7 @@ export function ReflectionPicker({
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
         console.error('Failed to save reflection template:', data.error)
+        showToast('Could not save that reflection', 'error')
         return
       }
       const data = await res.json()
@@ -103,7 +108,9 @@ export function ReflectionPicker({
       onSaved?.(data.reflection)
     } catch (e) {
       console.error('Failed to save reflection template', e)
-      setCreating(false)
+      showToast('Could not save that reflection', 'error')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -112,26 +119,28 @@ export function ReflectionPicker({
     try {
       const res = await fetch(`/api/reflections/${id}`, { method: 'DELETE' })
       if (!res.ok) {
+        showToast('Could not delete that reflection', 'error')
         await refetch()
       }
     } catch {
+      showToast('Could not delete that reflection', 'error')
       await refetch()
     }
   }
 
   if (loading) {
     return (
-      <div className={`flex items-center gap-2 text-[10px] text-ink/40 ${className}`}>
-        <span className="text-ink/20 animate-pulse">●</span>
-        <span className="text-ink/35">Loading saved reflections…</span>
+      <div className={`flex items-center gap-2 text-[12px] text-parchment/60 ${className}`}>
+        <span className="text-parchment/60 animate-pulse">●</span>
+        <span className="text-parchment/60">Loading saved reflections…</span>
       </div>
     )
   }
 
   return (
     <div className={`space-y-2 ${className}`}>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-ink/40">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="text-sm font-semibold text-parchment/75">
           Saved reflections
         </span>
         {creating ? (
@@ -139,8 +148,10 @@ export function ReflectionPicker({
             <textarea
               value={newContent}
               onChange={e => setNewContent(e.target.value)}
-              placeholder="New reflection template…"
-              className="w-full min-w-0 sm:w-48 h-9 bg-black/20 border border-white/10 rounded-lg p-2 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-gold/30 resize-none"
+              autoFocus
+              aria-label="New reflection"
+              placeholder="Something to reuse…"
+              className="w-full min-w-0 sm:w-64 h-11 bg-parchment/[0.05] border border-parchment/15 rounded-lg px-3 py-2.5 text-base sm:text-sm text-parchment placeholder:text-parchment/50 focus:outline-none focus:ring-2 focus:ring-gold/30 resize-none"
               onKeyDown={e => {
                 if (e.key === 'Escape') {
                   e.stopPropagation()
@@ -156,8 +167,8 @@ export function ReflectionPicker({
             />
             <button
               onClick={handleSaveNew}
-              disabled={!newContent.trim()}
-              className="px-2 py-1.5 text-[10px] font-medium bg-gold/10 text-gold rounded border border-gold/30 hover:bg-gold/20 disabled:opacity-50 disabled:cursor-not-allowed transition"
+              disabled={!newContent.trim() || saving}
+              className="min-h-11 px-3 text-sm font-semibold bg-gold/10 text-gold rounded-lg border border-gold/30 hover:bg-gold/20 disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
               Save
             </button>
@@ -165,28 +176,27 @@ export function ReflectionPicker({
         ) : (
           <button
             onClick={() => setCreating(true)}
-            className="text-[10px] font-medium text-gold hover:text-gold/80 transition underline offset-dotted"
+            className="-mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-gold hover:bg-gold/10"
           >
-            <Plus className="w-3 h-3 shrink-0" /> Add new
+            <Plus className="w-4 h-4 shrink-0" /> Add new
           </button>
         )}
       </div>
 
       {reflections.length === 0 && !creating && (
-        <p className="text-[10px] text-ink/40 italic">No saved reflections yet. Add one to reuse it later.</p>
+        <p className="text-sm text-parchment/65">None yet. Add one to reuse it later.</p>
       )}
 
       <div className="space-y-1">
         {reflections.map((r) => (
           <div
             key={r.id}
-            onClick={() => handleSelect(r.content)}
-            className="flex items-center justify-between gap-2 p-2 rounded-lg border border-white/5 bg-black/10 hover:bg-white/5 hover:border-gold/30 transition cursor-pointer text-left group"
+            className="flex items-center justify-between gap-1 rounded-lg border border-parchment/10 pr-1 transition hover:border-gold/30"
           >
-            <span className="text-xs text-ink break-words leading-snug flex-1">{r.content}</span>
+            <button type="button" onClick={() => handleSelect(r.content)} className="min-h-11 min-w-0 flex-1 break-words px-3 py-2 text-left text-sm leading-snug text-parchment">{r.content}</button>
             <div className="flex items-center gap-1 shrink-0">
               <span
-                className="text-[9px] font-mono text-ink/30"
+                className="text-[12px] font-mono text-parchment/60"
                 title={new Date(r.updatedAt).toLocaleString()}
               >
                 {new Date(r.updatedAt).toLocaleDateString(undefined, {
@@ -195,12 +205,12 @@ export function ReflectionPicker({
                 })}
               </span>
               <button
-                onClick={(e) => { e.stopPropagation(); void handleDelete(r.id) }}
-                className="p-1.5 opacity-0 group-hover:opacity-100 max-lg:opacity-100 hover:bg-ember/15 rounded transition text-ink/30 hover:text-danger"
-                title="Delete template"
-                aria-label="Delete template"
+                type="button"
+                onClick={() => { void handleDelete(r.id) }}
+                className="grid h-11 w-11 place-items-center rounded-lg text-parchment/60 transition hover:bg-ember/15 hover:text-ember"
+                aria-label="Delete this reflection"
               >
-                <span className="w-3 h-3">✕</span>
+                <X className="h-4 w-4" aria-hidden />
               </button>
             </div>
           </div>

@@ -115,7 +115,7 @@ export function PlanFormModal({ initial, onClose, onSaved }: Props) {
             onChange={e => setStartMonth(e.target.value)}
             className={`${inputClass} ${DATE_SCHEME} min-w-0 flex-1`}
           />
-          <span className="shrink-0 text-caption text-parchment/40">to</span>
+          <span className="shrink-0 text-caption text-parchment/65">to</span>
           <input
             type="month"
             aria-label="End month"

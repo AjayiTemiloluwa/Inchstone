@@ -25,7 +25,7 @@ export function ReflectionPopup({ item, timePeriod, periodKey, withPicker = true
   const { text, change } = useReflectionDraft(item.id, item.reflection)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[110] flex items-end justify-center bg-ink/60 sm:items-center sm:p-4" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label="Reflection" tabIndex={-1} data-lenis-prevent
         className="max-h-[92dvh] w-full overflow-y-auto rounded-t-xl border border-gold/15 bg-surface-solid p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:max-w-md sm:rounded-xl sm:p-6"
         onClick={e => e.stopPropagation()}>
@@ -41,8 +41,8 @@ export function ReflectionPopup({ item, timePeriod, periodKey, withPicker = true
           <ReflectionPicker timePeriod={timePeriod} periodKey={periodKey} itemId={item.id} onSelect={change} className="mb-3" />
         )}
         <textarea value={text} onChange={e => change(e.target.value)} placeholder="Write your reflection..."
-          className="h-32 w-full resize-none rounded-lg border border-gold/20 bg-ink/40 p-3 text-body text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20" />
-        <p className="mt-2 text-caption text-parchment/45">
+          className="h-32 w-full resize-none rounded-lg border border-gold/20 bg-ink/40 p-3 text-body text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20" />
+        <p className="mt-2 text-caption text-parchment/65">
           {withPicker ? 'Auto-saves as you type — pick a saved template above to quick-fill.' : 'Auto-saves as you type'}
         </p>
       </div>
