@@ -21,7 +21,7 @@ export const DEFAULT_FILTERS: TaskFilters = {
     search: '',
 }
 
-export const DEFAULT_SORT: TaskSort = 'date-asc'
+export const DEFAULT_SORT: TaskSort = 'date-desc'
 
 /** Should a task pass the active filters? Caller handles grouping (frog/habit). */
 export function taskPasses(task: ReportTask, filters: TaskFilters): boolean {

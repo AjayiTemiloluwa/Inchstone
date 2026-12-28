@@ -54,7 +54,7 @@ export function GameModeSwitch({ className = '' }: { className?: string }) {
       aria-checked={on}
       aria-label="XP and levels"
       onClick={() => setGameMode(!on)}
-      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 ${on ? 'border-gold bg-gold' : 'border-parchment/20 bg-parchment/10'} ${className}`}
+      className={`tap relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 ${on ? 'border-gold bg-gold' : 'border-parchment/20 bg-parchment/10'} ${className}`}
     >
       <span
         aria-hidden="true"

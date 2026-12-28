@@ -38,7 +38,7 @@ export function RecentActivity({ refreshKey, onChanged }: { refreshKey: number; 
     showToast('Undone', 'success'); onChanged()
   }
 
-  if (entries === null) return <Panel className="text-caption text-parchment/55">Loading activity…</Panel>
+  if (entries === null) return <Panel className="text-caption text-parchment/65">Loading activity…</Panel>
   if (rows.length === 0) return <EmptyState title="No transactions yet" body="Add your first income so every naira can be given a job." />
 
   return (
@@ -55,7 +55,7 @@ export function RecentActivity({ refreshKey, onChanged }: { refreshKey: number; 
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-parchment">{funding ? (e.description ?? 'Envelope funding') : e.type.startsWith('transfer') ? (e.description ?? 'Transfer') : e.category}</p>
-                  <p className="flex flex-wrap items-center gap-x-2 text-caption text-parchment/55">
+                  <p className="flex flex-wrap items-center gap-x-2 text-caption text-parchment/65">
                     <span>{new Date(e.entryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
                     <span>{e.purse}</span>
                     {e.priority && !funding && <Badge>{e.priority}</Badge>}
@@ -97,7 +97,7 @@ function EditSheet({ entry, onClose, onSaved }: { entry: Entry | null; onClose: 
     if (!r.ok) { setError(r.error ?? 'Could not save.'); return }
     onSaved()
   }
-  const label = 'mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55'
+  const label = 'mb-1 block font-medium text-[12px] text-parchment/65'
   return (
     <FinanceSheet open onClose={onClose} title={`Edit ${entry.type}`}>
       <form onSubmit={save} className="space-y-4">

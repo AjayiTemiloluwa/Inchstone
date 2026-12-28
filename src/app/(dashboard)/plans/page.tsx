@@ -32,15 +32,15 @@ function PlanRow({ plan, onOpen }: { plan: PlanSummary; onOpen: () => void }) {
             aria-hidden="true"
           />
         </div>
-        <p className="font-mono text-[11px] tabular-nums text-parchment/50">
+        <p className="font-mono text-[12px] tabular-nums text-parchment/65">
           {formatMonthRange(plan.startMonth, plan.endMonth)} · <span className="text-gold-dim">{formatSpan(plan.startMonth, plan.endMonth)}</span>
         </p>
       </div>
       {plan.anchorNote && (
-        <p className="line-clamp-2 text-body italic text-parchment/55">“{plan.anchorNote}”</p>
+        <p className="line-clamp-2 text-body italic text-parchment/65">“{plan.anchorNote}”</p>
       )}
       <ProgressSegments statuses={activeStatuses} className="mt-auto" />
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gold/10 pt-3 font-mono text-[10px] uppercase tracking-[0.14em] text-parchment/45">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gold/10 pt-3 font-medium text-[12px] text-parchment/65">
         <span>{CADENCE_LABELS[plan.reviewCadence] ?? plan.reviewCadence} reviews</span>
         <span className="tabular-nums">
           {lastReviewed ? `Last reviewed ${format(new Date(lastReviewed), 'MMM yyyy')}` : 'Never reviewed'}
@@ -68,8 +68,8 @@ export default function PlansPage() {
   return (
     <Page width="wide">
       <PageHeader
-        eyebrow="Long-Term"
-        title="Long-Term Plans"
+        eyebrow="Goals"
+        title="Long-term plans"
         description="Sketch the decade ahead, or just next quarter. Each plan holds sections, goals and the reviews that keep them honest."
         meta={hasPlans ? `${plans.length} ${plans.length === 1 ? 'plan' : 'plans'}` : undefined}
         actions={

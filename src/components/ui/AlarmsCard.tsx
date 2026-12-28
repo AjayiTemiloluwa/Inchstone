@@ -95,10 +95,11 @@ export function AlarmsCard() {
           onChange={e => setTitle(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && create()}
           placeholder="Alarm name (e.g. Morning prayer)…"
-          className="flex-1 px-3.5 py-2.5 text-sm bg-black/25 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-parchment/30 min-h-[44px]"
+          className="flex-1 px-3.5 py-2.5 text-sm bg-black/25 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-parchment/50 min-h-[44px]"
         />
         <input
           type="time"
+          aria-label="Alarm time"
           value={time}
           onChange={e => setTime(e.target.value)}
           className="px-3 py-2.5 text-sm bg-black/25 border border-white/10 rounded-xl text-parchment focus:outline-none focus:ring-2 focus:ring-gold/30 min-h-[44px]"
@@ -113,15 +114,18 @@ export function AlarmsCard() {
       </div>
 
       {/* Day picker */}
-      <div className="flex gap-1.5">
+      <div className="flex justify-between gap-1 sm:justify-start sm:gap-1.5" role="group" aria-label="Days it rings">
         {DAY_LABELS.map((d, i) => {
           const on = days.includes(i)
           return (
             <button
               key={i}
+              type="button"
+              aria-pressed={on}
+              aria-label={['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i]}
               onClick={() => setDays(on ? days.filter(x => x !== i) : [...days, i])}
-              className={`h-9 w-9 rounded-full text-xs font-bold transition active:opacity-70 ${
-                on ? 'bg-gold text-ink' : 'bg-gold/[0.05] text-parchment/40 border border-gold/15'
+              className={`h-11 w-11 max-w-[13%] rounded-full text-sm font-bold transition active:opacity-70 ${
+                on ? 'bg-gold text-ink' : 'bg-gold/[0.05] text-parchment/65 border border-gold/15'
               }`}
             >
               {d}
@@ -132,7 +136,7 @@ export function AlarmsCard() {
 
       {/* List */}
       {alarms.length === 0 ? (
-        <p className="text-sm text-parchment/40 italic flex items-center gap-2 pt-1">
+        <p className="text-sm text-parchment/65 italic flex items-center gap-2 pt-1">
           <AlarmClock className="h-4 w-4" /> No alarms yet — add one above.
         </p>
       ) : (
@@ -142,7 +146,7 @@ export function AlarmsCard() {
               <span className="font-display text-2xl tabular-nums text-parchment w-[72px]">{a.time}</span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-parchment truncate">{a.title}</p>
-                <p className="text-[11px] text-parchment/40 font-mono">
+                <p className="text-[12px] text-parchment/65 font-mono">
                   {a.days.split(',').length === 7
                     ? 'Every day'
                     : [...daySet(a)].sort().map(i => DAY_LABELS[i]).join(' ')}
@@ -151,7 +155,7 @@ export function AlarmsCard() {
               </div>
               <button
                 onClick={() => toggle(a)}
-                className={`relative h-6 w-11 rounded-full transition ${a.enabled ? 'bg-gold' : 'bg-parchment/15'}`}
+                className={`tap relative h-6 w-11 rounded-full transition ${a.enabled ? 'bg-gold' : 'bg-parchment/15'}`}
                 aria-label={a.enabled ? 'Disable alarm' : 'Enable alarm'}
               >
                 <span
@@ -162,7 +166,7 @@ export function AlarmsCard() {
               </button>
               <button
                 onClick={() => remove(a.id)}
-                className="p-2 text-parchment/40 hover:text-ember transition"
+                className="grid h-11 w-11 place-items-center text-parchment/65 hover:text-ember transition"
                 aria-label="Delete alarm"
               >
                 <Trash2 className="h-4 w-4" />

@@ -48,7 +48,7 @@ export function PercentField({ value, onCommit, label, className }: PercentField
             else if (e.key === 'ArrowDown') { e.preventDefault(); step(e.shiftKey ? -5 : -1) }
           }}
           className="h-10 w-16 rounded-lg border border-gold/25 bg-ink/40 pl-2 pr-6 text-right font-mono text-sm tabular-nums text-parchment focus:border-gold/60 focus:outline-none focus:ring-2 focus:ring-gold/25 sm:h-9" />
-        <span aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[11px] text-parchment/45">%</span>
+        <span aria-hidden className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[12px] text-parchment/65">%</span>
       </span>
       <button type="button" aria-label={`Increase ${label}`} className={btn} disabled={clamp(value) >= 100} onClick={(e) => step(e.shiftKey ? 5 : 1)}>
         <Plus className="h-4 w-4" aria-hidden />
@@ -85,9 +85,9 @@ export function Slider({ label, value, accent, onChange }: SliderProps) {
 
   return (
     <div className="min-w-0 flex-1" onClick={(e) => e.stopPropagation()}>
-      <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55 sm:hidden">{label}</span>
+      <span className="mb-1.5 block font-medium text-[12px] text-parchment/65 sm:hidden">{label}</span>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
-        <span title={label} className="hidden w-24 shrink-0 truncate font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55 sm:block">{label}</span>
+        <span title={label} className="hidden w-24 shrink-0 truncate font-medium text-[12px] text-parchment/65 sm:block">{label}</span>
         <input type="range" min="0" max="100" step={1} value={shown} aria-label={label}
           onChange={(e) => { dragging.current = true; setDrag(parseFloat(e.target.value) || 0) }}
           onPointerUp={finish} onTouchEnd={finish} onKeyUp={finish} onBlur={finish}

@@ -115,14 +115,14 @@ export function ApplicationRinger() {
         <div className={urgent ? '' : 'flex items-start gap-3'}>
           <CalendarClock className={urgent ? 'mx-auto h-10 w-10 animate-bounce text-gold' : 'mt-0.5 h-5 w-5 shrink-0 text-gold'} aria-hidden="true" />
           <div className={urgent ? 'mt-4' : 'min-w-0 flex-1'}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-parchment/45">Application deadline</p>
+            <p className="font-medium text-[12px] text-parchment/65">Application deadline</p>
             <p id="app-ring-title" className={urgent ? 'mt-2 font-display text-2xl leading-snug text-parchment' : 'mt-1 text-sm font-semibold text-parchment'}>
               {due.title}
             </p>
             <p className={urgent ? 'mt-2 text-parchment/75' : 'text-caption text-parchment/60'}>
               {due.organization ? `${due.organization} · ` : ''}{due.message.replace(/^is /, '')}
             </p>
-            <p className="mt-1 font-mono text-xs text-parchment/45">
+            <p className="mt-1 font-mono text-xs text-parchment/65">
               {deadline.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
             </p>
           </div>

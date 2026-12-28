@@ -31,10 +31,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
     const showToast = useCallback((message: string, type: ToastType = 'info') => {
         const id = Math.random().toString(36).substring(2, 9)
-        setToasts(prev => [...prev, { id, message, type }])
+        setToasts(prev => [...prev.filter(t => t.message !== message).slice(-2), { id, message, type }])
         setTimeout(() => {
             setToasts(prev => prev.filter(t => t.id !== id))
-        }, 3000)
+        }, type === 'error' ? 6000 : 3000)
     }, [])
 
     const confirm = useCallback((message: string): Promise<boolean> => {
@@ -64,11 +64,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {children}
 
             {/* Toasts overlay */}
-            <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-4 sm:right-6 left-4 sm:left-auto z-[100] items-end flex flex-col space-y-3 pointer-events-none">
+            <div role="status" aria-live="polite" className="fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-[130] flex flex-col items-center gap-2 pointer-events-none lg:inset-x-auto lg:right-6 lg:bottom-6 lg:items-end">
                 {toasts.map(t => (
-                    <div key={t.id} className={`pointer-events-auto flex items-center justify-between p-4 min-w-[250px] rounded-[8px] border border-l-4 bg-dialog/95 shadow-[0_12px_36px_rgb(var(--shadow-rgb)/0.28)] backdrop-blur-xl animate-slideUp ${t.type === 'error' ? 'border-ember/40 border-l-ember text-danger' : t.type === 'success' ? 'border-moss/40 border-l-moss text-good' : 'border-gold/25 border-l-gold text-parchment'}`}>
-                        <span className="text-sm font-bold">{t.message}</span>
-                        <button onClick={() => setToasts(prev => prev.filter(toast => toast.id !== t.id))} className="ml-4 opacity-50 hover:opacity-100 transition-opacity">
+                    <div key={t.id} className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border bg-dialog py-1.5 pl-4 pr-1.5 text-parchment shadow-[0_12px_36px_rgb(var(--shadow-rgb)/0.28)] animate-slideUp lg:w-auto lg:min-w-[280px] ${t.type === 'error' ? 'border-ember/40' : 'border-parchment/10'}`}>
+                        <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${t.type === 'error' ? 'bg-ember' : t.type === 'success' ? 'bg-moss' : 'bg-parchment/40'}`} />
+                        <span className="min-w-0 flex-1 text-sm font-medium">{t.message}</span>
+                        <button type="button" aria-label="Dismiss" onClick={() => setToasts(prev => prev.filter(toast => toast.id !== t.id))} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-parchment/60 transition-colors hover:text-parchment pointer-fine:h-9 pointer-fine:w-9">
                             <X className="w-4 h-4" />
                         </button>
                     </div>
@@ -77,13 +78,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
             {/* Confirm Modal */}
             {confirmState && (
-                <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn" onClick={dismissConfirm}>
-                    <div ref={confirmRef} role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message" tabIndex={-1} onClick={e => e.stopPropagation()} className="glass bg-surface-solid shadow-2xl w-full max-w-sm sm:mx-4 rounded-t-2xl sm:rounded-[8px] border border-white/10 p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 max-h-[92dvh] overflow-y-auto animate-slideUp" data-lenis-prevent>
-                        <h3 id="confirm-title" className="text-xl font-display font-bold text-ink mb-2">Are you sure?</h3>
-                        <p id="confirm-message" className="text-sm text-ink/70 mb-6">{confirmState.message}</p>
-                        <div className="flex justify-end space-x-3">
-                            <button ref={cancelRef} onClick={() => handleConfirmClose(false)} className="min-h-10 px-4 py-2 text-sm font-bold text-ink/70 border border-white/15 hover:text-ink hover:bg-white/5 rounded-xl transition-all">Cancel</button>
-                            <button onClick={() => handleConfirmClose(true)} className="min-h-10 px-4 py-2 bg-gold text-ink text-sm font-bold rounded-xl hover:bg-gold-glow transition-all  ">Confirm</button>
+                <div className="fixed inset-0 z-[125] flex items-end sm:items-center justify-center bg-black/60 animate-fadeIn" onClick={dismissConfirm}>
+                    <div ref={confirmRef} role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message" tabIndex={-1} onClick={e => e.stopPropagation()} className="sheet-in w-full max-w-md rounded-t-3xl border border-parchment/10 bg-dialog p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-parchment shadow-2xl outline-none sm:mx-4 sm:max-w-sm sm:rounded-2xl sm:pb-6" data-lenis-prevent>
+                        <h3 id="confirm-title" className="mb-2 text-lg font-bold">Are you sure?</h3>
+                        <p id="confirm-message" className="mb-6 text-body text-parchment/70">{confirmState.message}</p>
+                        <div className="grid grid-cols-2 gap-3">
+                            <button ref={cancelRef} onClick={() => handleConfirmClose(false)} className="min-h-11 rounded-xl border border-parchment/15 px-4 text-sm font-semibold text-parchment transition-colors hover:bg-parchment/[0.05]">Cancel</button>
+                            <button onClick={() => handleConfirmClose(true)} className="min-h-11 rounded-xl bg-gold px-4 text-sm font-semibold text-ink transition-colors hover:bg-gold-glow">Confirm</button>
                         </div>
                     </div>
                 </div>

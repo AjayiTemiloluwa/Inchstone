@@ -24,14 +24,14 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
 
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
-      <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.16em] text-parchment/45">
+      <ol className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 font-medium text-[12px] text-parchment/65">
         {collapsible && (
           <li className="flex items-center gap-1.5 sm:hidden">
             <button type="button" onClick={() => setExpanded(true)} aria-label="Show full path"
               className="-mx-1 inline-flex min-h-11 min-w-8 items-center justify-center rounded-md px-1 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
               …
             </button>
-            <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0 text-parchment/25" />
+            <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0 text-parchment/65" />
           </li>
         )}
         {crumbs.map((c, i) => {
@@ -50,7 +50,7 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
                 ) : (
                   <span className="max-w-[16rem] truncate">{c.label}</span>
                 )}
-                {!last && <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0 text-parchment/25" />}
+                {!last && <ChevronRight aria-hidden="true" className="h-3 w-3 shrink-0 text-parchment/65" />}
               </li>
             </Fragment>
           )

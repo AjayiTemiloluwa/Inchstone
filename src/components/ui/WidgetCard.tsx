@@ -136,7 +136,7 @@ export function WidgetCard() {
           </div>
           <div className="flex items-center gap-2">
             <code className="rounded border hairline px-2.5 py-1.5 text-xs text-parchment/80">{host || '…'}</code>
-            <button onClick={() => copy('host', host)} className="rounded-md border hairline p-2 text-parchment hover:border-gold transition-colors" aria-label="Copy server address">
+            <button onClick={() => copy('host', host)} className="grid h-11 w-11 place-items-center rounded-lg border hairline text-parchment hover:border-gold transition-colors" aria-label="Copy server address">
               <Copy className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
@@ -150,10 +150,10 @@ export function WidgetCard() {
             <code className="max-w-[10rem] sm:max-w-[12rem] truncate rounded border hairline px-2.5 py-1.5 text-xs text-parchment/70" aria-label="Widget pairing secret">
               {secret ? (revealed || copied === 'secret' ? secret : '••••••••••••') : '…'}
             </code>
-            <button onClick={() => { copy('secret', secret); setRevealed(true) }} className="rounded-md border hairline p-2 text-parchment hover:border-gold transition-colors" aria-label="Copy pairing secret">
+            <button onClick={() => { copy('secret', secret); setRevealed(true) }} className="grid h-11 w-11 place-items-center rounded-lg border hairline text-parchment hover:border-gold transition-colors" aria-label="Copy pairing secret">
               <Copy className="w-4 h-4" strokeWidth={1.5} />
             </button>
-            <button onClick={rotate} className="rounded-md border hairline p-2 text-parchment hover:border-gold transition-colors" aria-label="Regenerate pairing secret" title="Regenerate (unlinks paired devices)">
+            <button onClick={rotate} className="grid h-11 w-11 place-items-center rounded-lg border hairline text-parchment hover:border-gold transition-colors" aria-label="Regenerate pairing secret" title="Regenerate (unlinks paired devices)">
               <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
@@ -163,7 +163,7 @@ export function WidgetCard() {
         <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${fresh ? 'border-moss/30 text-good' : 'hairline text-parchment/60'}`}>
           <Smartphone className="w-4 h-4 shrink-0" strokeWidth={1.5} />
           {synced
-            ? <span>Phone last synced <b>{synced}</b>{lastSync.agent ? <span className="text-parchment/40"> · {lastSync.agent}</span> : null}</span>
+            ? <span>Phone last synced <b>{synced}</b>{lastSync.agent ? <span className="text-parchment/65"> · {lastSync.agent}</span> : null}</span>
             : <span>No phone has synced yet. Open the app, paste the secret, type the server above, tap <b>Pair &amp; refresh</b>.</span>}
         </div>
       </div>
@@ -176,7 +176,7 @@ export function WidgetCard() {
             onClick={() => save({ ...cfg, [key]: !cfg[key] })}
             aria-pressed={cfg[key]}
             title={cfg[key] ? `${label} pages are shown — tap to hide them` : `${label} pages are hidden — tap to show them`}
-            className={`rounded-full border px-3.5 py-1.5 text-sm transition-colors ${cfg[key] ? 'border-gold/60 bg-gold/10 text-gold' : 'hairline text-parchment/50 line-through'}`}
+            className={`min-h-11 rounded-full border px-4 text-sm transition-colors ${cfg[key] ? 'border-gold/60 bg-gold/10 text-gold' : 'hairline text-parchment/65 line-through'}`}
           >
             {label}
           </button>
@@ -190,7 +190,7 @@ export function WidgetCard() {
           />
           s
         </label>
-        <p className="w-full text-xs text-parchment/40">Android turns pages at most once a minute (longer when the phone sleeps). Tap the widget to turn a page instantly.</p>
+        <p className="w-full text-xs text-parchment/65">Android turns pages at most once a minute (longer when the phone sleeps). Tap the widget to turn a page instantly.</p>
       </div>
 
       {/* Pages designer */}
@@ -200,7 +200,7 @@ export function WidgetCard() {
           const hidden = hiddenBy ? !cfg[hiddenBy] : false
           return (
             <div key={i} className={`flex flex-wrap items-center gap-2 rounded-md border hairline p-2.5 ${hidden ? 'opacity-50' : ''}`}>
-              <span className="text-xs text-parchment/40 w-5 text-center tabular-nums">{i + 1}</span>
+              <span className="text-xs text-parchment/65 w-5 text-center tabular-nums">{i + 1}</span>
               <select
                 value={page.kind}
                 onChange={(e) => updatePage(i, { kind: e.target.value as WidgetPage['kind'] })}
@@ -219,18 +219,18 @@ export function WidgetCard() {
               )}
               <label className="flex items-center gap-1.5 text-xs text-parchment/60">
                 Accent
-                <input type="color" value={page.accent ?? '#B8935A'} onChange={(e) => updatePage(i, { accent: e.target.value })} className="h-7 w-9 cursor-pointer rounded border hairline bg-transparent" aria-label={`Page ${i + 1} accent color`} />
+                <input type="color" value={page.accent ?? '#B8935A'} onChange={(e) => updatePage(i, { accent: e.target.value })} className="h-11 w-11 cursor-pointer rounded border hairline bg-transparent" aria-label={`Page ${i + 1} accent color`} />
               </label>
               <label className="flex items-center gap-1.5 text-xs text-parchment/60">
                 Background
-                <input type="color" value={page.bg ?? '#0A0908'} onChange={(e) => updatePage(i, { bg: e.target.value })} className="h-7 w-9 cursor-pointer rounded border hairline bg-transparent" aria-label={`Page ${i + 1} background color`} />
+                <input type="color" value={page.bg ?? '#0A0908'} onChange={(e) => updatePage(i, { bg: e.target.value })} className="h-11 w-11 cursor-pointer rounded border hairline bg-transparent" aria-label={`Page ${i + 1} background color`} />
               </label>
               <label className="flex items-center gap-1.5 text-xs text-parchment/60">
                 Text
                 <input
                   type="color" value={page.styles?.title?.color ?? '#F3EFE6'}
                   onChange={(e) => updatePage(i, { styles: { ...page.styles, title: { ...page.styles?.title, color: e.target.value } } })}
-                  className="h-7 w-9 cursor-pointer rounded border hairline bg-transparent" aria-label={`Page ${i + 1} text color`}
+                  className="h-11 w-11 cursor-pointer rounded border hairline bg-transparent" aria-label={`Page ${i + 1} text color`}
                 />
               </label>
               <label className="flex items-center gap-1.5 text-xs text-parchment/60">
@@ -246,11 +246,11 @@ export function WidgetCard() {
                   <option value={28}>Huge</option>
                 </select>
               </label>
-              {hidden && <span className="text-xs text-parchment/50">hidden ({hiddenBy === 'showPlan' ? 'Plan' : hiddenBy === 'showAlarms' ? 'Alarms' : 'Partner messages'} is off)</span>}
+              {hidden && <span className="text-xs text-parchment/65">hidden ({hiddenBy === 'showPlan' ? 'Plan' : hiddenBy === 'showAlarms' ? 'Alarms' : 'Partner messages'} is off)</span>}
               <span className="ml-auto flex items-center gap-0.5">
-                <button onClick={() => move(i, -1)} disabled={i === 0} className="rounded p-2 sm:p-1.5 text-parchment/40 hover:text-parchment disabled:opacity-20" aria-label={`Move page ${i + 1} up`}><ArrowUp className="w-4 h-4" strokeWidth={1.5} /></button>
-                <button onClick={() => move(i, 1)} disabled={i === cfg.pages.length - 1} className="rounded p-2 sm:p-1.5 text-parchment/40 hover:text-parchment disabled:opacity-20" aria-label={`Move page ${i + 1} down`}><ArrowDown className="w-4 h-4" strokeWidth={1.5} /></button>
-                <button onClick={() => save({ ...cfg, pages: cfg.pages.filter((_, idx) => idx !== i) })} className="rounded p-2 sm:p-1.5 text-parchment/40 hover:text-ember transition-colors" aria-label={`Remove page ${i + 1}`}>
+                <button onClick={() => move(i, -1)} disabled={i === 0} className="grid h-11 w-10 place-items-center rounded pointer-fine:h-8 pointer-fine:w-8 text-parchment/65 hover:text-parchment disabled:opacity-20" aria-label={`Move page ${i + 1} up`}><ArrowUp className="w-4 h-4" strokeWidth={1.5} /></button>
+                <button onClick={() => move(i, 1)} disabled={i === cfg.pages.length - 1} className="grid h-11 w-10 place-items-center rounded pointer-fine:h-8 pointer-fine:w-8 text-parchment/65 hover:text-parchment disabled:opacity-20" aria-label={`Move page ${i + 1} down`}><ArrowDown className="w-4 h-4" strokeWidth={1.5} /></button>
+                <button onClick={() => save({ ...cfg, pages: cfg.pages.filter((_, idx) => idx !== i) })} className="grid h-11 w-10 place-items-center rounded pointer-fine:h-8 pointer-fine:w-8 text-parchment/65 hover:text-ember transition-colors" aria-label={`Remove page ${i + 1}`}>
                   <Trash2 className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </span>
@@ -260,13 +260,13 @@ export function WidgetCard() {
         {cfg.pages.length < 10 && (
           <button
             onClick={() => save({ ...cfg, pages: [...cfg.pages, { kind: 'note', note: '', accent: '#B8935A' }] })}
-            className="flex items-center gap-2 rounded-md border hairline px-3 py-2 text-sm text-parchment/70 hover:border-gold transition-colors"
+            className="flex min-h-11 items-center gap-2 rounded-lg border hairline px-4 text-sm text-parchment/70 hover:border-gold transition-colors"
           >
             <Plus className="w-4 h-4" strokeWidth={1.5} />
             Add page
           </button>
         )}
-        <p className={`text-xs pt-1 ${status === 'error' ? 'text-ember' : 'text-parchment/45'}`}>
+        <p className={`text-xs pt-1 ${status === 'error' ? 'text-ember' : 'text-parchment/65'}`}>
           {status === 'saving' ? 'Saving…' : status === 'error' ? 'Not saved — check your connection and change something again.' : 'Saved. The widget picks up the design on its next refresh, or when you tap it.'}
         </p>
       </div>

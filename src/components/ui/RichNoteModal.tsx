@@ -159,12 +159,12 @@ export function RichNoteModal({ onClose, onSaved, note, defaultDate }: RichNoteM
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
+        <div className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-ink/60 p-0 sm:p-4">
             <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={note?.id ? 'Edit note' : 'New note'} tabIndex={-1} className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl sm:rounded-[8px] border border-gold-dim/25 bg-surface-solid pb-[env(safe-area-inset-bottom)] sm:pb-0">
                 {/* Header */}
                 <div className="flex shrink-0 items-center justify-between border-b border-gold-dim/20 px-4 py-4 sm:px-6">
                     <h3 className="text-lg font-semibold text-parchment">{note?.id ? 'Edit Note' : 'New Note'}</h3>
-                    <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-md text-parchment/50 transition-colors hover:text-parchment">
+                    <button onClick={onClose} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-md text-parchment/65 transition-colors hover:text-parchment">
                         <X className="h-5 w-5" strokeWidth={1.5} />
                     </button>
                 </div>
@@ -172,7 +172,7 @@ export function RichNoteModal({ onClose, onSaved, note, defaultDate }: RichNoteM
                 {/* Body */}
                 <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6" data-lenis-prevent>
                     <div>
-                        <label className="mb-1.5 block text-xs text-parchment/55">Title</label>
+                        <label className="mb-1.5 block text-xs text-parchment/65">Title</label>
                         <input
                             type="text"
                             value={title}
@@ -184,7 +184,7 @@ export function RichNoteModal({ onClose, onSaved, note, defaultDate }: RichNoteM
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs text-parchment/55">Link to date (optional)</label>
+                        <label className="mb-1.5 block text-xs text-parchment/65">Link to date (optional)</label>
                         <input
                             type="date"
                             value={noteDate}
@@ -194,20 +194,20 @@ export function RichNoteModal({ onClose, onSaved, note, defaultDate }: RichNoteM
                     </div>
 
                     <div>
-                        <label className="mb-1.5 block text-xs text-parchment/55">Content</label>
+                        <label className="mb-1.5 block text-xs text-parchment/65">Content</label>
                         <div className="overflow-hidden rounded-[6px] border border-gold-dim/25 bg-ink">
                             {editor && (
                                 <div className="flex items-center gap-1 border-b border-gold-dim/20 bg-mist px-3 py-2">
-                                    <button onClick={() => editor.chain().focus().toggleBold().run()} className={`flex h-9 min-w-9 items-center justify-center rounded-md transition-colors ${editor.isActive('bold') ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
+                                    <button onClick={() => editor.chain().focus().toggleBold().run()} className={`flex h-11 min-w-11 items-center justify-center rounded-md transition-colors ${editor.isActive('bold') ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
                                         <span className="text-xs font-bold px-1">B</span>
                                     </button>
-                                    <button onClick={() => editor.chain().focus().toggleItalic().run()} className={`flex h-9 min-w-9 items-center justify-center rounded-md transition-colors ${editor.isActive('italic') ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
+                                    <button onClick={() => editor.chain().focus().toggleItalic().run()} className={`flex h-11 min-w-11 items-center justify-center rounded-md transition-colors ${editor.isActive('italic') ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
                                         <span className="px-1 italic text-xs">I</span>
                                     </button>
-                                    <button onClick={() => editor.chain().focus().toggleBulletList().run()} className={`flex h-9 min-w-9 items-center justify-center rounded-md transition-colors ${editor.isActive('bulletList') ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
+                                    <button onClick={() => editor.chain().focus().toggleBulletList().run()} className={`flex h-11 min-w-11 items-center justify-center rounded-md transition-colors ${editor.isActive('bulletList') ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
                                         <span className="px-1 text-xs">• List</span>
                                     </button>
-                                    <button onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`flex h-9 min-w-9 items-center justify-center rounded-md transition-colors ${editor.isActive('heading', { level: 2 }) ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
+                                    <button onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={`flex h-11 min-w-11 items-center justify-center rounded-md transition-colors ${editor.isActive('heading', { level: 2 }) ? 'bg-gold/20 text-gold' : 'text-parchment/70 hover:bg-mist'}`}>
                                         <span className="px-1 text-xs font-bold">H2</span>
                                     </button>
                                 </div>
@@ -221,7 +221,7 @@ export function RichNoteModal({ onClose, onSaved, note, defaultDate }: RichNoteM
                 <div className="flex shrink-0 items-center justify-between border-t border-gold-dim/20 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6">
                     <button onClick={handleDownloadPDF} className="flex items-center gap-2 rounded-md px-4 py-2 text-sm text-parchment/70 transition-colors hover:text-danger">
                         <Download className="w-4 h-4" strokeWidth={1.5} />
-                        <span>Download PDF</span>
+                        <span>PDF</span>
                     </button>
                     <div className="flex gap-3">
                         <button onClick={onClose} className="rounded-md px-5 py-2.5 text-sm text-parchment/70 transition-colors hover:text-parchment">
@@ -229,7 +229,7 @@ export function RichNoteModal({ onClose, onSaved, note, defaultDate }: RichNoteM
                         </button>
                         <button onClick={handleSave} disabled={saving || !title.trim()} className="rounded-md bg-gold px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-gold-glow disabled:opacity-50 flex items-center gap-2">
                             <Save className="w-4 h-4" strokeWidth={1.5} />
-                            <span>{saving ? 'Saving...' : 'Save Note'}</span>
+                            <span>{saving ? 'Saving...' : 'Save note'}</span>
                         </button>
                     </div>
                 </div>

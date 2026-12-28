@@ -150,8 +150,8 @@ export function CompletionDonut({
                 <span className="font-display text-[2.25rem] leading-none text-parchment tabular-nums lining-nums">
                     <CountUp to={pct} />%
                 </span>
-                <span className="mt-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-parchment/45">Weighted completion</span>
-                <span className="mt-1 text-caption text-parchment/50 tabular-nums">
+                <span className="mt-2 text-[12px] font-semibold text-parchment/65">Weighted completion</span>
+                <span className="mt-1 text-caption text-parchment/65 tabular-nums">
                     {Math.round(scored)} / {Math.round(max)} pts
                 </span>
             </div>
@@ -181,7 +181,7 @@ export function BreakdownBars({ rows, color = 'moss' }: {
         return () => { a.revert() }
     }, [key])
     if (!rows.length) {
-        return <p className="text-caption text-parchment/45">No tasks in this range.</p>
+        return <p className="text-caption text-parchment/65">No tasks in this range.</p>
     }
     return (
         <div ref={box} className="space-y-4">
@@ -192,7 +192,7 @@ export function BreakdownBars({ rows, color = 'moss' }: {
                     <div key={r.label}>
                         <div className="mb-1.5 flex items-baseline justify-between gap-2">
                             <span className="truncate text-body text-parchment">{r.label}</span>
-                            <span className="shrink-0 text-caption text-parchment/50 tabular-nums">
+                            <span className="shrink-0 text-caption text-parchment/65 tabular-nums">
                                 {r.completed}/{r.total} · {pct}%
                             </span>
                         </div>

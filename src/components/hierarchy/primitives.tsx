@@ -105,11 +105,11 @@ export function PeriodTile({
     <>
       <div className="flex min-w-0 flex-1 items-center justify-between gap-3 md:flex-none md:items-start">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">{label}</p>
-          {sublabel && <p className="mt-0.5 truncate text-caption text-parchment/50">{sublabel}</p>}
+          <p className="font-medium text-[12px] text-gold">{label}</p>
+          {sublabel && <p className="mt-0.5 truncate text-caption text-parchment/65">{sublabel}</p>}
         </div>
         <Percent value={score} className="text-heading text-parchment md:hidden" />
-        {interactive && <ChevronRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 text-parchment/30 transition-colors group-hover:text-gold md:block" strokeWidth={1.75} />}
+        {interactive && <ChevronRight aria-hidden="true" className="hidden h-4 w-4 shrink-0 text-parchment/65 transition-colors group-hover:text-gold md:block" strokeWidth={1.75} />}
       </div>
       {children}
       <div className="hidden md:block">
@@ -117,7 +117,7 @@ export function PeriodTile({
       </div>
       <div className="w-full space-y-1.5 md:mt-auto">
         <Meter value={score} />
-        {caption && <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-parchment/45">{caption}</p>}
+        {caption && <p className="font-medium text-[12px] text-parchment/65">{caption}</p>}
       </div>
     </>
   )
@@ -152,10 +152,10 @@ export function ScoreInstrument({ score, label, caption, size = 88, children }: 
     <div className="flex min-w-0 items-center gap-5 sm:gap-6">
       <WorkClock size={size} progress={clamp(score)} className="shrink-0" />
       <div className="min-w-0 flex-1 space-y-2">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">{label}</p>
+        <p className="font-medium text-[12px] text-parchment/65">{label}</p>
         <div className="flex items-baseline gap-3">
           {children ?? <Percent value={score} className="font-display text-[2.25rem] leading-none text-parchment" />}
-          {caption && <span className="text-caption text-parchment/50">{caption}</span>}
+          {caption && <span className="text-caption text-parchment/65">{caption}</span>}
         </div>
         <Meter value={score} />
       </div>
@@ -172,7 +172,7 @@ export function LockToggle({ locked, onToggle }: { locked: boolean; onToggle: ()
       className={cx(
         'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors pointer-fine:h-9 pointer-fine:w-9',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 hover:bg-gold/[0.08]',
-        locked ? 'text-gold' : 'text-parchment/35 hover:text-parchment',
+        locked ? 'text-gold' : 'text-parchment/65 hover:text-parchment',
       )}>
       <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
     </button>

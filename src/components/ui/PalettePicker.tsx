@@ -65,7 +65,7 @@ export function PalettePicker() {
             <Zap className="h-4 w-4 text-gold" strokeWidth={1.75} aria-hidden="true" />
             Colour mood
           </p>
-          <p className="text-caption text-parchment/50">Keep the classic ink and brass, or switch the whole app to an electric mix.</p>
+          <p className="text-caption text-parchment/65">Changes the colours of the whole app.</p>
         </div>
       </div>
       <div role="radiogroup" aria-label="Colour mood" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -94,14 +94,14 @@ export function PalettePicker() {
                 ))}
               </span>
               <span className="mt-3 flex items-center justify-between gap-2">
-                <span className="text-[13px] font-semibold" style={{ color: p.id === 'classic' ? '#f3efe6' : p.swatch[1] }}>{p.name}</span>
+                <span className="text-[13px] font-semibold" style={{ color: p.id === 'classic' ? '#f3efe6' : p.swatch[p.id === 'midnight' ? 3 : 1] }}>{p.name}</span>
                 {on && (
-                  <span className="grid h-5 w-5 place-items-center rounded-full" style={{ background: p.swatch[1], color: p.swatch[0] }}>
+                  <span className="grid h-5 w-5 place-items-center rounded-full" style={{ background: p.swatch[p.id === 'midnight' ? 2 : 1], color: p.swatch[0] }}>
                     <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
                   </span>
                 )}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-snug text-white/55">{p.hint}</span>
+              <span className="mt-0.5 block text-[12px] leading-snug text-white/75">{p.hint}</span>
             </button>
           )
         })}

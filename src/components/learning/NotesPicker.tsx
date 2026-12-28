@@ -31,13 +31,13 @@ export function NotesPicker({ onPick, onClose, cta = 'Add selected' }: { onPick:
     <div className="space-y-3 rounded-2xl border border-gold/25 bg-surface-solid p-4 animate-fadeIn">
       <div className="flex items-center gap-2">
         <p className="flex-1 text-sm font-semibold text-parchment">From your notes</p>
-        <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-lg text-parchment/50 hover:text-parchment"><X className="h-4 w-4" /></button>
+        <button type="button" onClick={onClose} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-lg text-parchment/65 hover:text-parchment"><X className="h-4 w-4" /></button>
       </div>
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search notes" aria-label="Search notes"
-        className="min-h-10 w-full rounded-lg border border-gold/20 bg-ink/40 px-3 text-sm text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none" />
+        className="min-h-10 w-full rounded-lg border border-gold/20 bg-ink/40 px-3 text-sm text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none" />
       <ul className="max-h-72 space-y-1.5 overflow-y-auto" data-lenis-prevent>
-        {notes === null && <li className="py-4 text-center text-sm text-parchment/45">Loading notes…</li>}
-        {notes && shown.length === 0 && <li className="py-4 text-center text-sm text-parchment/45">No notes found.</li>}
+        {notes === null && <li className="py-4 text-center text-sm text-parchment/65">Loading notes…</li>}
+        {notes && shown.length === 0 && <li className="py-4 text-center text-sm text-parchment/65">No notes found.</li>}
         {shown.map((n) => (
           <li key={n.id}>
             <button type="button" onClick={() => toggle(n.id)} aria-pressed={chosen.has(n.id)}
@@ -47,7 +47,7 @@ export function NotesPicker({ onPick, onClose, cta = 'Add selected' }: { onPick:
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm text-parchment">{n.title}</span>
-                <span className="line-clamp-2 text-caption text-parchment/50">{n.text}</span>
+                <span className="line-clamp-2 text-caption text-parchment/65">{n.text}</span>
               </span>
             </button>
           </li>

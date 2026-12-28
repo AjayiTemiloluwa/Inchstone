@@ -84,8 +84,8 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
           <h3 className={cx('text-heading font-semibold', tone.text)}>{COPY[e.section].title}</h3>
           <p className="text-caption text-parchment/60">{COPY[e.section].line}</p>
         </div>
-        <Badge tone={e.actualPct === null ? 'neutral' : e.actualPct <= e.benchmarkPct ? 'moss' : 'ember'}>
-          {e.actualPct === null ? `Target ${e.benchmarkPct}%` : `${e.actualPct}% of income · target ${e.benchmarkPct}%`}
+        <Badge className="shrink-0 whitespace-nowrap" tone={e.actualPct === null ? 'neutral' : e.actualPct <= e.benchmarkPct ? 'moss' : 'ember'}>
+          {e.actualPct === null ? `Target ${e.benchmarkPct}%` : `${e.actualPct}% · target ${e.benchmarkPct}%`}
         </Badge>
       </div>
 
@@ -93,7 +93,7 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
         {[['Assigned', e.assigned, 'text-parchment'], ['Spent', e.spent, over ? 'text-ember' : 'text-parchment'], [over ? 'Over by' : 'Left', Math.abs(e.remaining), over ? 'text-ember' : 'text-moss']].map(([label, value, cls]) => (
           <div key={label as string} className="rounded-xl border border-gold/10 px-1.5 py-2">
             <dd className={cx('break-words font-mono text-sm font-semibold tabular-nums sm:text-base', cls as string)}>{nairaShort(value as number)}</dd>
-            <dt className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-parchment/55">{label as string}</dt>
+            <dt className="mt-0.5 font-medium text-[12px] text-parchment/65">{label as string}</dt>
           </div>
         ))}
       </dl>
@@ -101,18 +101,18 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
       <Meter value={used} tone={meterTone} label={`${COPY[e.section].title} used`} />
       {over && <p role="alert" className="text-caption text-ember">You have spent more than you assigned here. Assign more from Main, or ease off this envelope.</p>}
       {!over && e.assigned === 0 && <p className="text-caption text-parchment/60">No money assigned yet. Give this envelope a job.</p>}
-      {e.allocation && e.assigned > 0 && <p className="text-caption text-parchment/55">Funded from <strong className="text-parchment/80">{e.allocation.sourcePurse}</strong> into <strong className="text-parchment/80">{e.allocation.purse}</strong>.</p>}
+      {e.allocation && e.assigned > 0 && <p className="text-caption text-parchment/65">Funded from <strong className="text-parchment/80">{e.allocation.sourcePurse}</strong> into <strong className="text-parchment/80">{e.allocation.purse}</strong>.</p>}
 
       {assigning ? (
         <form className="space-y-3 rounded-xl border border-gold/20 p-3 animate-fadeIn" onSubmit={(ev) => { ev.preventDefault(); void saveAssignment(amount) }}>
           <label className="block">
-            <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Amount for {month}</span>
+            <span className="mb-1 block font-medium text-[12px] text-parchment/65">Amount for {month}</span>
             <input autoFocus inputMode="decimal" value={amount} onChange={(ev) => setAmount(ev.target.value)} placeholder="0.00" className={inputClass} />
           </label>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="block"><span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Take from</span>
+            <label className="block"><span className="mb-1 block font-medium text-[12px] text-parchment/65">Take from</span>
               <select value={source} onChange={(ev) => setSource(ev.target.value)} className={inputClass}>{purses.map((p) => <option key={p.name} value={p.name}>{p.name} · {naira(p.balance)}</option>)}</select></label>
-            <label className="block"><span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Put into</span>
+            <label className="block"><span className="mb-1 block font-medium text-[12px] text-parchment/65">Put into</span>
               <select value={dest} onChange={(ev) => setDest(ev.target.value)} className={inputClass}>{purses.filter((p) => p.name !== source).map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}</select></label>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -138,7 +138,7 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
               <li key={c.category} className="flex items-center gap-2">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-parchment">{c.category}</span>
-                  <span className={cx('block font-mono text-[11px]', c.planned > 0 && c.spent > c.planned ? 'text-ember' : 'text-parchment/55')}>spent {naira(c.spent)}</span>
+                  <span className={cx('block font-mono text-[12px]', c.planned > 0 && c.spent > c.planned ? 'text-ember' : 'text-parchment/65')}>spent {naira(c.spent)}</span>
                 </span>
                 <input aria-label={`Planned amount for ${c.category}`} inputMode="decimal" defaultValue={c.planned || ''} placeholder="Plan"
                   onBlur={(ev) => { if (ev.target.value !== String(c.planned || '')) void savePlan(c.category, ev.target.value, c.budgetId) }}

@@ -194,7 +194,7 @@ export function BottleContentsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/70 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-[110] flex items-end sm:items-center justify-center bg-ink/70 backdrop-blur-sm p-0 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -213,7 +213,7 @@ export function BottleContentsModal({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-bold">@{bottle?.name || '…'}</p>
-            <p className="font-mono text-[11px] text-parchment/45">
+            <p className="font-mono text-[12px] text-parchment/65">
               {loading
                 ? 'Opening…'
                 : `${stats?.entryCount ?? 0} pour${(stats?.entryCount ?? 0) === 1 ? '' : 's'} · ${(stats?.total || 0).toLocaleString()}${bottle?.unit ? ` ${bottle.unit}` : ''} inside`}
@@ -221,7 +221,7 @@ export function BottleContentsModal({
           </div>
           <button
             onClick={onClose}
-            className="shrink-0 rounded-md p-2.5 sm:p-1.5 text-parchment/40 transition hover:bg-white/10 hover:text-parchment"
+            className="shrink-0 rounded-md p-2.5 sm:p-1.5 text-parchment/65 transition hover:bg-white/10 hover:text-parchment"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -232,30 +232,30 @@ export function BottleContentsModal({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6">
         <div className="border-b border-white/10 py-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-parchment/35" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-parchment/65" />
             <input
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Search pours by note, amount, or source…"
-              className="w-full rounded-lg border border-white/10 bg-black/20 py-2 pl-9 pr-3 text-sm text-parchment placeholder:text-parchment/30 focus:outline-none focus:ring-2 focus:ring-gold/30"
+              className="w-full rounded-lg border border-white/10 bg-black/20 py-2 pl-9 pr-3 text-sm text-parchment placeholder:text-parchment/50 focus:outline-none focus:ring-2 focus:ring-gold/30"
             />
           </div>
           {stats && !loading && (
             <div className="mt-3 flex flex-wrap gap-2">
               {pct !== null && (
-                <span className="rounded-full border border-gold-dim/30 bg-gold/10 px-2.5 py-1 font-mono text-[11px] text-gold">
+                <span className="rounded-full border border-gold-dim/30 bg-gold/10 px-2.5 py-1 font-mono text-[12px] text-gold">
                   {pct}% of {bottle?.target?.toLocaleString()}{bottle?.unit ? ` ${bottle.unit}` : ''} goal
                 </span>
               )}
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-parchment/60">
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[12px] text-parchment/60">
                 Largest: {stats.largestPour.toLocaleString()}
               </span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-parchment/60">
+              <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[12px] text-parchment/60">
                 Avg: {stats.avgPour.toLocaleString()}
               </span>
               {Object.entries(stats.bySource).map(([src, count]) => (
-                <span key={src} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-parchment/60">
+                <span key={src} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[12px] text-parchment/60">
                   {src === 'reflection' ? 'From reflections' : src === 'manual' ? 'Manual' : src}: {count}
                 </span>
               ))}
@@ -265,16 +265,16 @@ export function BottleContentsModal({
 
         {/* Pour history */}
         <div className="py-4">
-          {loading && <p className="py-8 text-center text-sm text-parchment/40">Opening the bottle…</p>}
+          {loading && <p className="py-8 text-center text-sm text-parchment/65">Opening the bottle…</p>}
           {!loading && error && <p className="py-8 text-center text-sm text-danger">{error}</p>}
           {!loading && !error && groups.length === 0 && (
-            <p className="py-8 text-center text-sm text-parchment/40">
+            <p className="py-8 text-center text-sm text-parchment/65">
               {query ? 'No pours match your search.' : 'This bottle is empty — pour something in!'}
             </p>
           )}
           {!loading && !error && groups.map(([day, dayEntries]) => (
             <div key={day} className="mb-4 last:mb-0">
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-parchment/35">{day}</p>
+              <p className="mb-1.5 font-medium text-[12px] text-parchment/65">{day}</p>
               <div className="space-y-1.5">
                 {dayEntries.map(e => (
                   <div
@@ -285,13 +285,13 @@ export function BottleContentsModal({
                       {e.amount > 0 ? '+' : ''}{e.amount.toLocaleString()}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm text-parchment/80">{sourceLabel(e)}</span>
-                    <span className="shrink-0 font-mono text-[10px] text-parchment/35">
+                    <span className="shrink-0 font-mono text-[12px] text-parchment/65">
                       {new Date(e.createdAt).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
                     </span>
                     <button
                       onClick={() => handleRemove(e)}
                       disabled={removing}
-                      className="shrink-0 rounded-md p-2 sm:p-1 text-parchment/25 opacity-0 transition hover:bg-ember/15 hover:text-danger focus:opacity-100 group-hover:opacity-100 disabled:opacity-40"
+                      className="shrink-0 rounded-md p-2 sm:p-1 text-parchment/65 opacity-0 transition hover:bg-ember/15 hover:text-danger focus:opacity-100 group-hover:opacity-100 disabled:opacity-40"
                       aria-label="Remove pour"
                       title="Remove pour"
                     >
@@ -308,7 +308,7 @@ export function BottleContentsModal({
 
         {/* Footer */}
         <div className="shrink-0 border-t border-white/10 px-4 py-3 sm:px-6">
-          <p className="text-center font-mono text-[11px] text-parchment/35">
+          <p className="text-center font-mono text-[12px] text-parchment/65">
             {query
               ? `${filtered.length} of ${entries.length} pours shown`
               : `${entries.length} pour${entries.length === 1 ? '' : 's'} on record`}

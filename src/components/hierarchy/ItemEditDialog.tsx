@@ -76,7 +76,7 @@ export function ItemEditDialog({ item, heading, fields, parentOptions, parentLab
     }
   }
 
-  const label = 'mb-1 block font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55'
+  const label = 'mb-1 block font-medium text-[12px] text-parchment/65'
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/60 backdrop-blur-sm animate-fadeIn sm:items-center" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={heading} tabIndex={-1} onClick={(e) => e.stopPropagation()} data-lenis-prevent
@@ -84,7 +84,7 @@ export function ItemEditDialog({ item, heading, fields, parentOptions, parentLab
         <form onSubmit={save} className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-4">
             <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Edit</p>
+              <p className="font-medium text-[12px] text-gold">Edit</p>
               <h3 className="mt-0.5 truncate font-display text-lg font-bold text-parchment">{heading}</h3>
             </div>
             <IconButton icon={X} label="Close" onClick={onClose} />

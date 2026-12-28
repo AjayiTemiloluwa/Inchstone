@@ -26,7 +26,7 @@ export function DeedColorPicker({
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const labelId = useId()
   const at = Math.max(0, options.indexOf(value ? current ?? '' : ''))
-  const dot = size === 'sm' ? 'h-6 w-6' : 'h-7 w-7'
+  const dot = size === 'sm' ? 'h-6 w-6' : 'h-9 w-9 pointer-fine:h-7 pointer-fine:w-7'
 
   const onKey = (e: KeyboardEvent, i: number) => {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
@@ -39,7 +39,7 @@ export function DeedColorPicker({
 
   return (
     <div className="space-y-1.5">
-      <span id={labelId} className="text-[9px] font-bold uppercase tracking-wider text-ink/40">{label}</span>
+      <span id={labelId} className="text-[12px] font-bold text-parchment/60">{label}</span>
       <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap items-center gap-1.5">
         {options.map((id, i) => {
           const selected = i === at

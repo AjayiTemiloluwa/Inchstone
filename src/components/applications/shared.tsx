@@ -91,13 +91,13 @@ export const selectClass =
   'min-h-11 w-full rounded-lg border border-gold/20 bg-ink/40 px-3 text-sm text-parchment focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'
 
 export const textareaClass =
-  'w-full rounded-lg border border-gold/20 bg-ink/40 px-3 py-2.5 text-sm leading-relaxed text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'
+  'w-full rounded-lg border border-gold/20 bg-ink/40 px-3 py-2.5 text-sm leading-relaxed text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'
 
 export function ReminderPicker({ value, onChange, disabled }: { value: number[]; onChange: (v: number[]) => void; disabled?: boolean }) {
   const toggle = (m: number) => onChange(value.includes(m) ? value.filter((x) => x !== m) : [...value, m])
   return (
     <fieldset className="space-y-2" disabled={disabled}>
-      <legend className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">Remind me</legend>
+      <legend className="font-medium text-[12px] text-parchment/65">Remind me</legend>
       <div className="flex flex-wrap gap-2">
         {REMINDER_CHOICES.map((c) => {
           const on = value.includes(c.minutes)
@@ -105,14 +105,14 @@ export function ReminderPicker({ value, onChange, disabled }: { value: number[];
             <button key={c.minutes} type="button" onClick={() => toggle(c.minutes)} aria-pressed={on}
               className={cx(
                 'min-h-11 pointer-fine:min-h-9 rounded-full border px-3 text-xs transition-colors disabled:opacity-40',
-                on ? 'border-gold/60 bg-gold/10 text-gold' : 'border-gold/15 text-parchment/55 hover:border-gold/35',
+                on ? 'border-gold/60 bg-gold/10 text-gold' : 'border-gold/15 text-parchment/65 hover:border-gold/35',
               )}>
               {c.label}
             </button>
           )
         })}
       </div>
-      <p className="text-caption text-parchment/40">
+      <p className="text-caption text-parchment/65">
         {disabled ? 'Set a deadline to turn on reminders.' : 'An alarm sounds in the app, and a push notification reaches your phone when notifications are on.'}
       </p>
     </fieldset>

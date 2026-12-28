@@ -2,186 +2,79 @@
 
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown, Download, Pencil, X } from 'lucide-react'
-import { Button, IconButton, PageHeader, Panel, cx } from '@/components/ds'
-import { CountUp, RevealLines } from '@/components/ui/motion'
+import { ChevronDown, Pencil } from 'lucide-react'
+import { Button, Field, Sheet, cx, inputClass } from '@/components/ds'
 import { WorkClock } from '@/components/ui/WorkClock'
 import { YearDropdownFloating } from '@/components/ui/YearPicker'
 import { useHierarchyStore, type Item } from '@/stores/hierarchyStore'
-import { Meter } from '../primitives'
 
-interface YearHeroProps {
+// Old seeded anchors such as "Proverbs 16:3" are bare references, not something to read here.
+const isBibleRef = (s: string) => /^\d?\s?[A-Za-z]+\s\d+:\d+$/i.test(s.trim())
+
+/** The year, its name and question, and how far along it is. Tap the year to switch, the pencil to edit. */
+export function YearHero({ yearItem, activeYear, score, gone, brief = false }: {
   yearItem: Item
   activeYear: number
   score: number
-  onDownloadReport: () => void
-}
+  /** 0–100: how much of that year has passed. */
+  gone: number
+  /** Year, name and score only, so the view under it starts higher. */
+  brief?: boolean
+}) {
+  const updateItem = useHierarchyStore((s) => s.updateItem)
+  const [menu, setMenu] = useState(false)
+  const [edit, setEdit] = useState<{ theme: string; focus: string; anchor: string } | null>(null)
+  const trigger = useRef<HTMLSpanElement>(null)
+  const anchor = yearItem.anchorScripture && !isBibleRef(yearItem.anchorScripture) ? yearItem.anchorScripture.trim() : ''
+  const open = () => setEdit({ theme: yearItem.theme ?? '', focus: yearItem.focusQuestion ?? '', anchor })
+  const blank = !yearItem.theme && !yearItem.focusQuestion && !anchor
 
-// A stored anchor that looks like a Bible reference (the old seeded
-// "Proverbs 16:3") is replaced by a warm quote instead of a citation.
-const isBibleRef = (s: string) => /^\d?\s?[A-Za-z]+\s\d+:\d+$/i.test(s.trim())
-const DEFAULT_ANCHOR = 'Discipline is the quiet art of keeping your promises to yourself.'
-
-const editField = 'min-w-0 rounded-lg border border-gold/30 bg-ink/40 px-3 text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20'
-
-/**
- * Year header + hero: the year number (tap to switch year), the report action,
- * then one instrument panel with the work clock carrying the year's progress
- * beside the chapter name, anchor quote and focus question.
- */
-export function YearHero({ yearItem, activeYear, score, onDownloadReport }: YearHeroProps) {
-  const updateItem = useHierarchyStore(s => s.updateItem)
-  const [editYearName, setEditYearName] = useState(false)
-  const [yearNameDraft, setYearNameDraft] = useState('')
-  const [editingAnchor, setEditingAnchor] = useState(false)
-  const [anchorDraft, setAnchorDraft] = useState('')
-  const [editingFocus, setEditingFocus] = useState(false)
-  const [focusDraft, setFocusDraft] = useState('')
-  const [yearMenuOpen, setYearMenuOpen] = useState(false)
-  const yearTriggerRef = useRef<HTMLSpanElement>(null)
-
-  const anchorLine = yearItem.anchorScripture && !isBibleRef(yearItem.anchorScripture)
-    ? yearItem.anchorScripture.trim()
-    : DEFAULT_ANCHOR
-
-  const startNameEdit = () => {
-    setYearNameDraft(yearItem.theme || yearItem.title || '')
-    setEditYearName(true)
-  }
-  const saveYearName = () => {
-    const next = yearNameDraft.trim()
-    updateItem(yearItem.id, { theme: next || null, title: next ? `${activeYear} · ${next}` : String(activeYear) })
-    setEditYearName(false)
-  }
-  const startAnchorEdit = () => {
-    setAnchorDraft(yearItem.anchorScripture && !isBibleRef(yearItem.anchorScripture) ? yearItem.anchorScripture : '')
-    setEditingAnchor(true)
-  }
-  const saveAnchorQuote = () => {
-    updateItem(yearItem.id, { anchorScripture: anchorDraft.trim() || null })
-    setEditingAnchor(false)
-  }
-  const startFocusEdit = () => {
-    setFocusDraft(yearItem.focusQuestion || '')
-    setEditingFocus(true)
-  }
-  const saveFocusQuestion = () => {
-    updateItem(yearItem.id, { focusQuestion: focusDraft.trim() || null })
-    setEditingFocus(false)
+  const save = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!edit) return
+    const theme = edit.theme.trim(), text = edit.anchor.trim()
+    updateItem(yearItem.id, {
+      theme: theme || null,
+      title: theme ? `${activeYear} · ${theme}` : String(activeYear),
+      focusQuestion: edit.focus.trim() || null,
+      ...(text !== anchor ? { anchorScripture: text || null } : {}),
+    })
+    setEdit(null)
   }
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Year view · A year in focus"
-        title={
-          // The year number is the title: tap it to open the year workspace picker.
-          <span ref={yearTriggerRef} className="relative inline-block max-w-full">
-            <button type="button" onClick={() => setYearMenuOpen(o => !o)} aria-haspopup="menu" aria-expanded={yearMenuOpen}
-              aria-label={`Year ${activeYear}, switch year`} data-cursor="Switch year"
-              className="group inline-flex cursor-pointer items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
-              <motion.span whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 600, damping: 30 }}
-                className="text-display tabular-nums text-parchment transition-colors group-hover:text-gold">
-                <RevealLines key={activeYear} delay={80} fluid lines={[String(activeYear)]} />
-              </motion.span>
-              <motion.span aria-hidden animate={{ rotate: yearMenuOpen ? 180 : 0 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                className="inline-flex text-gold-dim transition-colors group-hover:text-gold">
-                <ChevronDown className="h-6 w-6" strokeWidth={1.75} />
-              </motion.span>
+    <header data-noreveal className="rounded-2xl border border-gold/15 bg-surface-solid p-4 sm:p-6">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <span ref={trigger} className="relative inline-block">
+            <button type="button" onClick={() => setMenu((o) => !o)} aria-haspopup="menu" aria-expanded={menu} aria-label={`Year ${activeYear}, switch year`}
+              className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+              <h1 className="font-display text-[clamp(2rem,5vw,3.25rem)] font-bold leading-none tabular-nums">{activeYear}</h1>
+              <motion.span aria-hidden animate={{ rotate: menu ? 180 : 0 }}><ChevronDown className="h-5 w-5 text-gold" /></motion.span>
             </button>
           </span>
-        }
-        actions={<Button icon={Download} onClick={onDownloadReport} aria-label="Download report">Report</Button>}
-      />
-      <AnimatePresence>
-        {yearMenuOpen && <YearDropdownFloating anchor={yearTriggerRef} onClose={() => setYearMenuOpen(false)} />}
-      </AnimatePresence>
-
-      <Panel className="grid items-center gap-6 sm:gap-8 md:grid-cols-[auto_minmax(0,1fr)]">
-        <div className="flex justify-center md:justify-start">
-          <WorkClock size={168} progress={Math.min(100, Math.max(0, score))} primary={String(Math.round(score))} ringLabel="YEAR" />
+          {yearItem.theme && <p className="mt-1 text-lg font-semibold leading-snug">{yearItem.theme}</p>}
+          {!brief && yearItem.focusQuestion && <p className="mt-1.5 text-[15px] leading-snug text-parchment/80">{yearItem.focusQuestion}</p>}
+          {!brief && anchor && <p className="mt-1.5 text-[15px] italic leading-snug text-parchment/70">{anchor}</p>}
         </div>
+        <div className="shrink-0"><WorkClock size={brief ? 72 : 104} progress={Math.min(100, Math.max(0, score))} primary={String(Math.round(score))} ringLabel="YEAR" /></div>
+      </div>
+      <div className={cx('mt-3 items-center gap-3 border-t border-parchment/[0.07] pt-3', brief ? 'hidden' : 'flex')}>
+        <p className="min-w-0 flex-1 text-sm text-parchment/70">{gone >= 100 ? 'This year is complete' : gone <= 0 ? 'This year has not started' : <><b className="font-semibold text-parchment">{Math.round(gone)}%</b> of the year gone, <b className="font-semibold text-parchment">{Math.round(score)}%</b> of the plan done</>}</p>
+        <Button size="sm" variant="ghost" icon={Pencil} onClick={open}>{blank ? 'Name the year' : 'Edit'}</Button>
+      </div>
 
-        <div className="min-w-0 space-y-5">
-          {/* Optional name: the user chooses whether to name the year */}
-          <div className="flex min-h-11 items-center">
-            {editYearName ? (
-              <div className="flex w-full max-w-md items-center gap-2">
-                <input autoFocus value={yearNameDraft} onChange={e => setYearNameDraft(e.target.value)} aria-label="Chapter name"
-                  onKeyDown={e => { if (e.key === 'Enter') saveYearName(); if (e.key === 'Escape') setEditYearName(false) }}
-                  placeholder='Name this chapter — e.g. "The Foundation Year"'
-                  className={cx(editField, 'h-11 flex-1 text-heading')} />
-                <IconButton icon={Check} label="Save name" onClick={saveYearName} />
-                <IconButton icon={X} label="Cancel" onClick={() => setEditYearName(false)} />
-              </div>
-            ) : (
-              <button type="button" onClick={startNameEdit}
-                className={cx(
-                  'group inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40',
-                  yearItem.theme ? 'text-heading text-parchment hover:text-gold' : 'text-body text-parchment/45 hover:text-parchment',
-                )}>
-                <span className="truncate">{yearItem.theme || 'Name this chapter'}</span>
-                <Pencil aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-parchment/35 transition-colors group-hover:text-gold" />
-              </button>
-            )}
-          </div>
-
-          {/* Anchor quote */}
-          <div className="group/quote flex items-start gap-2">
-            {editingAnchor ? (
-              <div className="flex w-full items-center gap-2">
-                <input autoFocus value={anchorDraft} onChange={e => setAnchorDraft(e.target.value)} aria-label="Anchor quote"
-                  onKeyDown={e => { if (e.key === 'Enter') saveAnchorQuote(); if (e.key === 'Escape') setEditingAnchor(false) }}
-                  onBlur={saveAnchorQuote} placeholder="Your anchor for this year…"
-                  className={cx(editField, 'h-11 flex-1 font-display text-body italic')} />
-                <IconButton icon={Check} label="Save anchor" onClick={saveAnchorQuote} />
-                <IconButton icon={X} label="Cancel anchor" onClick={() => setEditingAnchor(false)} />
-              </div>
-            ) : (
-              <>
-                <p className="min-w-0 flex-1 font-display text-heading italic leading-relaxed text-parchment/80">&ldquo;{anchorLine}&rdquo;</p>
-                <IconButton icon={Pencil} label="Edit anchor quote" onClick={startAnchorEdit}
-                  className="can-hover:opacity-0 can-hover:group-hover/quote:opacity-100 focus-visible:opacity-100" />
-              </>
-            )}
-          </div>
-
-          {/* Focus question: click to edit */}
-          <div className="flex flex-wrap items-center gap-2">
-            {editingFocus ? (
-              <div className="flex w-full max-w-md items-center gap-2">
-                <input autoFocus value={focusDraft} onChange={e => setFocusDraft(e.target.value)} aria-label="Focus question"
-                  onKeyDown={e => { if (e.key === 'Enter') saveFocusQuestion(); if (e.key === 'Escape') setEditingFocus(false) }}
-                  onBlur={saveFocusQuestion} placeholder="What is your focus question?"
-                  className={cx(editField, 'h-11 flex-1 text-sm')} />
-                {focusDraft.trim() && <IconButton icon={Check} label="Save focus question" onClick={saveFocusQuestion} />}
-              </div>
-            ) : (
-              <button type="button" onClick={startFocusEdit} title={yearItem.focusQuestion ? 'Edit focus question' : 'Add a focus question'}
-                className={cx(
-                  'group/focus inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border px-4 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40',
-                  yearItem.focusQuestion ? 'border-gold/20 text-parchment/70 hover:border-gold/40 hover:text-gold' : 'border-dashed border-gold/20 text-parchment/40 hover:border-gold/40 hover:text-parchment/70',
-                )}>
-                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
-                <span className="min-w-0">{yearItem.focusQuestion || 'Add a focus question'}</span>
-                <Pencil aria-hidden="true" className="h-3 w-3 shrink-0 text-parchment/30 transition-colors group-hover/focus:text-gold" />
-              </button>
-            )}
-          </div>
-
-          {/* Overall progress */}
-          <div className="space-y-2 pt-1">
-            <div className="flex items-baseline justify-between gap-3">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/45">Overall progress</span>
-              <span className="font-mono text-heading tabular-nums text-gold">
-                <CountUp value={score} format={n => `${Math.round(n)}%`} />
-              </span>
-            </div>
-            <Meter value={score} />
-          </div>
-        </div>
-      </Panel>
-    </>
+      <AnimatePresence>{menu && <YearDropdownFloating anchor={trigger} onClose={() => setMenu(false)} />}</AnimatePresence>
+      <Sheet open={!!edit} onClose={() => setEdit(null)} title={`About ${activeYear}`}>
+        {edit && (
+          <form onSubmit={save} className="space-y-4">
+            <Field label="Name or theme"><input autoFocus value={edit.theme} onChange={(e) => setEdit({ ...edit, theme: e.target.value })} placeholder="The Foundation Year" maxLength={80} className={inputClass} /></Field>
+            <Field label="The question it should answer"><input value={edit.focus} onChange={(e) => setEdit({ ...edit, focus: e.target.value })} placeholder="What would make this year count?" maxLength={200} className={inputClass} /></Field>
+            <Field label="A line to come back to"><input value={edit.anchor} onChange={(e) => setEdit({ ...edit, anchor: e.target.value })} placeholder="A quote or verse" maxLength={240} className={inputClass} /></Field>
+            <Button type="submit" variant="primary" className="w-full">Save</Button>
+          </form>
+        )}
+      </Sheet>
+    </header>
   )
 }

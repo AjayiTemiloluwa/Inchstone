@@ -312,11 +312,11 @@ html[data-palette='midnight'] {
   --glass: #ffffff;
   --glass-border: rgba(15, 17, 21, 0.09);
   --glass-strong: rgba(255, 255, 255, 0.97);
-  --gold: #0a7f58; --gold-rgb: 10 127 88;
+  --gold: #08704d; --gold-rgb: 8 112 77;
   --gold-dim: #086447; --gold-dim-rgb: 8 100 71;
   --gold-glow-rgb: 10 127 88;
   --ember: #d92d2d; --ember-rgb: 217 45 45;
-  --moss: #0a7f58; --moss-rgb: 10 127 88;
+  --moss: #08704d; --moss-rgb: 8 112 77;
   --volt-rgb: 10 127 88;
   --shadow-rgb: 15 17 21;
 }
@@ -1550,8 +1550,6 @@ input[type="number"] {
   height: 5px;
 }
 
-.gamified-star:nth-child(11) {
-
 /* ═══ v2 Foundation Utilities (new system) ═══ */
 
 /* Hairline — 1px gold-dim at 20%, used to separate adjacent regions (v1 D1 / v2 A).
@@ -1604,15 +1602,11 @@ input[type="number"] {
 /* Figures set in Playfair (stats, totals) use even-height lining digits. */
 .font-display.tabular-nums, .text-display.tabular-nums { font-feature-settings: "kern", "lnum", "tnum"; }
 p, li, dd { text-wrap: pretty; }
-.font-mono, code, kbd, samp {
-  font-feature-settings: "zero", "tnum";
-  font-variant-numeric: tabular-nums slashed-zero;
-}
+code, kbd, samp { font-variant-numeric: tabular-nums; }
 .tabular-nums { font-feature-settings: "tnum"; }
-::selection { background: rgb(var(--gold-rgb) / 0.28); color: inherit; }
 .text-heading { font-size: var(--text-heading); font-weight: 600; line-height: 1.25; }
 .text-body { font-size: var(--text-body); line-height: 1.5; }
-.text-caption { font-size: var(--text-caption); line-height: 1.4; color: rgb(var(--parchment-rgb) / 0.6); }
+.text-caption { font-size: var(--text-caption); line-height: 1.4; }
 .text-mono { font-size: var(--text-mono); }
 
 /* Text-wrap niceties (standard-but-progressive: older browsers ignore). */
@@ -1626,14 +1620,11 @@ p, li, dd { text-wrap: pretty; }
   font-variant-numeric: tabular-nums;
 }
 
-/* Canonical selection */
-::selection { background: rgb(var(--gold-rgb) / 0.35); color: var(--fg); }
 
 /* Visible keyboard focus (Section G): 2px gold ring, offset 2px */
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-  border-radius: var(--radius-s);
 }
 
 /* v2 F3: respect reduced motion — flatten springs/staggers/loops */
@@ -1646,69 +1637,6 @@ p, li, dd { text-wrap: pretty; }
   }
 }
 
-/* Deprecated decorative CSS — neutralized flat (removed per-screen during re-skin) */
-.streak-flame {
-  background: rgb(var(--ember-rgb) / 0.15);
-  border: 1px solid rgb(var(--ember-rgb) / 0.3);
-  color: rgb(var(--danger-rgb));
-  box-shadow: none;
-}
-.stat-card, .achievement-card, .quest-item, .level-badge { box-shadow: none; }
-.stat-card, .achievement-card, .quest-item {
-  background: rgba(243, 239, 230, 0.02);
-  border-color: rgb(var(--gold-rgb) / 0.2);
-}
-.stat-card::before, .level-badge::after { display: none; }
-.level-badge {
-  background: rgb(var(--gold-rgb) / 0.12);
-  border: 1px solid rgb(var(--gold-rgb) / 0.3);
-  color: var(--gold);
-}
-.gamified-bg, .gamified-grid, .gamified-orb-1, .gamified-orb-2, .gamified-orb-3, .gamified-orb-4 {
-  background: none !important;
-  box-shadow: none !important;
-  opacity: 0 !important;
-}
-.quest-item.completed .quest-check { background: rgb(var(--moss-rgb)); border-color: rgb(var(--moss-rgb)); }
-
-/* ── v2 F2: ban decorative/template motion — these animate nothing (fade is preserved) ── */
-.animate-slideUp,
-.animate-slideDown,
-.animate-slideInLeft,
-.animate-slideOutLeft,
-.animate-pulseGlow,
-.animate-float,
-.animate-pulseRing,
-.animate-twinkle,
-.animate-orbit,
-.animate-levelUp,
-.animate-xpFloat,
-.animate-progressPulse,
-.animate-confetti,
-.animate-gradientShift,
-.animate-starFloat,
-.animate-shimmer,
-.animate-pulse {
-  animation: none !important;
-}
-
-
-
-
-  left: 5%;
-  animation-duration: 20s;
-  animation-delay: 8s;
-  width: 2px;
-  height: 2px;
-}
-
-.gamified-star:nth-child(12) {
-  left: 35%;
-  animation-duration: 9s;
-  animation-delay: 3s;
-  width: 4px;
-  height: 4px;
-}
 
 .gamified-star:nth-child(13) {
   left: 60%;
@@ -3018,6 +2946,7 @@ html[data-paint-flood]::view-transition-new(root) { z-index: 2; }
   z-index: 50;
   pointer-events: none;
   background: radial-gradient(650px at var(--fx, 50%) var(--fy, 50%), rgba(255 244 210 / 0.18), transparent 55%);
+}
 /* ── Scroll effects: pond ripple, sunset scroll, pour scroll ── */
 /* Pond ripple — click anywhere for expanding rings */
 .ripple {
@@ -3073,4 +3002,55 @@ html.sunset-scroll .sunset-band { opacity: 1; }
     transform: translateY(0) scale(1);
   }
 }
+/* ── Phone foundation (Dec 2026 revamp) ──────────────────────────────────
+   Element-level rules, so every screen gets them without opting in. */
+
+/* iOS zooms the page when a field under 16px takes focus. The size utilities above win over a
+   plain element rule, so this one is written to outrank them. */
+@media (max-width: 1024px) {
+  :root :is(input, select, textarea):not([type='checkbox']):not([type='radio']) { font-size: 16px !important; }
+}
+
+/* A finger needs about 44px. The control keeps its drawn size; only its touch area grows. */
+@media (pointer: coarse) {
+  .tap { position: relative; }
+  .tap::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* native checkboxes: the browser default is a white square in the dark theme */
+input[type='checkbox'],
+input[type='radio'] { accent-color: rgb(var(--gold-rgb)); }
+.dark { color-scheme: dark; }
+html:not(.dark) { color-scheme: light; }
+
+/* a horizontal strip of chips or tabs: swipes sideways, never shows a scrollbar */
+.strip {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.strip::-webkit-scrollbar { display: none; }
+
+/* placeholder blocks breathe gently while content loads */
+@keyframes soft-pulse { 50% { opacity: 0.5; } }
+.soft-pulse { animation: soft-pulse 1.6s ease-in-out infinite; }
+
+/* bottom sheets rise into place */
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (max-width: 639px) { .sheet-in { animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1); } }
+
+/* A page whose title the phone's top bar already shows keeps its heading for screen readers only;
+   the first thing under it starts at the top instead of a gap below nothing. */
+@media (max-width: 639px) {
+  .page-bare.page-bare.page-bare.page-bare + * { margin-top: 0 !important; }
 }

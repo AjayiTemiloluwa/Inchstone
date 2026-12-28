@@ -3,6 +3,7 @@ import { auth } from '@clerk/nextjs/server'
 import { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import { recalculateItemProgress } from '@/lib/score'
+import { defaultSeriesEnd, occurrences } from '@/lib/recurrence'
 import { pushTaskToGoogle, deleteTaskFromGoogle } from '@/lib/googleCalendar'
 
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -12,7 +13,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
 
         const { id: taskId } = await params
         const body = await req.json()
-        const { title, weight, progress, completed, scheduledTime, startTime, endTime, categoryId, estimatedDuration, priority, goalId, color, reflection, isFrog, isHabit, isRecurring, recurrencePattern, recurrenceEnd, isImportant, reminderMinutes, notifyDeed, endWarnMinutes, extendMinutes } = body
+        const { title, weight, progress, completed, scheduledTime, startTime, endTime, categoryId, estimatedDuration, priority, goalId, color, reflection, isFrog, isHabit, isRecurring, recurrencePattern, recurrenceEnd, isImportant, reminderMinutes, notifyDeed, endWarnMinutes, extendMinutes, date } = body
 
         const task = await prisma.task.findFirst({
             where: { id: taskId, userId },
@@ -24,6 +25,12 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         const originalGoalId = task.goalId
 
         const updateData: Prisma.TaskUpdateInput = {}
+        // Move to another day: this occurrence only, whatever the scope. The caller sends the new times with it.
+        if (date !== undefined) {
+            const to = typeof date === 'string' ? new Date(date.slice(0, 10)) : null
+            if (!to || Number.isNaN(to.getTime())) return NextResponse.json({ error: 'date must be a day (yyyy-MM-dd)' }, { status: 400 })
+            updateData.date = to
+        }
         if (title !== undefined) updateData.title = title
         if (weight !== undefined) updateData.weight = weight
         if (progress !== undefined) updateData.progress = progress
@@ -54,6 +61,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         // clearing the stamps lets the countdown / reminder / start / ending /
         // finish notifications fire again against the new times.
         if (
+            date !== undefined ||
             startTime !== undefined ||
             endTime !== undefined ||
             extendMinutes !== undefined ||
@@ -71,7 +79,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         if (color !== undefined) updateData.color = color
         if (isRecurring !== undefined) updateData.isRecurring = isRecurring
         if (recurrencePattern !== undefined) updateData.recurrencePattern = recurrencePattern
-        // "Repeat until": a YYYY-MM-DD (or ISO) day, inclusive; null means the default (end of this year).
+        // "Repeat until": a YYYY-MM-DD (or ISO) day, inclusive; null means the default (lib/recurrence.ts).
         const newEnd: Date | null | undefined = recurrenceEnd === undefined ? undefined : recurrenceEnd ? new Date(recurrenceEnd) : null
         if (newEnd && Number.isNaN(newEnd.getTime())) {
             return NextResponse.json({ error: 'recurrenceEnd must be a date' }, { status: 400 })
@@ -192,28 +200,14 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                         .map(r => r.date!.getTime()),
                 )
                 const fresh = await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
-                const effectiveEndDate = fresh.recurrenceEnd || new Date(Date.UTC(new Date().getFullYear(), 11, 31, 23, 59, 59, 999))
+                const effectiveEndDate = fresh.recurrenceEnd || defaultSeriesEnd(fresh.date ?? new Date())
                 const taskDate = fresh.date
                 if (taskDate) {
                     const startOff = fresh.startTime ? fresh.startTime.getTime() - taskDate.getTime() : null
                     const endOff = fresh.endTime ? fresh.endTime.getTime() - taskDate.getTime() : null
-                    const instances: Prisma.TaskCreateManyInput[] = []
-                    const currentDate = new Date(taskDate)
-                    currentDate.setUTCDate(currentDate.getUTCDate() + 1)
-
-                while (currentDate <= effectiveEndDate) {
-                    const day = currentDate.getUTCDay()
-                    let shouldCreate = false
-                    switch (finalRecurrencePattern) {
-                        case 'daily': shouldCreate = true; break
-                        case 'weekly': shouldCreate = day === taskDate.getUTCDay(); break
-                        case 'biweekly': shouldCreate = day === taskDate.getUTCDay() && Math.floor((currentDate.getTime() - taskDate.getTime()) / (7 * 86_400_000)) % 2 === 0; break
-                        case 'monthly': shouldCreate = currentDate.getUTCDate() === taskDate.getUTCDate(); break
-                        case 'yearly': shouldCreate = currentDate.getUTCMonth() === taskDate.getUTCMonth() && currentDate.getUTCDate() === taskDate.getUTCDate(); break
-                        case 'weekdays': shouldCreate = day >= 1 && day <= 5; break
-                    }
-                    if (shouldCreate && currentDate >= from && !keptDates.has(currentDate.getTime())) {
-                        instances.push({
+                    const instances: Prisma.TaskCreateManyInput[] = occurrences(finalRecurrencePattern, taskDate, from, effectiveEndDate)
+                        .filter(day => !keptDates.has(day.getTime()))
+                        .map(day => ({
                             userId,
                             goalId: fresh.goalId,
                             categoryId: fresh.categoryId,
@@ -221,9 +215,9 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                             weight: fresh.weight,
                             progress: 0,
                             completed: false,
-                            date: new Date(currentDate),
-                            startTime: startOff !== null ? new Date(currentDate.getTime() + startOff) : null,
-                            endTime: endOff !== null ? new Date(currentDate.getTime() + endOff) : null,
+                            date: day,
+                            startTime: startOff !== null ? new Date(day.getTime() + startOff) : null,
+                            endTime: endOff !== null ? new Date(day.getTime() + endOff) : null,
                             color: fresh.color,
                             isRecurring: true,
                             recurrencePattern: finalRecurrencePattern,
@@ -234,11 +228,8 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
                             reminderMinutes: fresh.reminderMinutes,
                             notifyDeed: fresh.notifyDeed,
                             endWarnMinutes: fresh.endWarnMinutes,
-                        })
-                    }
-                    currentDate.setUTCDate(currentDate.getUTCDate() + 1)
-                }
-                if (instances.length > 0) await prisma.task.createMany({ data: instances })
+                        }))
+                    if (instances.length > 0) await prisma.task.createMany({ data: instances })
                 }
             }
         }

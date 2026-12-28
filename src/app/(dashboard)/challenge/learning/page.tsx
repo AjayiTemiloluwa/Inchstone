@@ -93,13 +93,13 @@ export default function LearningLabPage() {
               <input autoFocus value={f.title} onChange={set('title')} placeholder="e.g. Finance degree, CFA Level 1, Spanish" className={inputClass} />
             </Field>
             <fieldset className="space-y-2">
-              <legend className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">How do you want to start?</legend>
+              <legend className="font-medium text-[12px] text-parchment/65">How do you want to start?</legend>
               <div className="grid gap-2 sm:grid-cols-3">
                 {STARTS.map(({ value, icon: Icon, title, body }) => (
                   <button key={value} type="button" onClick={() => setF((x) => ({ ...x, start: value }))} aria-pressed={f.start === value}
                     className={cx('flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors', f.start === value ? 'border-gold/60 bg-gold/10' : 'border-gold/15 hover:border-gold/35')}>
                     <span className={cx('flex items-center gap-2 text-sm font-semibold', f.start === value ? 'text-gold' : 'text-parchment')}><Icon className="h-4 w-4" aria-hidden />{title}</span>
-                    <span className="text-caption text-parchment/55">{body}</span>
+                    <span className="text-caption text-parchment/65">{body}</span>
                   </button>
                 ))}
               </div>
@@ -121,7 +121,7 @@ export default function LearningLabPage() {
       {due > 0 && (
         <Panel className="flex flex-wrap items-center justify-between gap-3 border-gold/30">
           <p className="text-sm text-parchment/80"><span className="font-semibold text-parchment">{due} flashcards</span> are due for review across your tracks.</p>
-          <span className="inline-flex items-center gap-1.5 text-xs text-parchment/50"><Zap className="h-3.5 w-3.5 text-gold" /> Open a track to review</span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-parchment/65"><Zap className="h-3.5 w-3.5 text-gold" /> Open a track to review</span>
         </Panel>
       )}
 
@@ -138,14 +138,14 @@ export default function LearningLabPage() {
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/10 text-xl">{t.emoji || '📘'}</span>
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate font-display text-xl font-bold text-parchment">{t.title}</h3>
-                      <p className="text-caption text-parchment/55">{t.progress.total} sections · {t.cards} flashcards</p>
+                      <p className="text-caption text-parchment/65">{t.progress.total} sections · {t.cards} flashcards</p>
                     </div>
                     {t.completedAt ? <Badge tone="moss">Done</Badge> : t.due > 0 ? <Badge tone="ember">{t.due} due</Badge> : null}
                   </div>
                   {t.progress.total > 0 && (
                     <div className="mt-auto space-y-1">
                       <Meter value={t.progress.pct} tone={t.progress.pct >= 100 ? 'moss' : 'gold'} />
-                      <p className="font-mono text-[10px] text-parchment/40">{t.progress.done} of {t.progress.total} sections finished</p>
+                      <p className="font-mono text-[12px] text-parchment/65">{t.progress.done} of {t.progress.total} sections finished</p>
                     </div>
                   )}
                 </Panel>

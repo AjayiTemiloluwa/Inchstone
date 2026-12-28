@@ -19,16 +19,16 @@ export function GoalCards({
   return (
     <>
 <Card className="p-4 sm:p-6 space-y-4">
-              <p className="text-xs font-bold uppercase text-ink/50">Today&apos;s Goals</p>
+              <p className="text-xs font-bold uppercase text-parchment/60">Today&apos;s Goals</p>
               {(() => {
                 // Only show the primary daily goal (the one that actually has tasks, or the first one)
                 const activeGoal = primaryGoal || dailyGoals[0]
-                if (!activeGoal) return <p className="text-xs text-ink/40">No daily goals for this date.</p>
+                if (!activeGoal) return <p className="text-xs text-parchment/60">No daily goals for this date.</p>
                 return (
                   <div key={activeGoal.id} className="space-y-1">
                     <div className="flex justify-between text-sm">
                       <span className="font-medium text-ink truncate">{activeGoal.title}</span>
-                      <span className="font-mono text-xs text-ink/50">{Math.round(completionMap[activeGoal.id] || 0)}%</span>
+                      <span className="font-mono text-xs text-parchment/60">{Math.round(completionMap[activeGoal.id] || 0)}%</span>
                     </div>
                     <ProgressBar progress={completionMap[activeGoal.id] || 0} colorClass="bg-sage" />
                   </div>
@@ -38,7 +38,7 @@ export function GoalCards({
 
 {primaryGoal && (
               <Card className="p-5 space-y-3">
-                <p className="text-xs font-bold uppercase text-ink/50">Contributes To</p>
+                <p className="text-xs font-bold uppercase text-parchment/60">Contributes To</p>
                 {(() => {
                   const chain: Item[] = []
                   let current: Item | undefined = primaryGoal
@@ -52,7 +52,7 @@ export function GoalCards({
                   return chain.map(ancestor => (
                     <div key={ancestor.id} className="flex items-center justify-between text-sm">
                       <div className="flex items-center space-x-2 flex-1 min-w-0">
-                        <span className={`text-[9px] px-1.5 py-0.5 rounded font-bold uppercase ${
+                        <span className={`text-[12px] px-1.5 py-0.5 rounded font-bold ${
                           ancestor.layer === 0 ? 'bg-gold-dim/20 text-gold-dim' :
                             ancestor.layer === 1 ? 'bg-gold/15 text-gold' :
                               ancestor.layer === 2 ? 'bg-moss/15 text-good' :
@@ -67,9 +67,9 @@ export function GoalCards({
                                   ancestor.layer === 4 ? 'Month' :
                                     'Week'}
                         </span>
-                        <span className="truncate text-ink/70">{ancestor.title}</span>
+                        <span className="truncate text-parchment/70">{ancestor.title}</span>
                       </div>
-                      <span className="font-mono text-xs text-ink/40 shrink-0 ml-2">{Math.round(completionMap[ancestor.id] || 0)}%</span>
+                      <span className="font-mono text-xs text-parchment/60 shrink-0 ml-2">{Math.round(completionMap[ancestor.id] || 0)}%</span>
                     </div>
                   ))
                 })()}

@@ -335,7 +335,7 @@ export function AlarmRinger() {
           ) : (
             <Activity className="mx-auto h-10 w-10 text-gold animate-bounce" />
           )}
-          <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.3em] text-parchment/40">{headline}</p>
+          <p className="mt-4 font-medium text-[12px] text-parchment/65">{headline}</p>
           <p className="mt-2 font-display text-2xl leading-snug text-parchment">{ringingTask.title}</p>
           {start && parts && (
             <p className={`mt-3 font-mono text-3xl tabular-nums ${parts.state === 'live' ? 'text-sage' : 'text-gold'}`}>
@@ -343,7 +343,7 @@ export function AlarmRinger() {
             </p>
           )}
           {start && (
-            <p className="mt-1 font-mono text-xs text-parchment/45">
+            <p className="mt-1 font-mono text-xs text-parchment/65">
               {start.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
               {end ? ` – ${end.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}
             </p>
@@ -373,7 +373,7 @@ export function AlarmRinger() {
     <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 backdrop-blur-md p-6">
       <div className="w-full max-w-sm rounded-3xl border border-gold/25 bg-dialog/95 p-8 text-center shadow-[0_0_80px_rgb(var(--gold-rgb)_/_0.25)]">
         <BellRing className="mx-auto h-10 w-10 text-gold animate-bounce" />
-        <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.3em] text-parchment/40">Alarm</p>
+        <p className="mt-4 font-medium text-[12px] text-parchment/65">Alarm</p>
         <p className="mt-1 font-display text-6xl tabular-nums text-parchment">{ringing.time}</p>
         <p className="mt-3 text-lg text-parchment/85">{ringing.title}</p>
         <div className="mt-8 flex gap-3">

@@ -52,10 +52,10 @@ export function StudyDeck({ cards, title, onClose, onGraded }: { cards: StudyCar
     <div role="dialog" aria-modal="true" aria-label={`Study ${title}`} className="fixed inset-0 z-[80] flex flex-col bg-ink/95 backdrop-blur-xl" data-lenis-prevent>
       <div className="flex items-center gap-3 px-4 py-3 sm:px-6">
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-parchment/45">Studying</p>
+          <p className="font-medium text-[12px] text-parchment/65">Studying</p>
           <p className="truncate font-display text-lg text-parchment">{title}</p>
         </div>
-        <span className="font-mono text-xs tabular-nums text-parchment/55">{Math.max(0, total - left)}/{total}</span>
+        <span className="font-mono text-xs tabular-nums text-parchment/65">{Math.max(0, total - left)}/{total}</span>
         <button type="button" onClick={() => onClose(reviewed)} aria-label="End session" className="flex h-11 w-11 items-center justify-center rounded-xl text-parchment/60 hover:text-parchment"><X className="h-5 w-5" /></button>
       </div>
       <div className="mx-4 h-1 overflow-hidden rounded-full bg-gold/10 sm:mx-6">
@@ -79,12 +79,12 @@ export function StudyDeck({ cards, title, onClose, onGraded }: { cards: StudyCar
                 aria-label={flipped ? 'Answer. Tap to see the question' : 'Question. Tap to see the answer'}
               >
                 <span className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-gold/25 bg-surface-solid p-8 text-center shadow-[0_30px_80px_rgb(var(--shadow-rgb)/0.45)] [backface-visibility:hidden]">
-                  <span className="mb-4 font-mono text-[10px] uppercase tracking-[0.24em] text-gold-dim">Question</span>
+                  <span className="mb-4 font-medium text-[12px] text-gold-dim">Question</span>
                   <span className="font-display text-2xl leading-snug text-parchment sm:text-3xl">{card.front}</span>
-                  <span className="mt-6 text-caption text-parchment/40">Tap or press Space to flip</span>
+                  <span className="mt-6 text-caption text-parchment/65">Tap or press Space to flip</span>
                 </span>
                 <span className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border border-moss/30 bg-surface-solid p-8 text-center shadow-[0_30px_80px_rgb(var(--shadow-rgb)/0.45)] [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                  <span className="mb-4 font-mono text-[10px] uppercase tracking-[0.24em] text-moss">Answer</span>
+                  <span className="mb-4 font-medium text-[12px] text-moss">Answer</span>
                   <span className="whitespace-pre-wrap text-lg leading-relaxed text-parchment/90 sm:text-xl">{card.back}</span>
                 </span>
               </motion.button>
@@ -107,7 +107,7 @@ export function StudyDeck({ cards, title, onClose, onGraded }: { cards: StudyCar
             <button key={g.g} type="button" disabled={!flipped} onClick={() => grade(g.g)}
               className={cx('flex min-h-14 flex-col items-center justify-center rounded-2xl border text-sm font-semibold transition-colors disabled:opacity-25', g.cls)}>
               {g.label}
-              <span className="font-mono text-[10px] font-normal opacity-70">{g.hint} · {i + 1}</span>
+              <span className="font-mono text-[12px] font-normal opacity-70">{g.hint} · {i + 1}</span>
             </button>
           ))}
         </div>

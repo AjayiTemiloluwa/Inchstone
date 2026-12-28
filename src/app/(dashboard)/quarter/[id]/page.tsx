@@ -105,7 +105,7 @@ export default function QuarterPage() {
         <HierarchySummaryCard title={quarterItem.title} renameLabel="Rename quarter" score={qScore} weight={quarterItem.weight || 0}
           weightLabel="Quarter Weight (Relative to Year)" childrenLabel="Months" childrenTotal={balancer.totalWeight}
           onRename={t => updateItem(quarterItem.id, { title: t })}
-          onScoreChange={v => { void updateItemScoreMode(quarterItem.id, 'manual', v) }}
+          onScoreChange={v => { updateItemScoreMode(quarterItem.id, 'manual', v).catch(() => showToast('Could not save that score', 'error')) }}
           onWeightChange={v => updateItem(quarterItem.id, { weight: v })}>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {monthlyGoals.map(month => (

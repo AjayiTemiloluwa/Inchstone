@@ -47,7 +47,7 @@ export function EmailDigestSettings({ onClose }: { onClose?: () => void }) {
   const preview = useMemo(() => (s ? digestSelection(s, opps) : []), [s, opps])
   const skipped = useMemo(() => opps.filter((o) => o.status === 'new' && o.emailSkip), [opps])
 
-  if (!s) return <Panel className="text-sm text-parchment/50">Loading email settings…</Panel>
+  if (!s) return <Panel className="text-sm text-parchment/65">Loading email settings…</Panel>
 
   const set = <K extends keyof DigestSettings>(k: K, v: DigestSettings[K]) => { setS({ ...s, [k]: v }); setDirty(true) }
   const types = s.digestTypes.split(',').filter(Boolean)
@@ -86,7 +86,7 @@ export function EmailDigestSettings({ onClose }: { onClose?: () => void }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-2 font-semibold text-parchment"><Mail className="h-4 w-4 text-gold" /> Email digest</p>
-          <p className="text-caption text-parchment/55">New opportunities from the Opportunity Scout, sent to your inbox for approval. {describeSchedule(s)} ({s.tz.replace('_', ' ')} time).</p>
+          <p className="text-caption text-parchment/65">New opportunities from the Opportunity Scout, sent to your inbox for approval. {describeSchedule(s)} ({s.tz.replace('_', ' ')} time).</p>
         </div>
         {onClose && <IconButton icon={X} label="Close" onClick={onClose} />}
       </div>
@@ -99,7 +99,7 @@ export function EmailDigestSettings({ onClose }: { onClose?: () => void }) {
       <div className={cx('grid gap-5 lg:grid-cols-2', !s.emailDigest && 'pointer-events-none opacity-50')}>
         {/* When */}
         <div className="space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">When</p>
+          <p className="font-medium text-[12px] text-parchment/65">When</p>
           <div className="flex flex-wrap gap-1.5">
             {DIGEST_FREQUENCIES.map((f) => <button key={f.value} type="button" aria-pressed={s.digestFrequency === f.value} onClick={() => set('digestFrequency', f.value)} className={chip(s.digestFrequency === f.value)}>{f.label}</button>)}
           </div>
@@ -121,7 +121,7 @@ export function EmailDigestSettings({ onClose }: { onClose?: () => void }) {
 
         {/* What */}
         <div className="space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">What to include</p>
+          <p className="font-medium text-[12px] text-parchment/65">What to include</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-2">
             <Field label="Where">
               <select value={s.digestScope} onChange={(e) => set('digestScope', e.target.value)} className={inputClass}>
@@ -155,9 +155,9 @@ export function EmailDigestSettings({ onClose }: { onClose?: () => void }) {
 
       {/* The exact list */}
       <div className="space-y-2">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">The next email · {preview.length} {preview.length === 1 ? 'opportunity' : 'opportunities'}</p>
+        <p className="font-medium text-[12px] text-parchment/65">The next email · {preview.length} {preview.length === 1 ? 'opportunity' : 'opportunities'}</p>
         {preview.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-gold/20 px-4 py-4 text-sm text-parchment/50">
+          <p className="rounded-xl border border-dashed border-gold/20 px-4 py-4 text-sm text-parchment/65">
             Nothing matches these settings yet. {opps.length ? 'Loosen the filters, or ' : ''}<Link href="/challenge/opportunities" className="text-gold hover:underline">run the Opportunity Scout</Link>.
           </p>
         ) : (
@@ -167,7 +167,7 @@ export function EmailDigestSettings({ onClose }: { onClose?: () => void }) {
                 {o.scope === 'local' ? <MapPin className="h-3.5 w-3.5 shrink-0 text-moss" aria-label="Local" /> : <Globe2 className="h-3.5 w-3.5 shrink-0 text-gold-dim" aria-label="Global" />}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-parchment">{o.title}</p>
-                  <p className="truncate text-[11px] text-parchment/45">{[o.organization, typeLabel(o.type), o.deadline && `closes ${new Date(o.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`].filter(Boolean).join(' · ')}</p>
+                  <p className="truncate text-[12px] text-parchment/65">{[o.organization, typeLabel(o.type), o.deadline && `closes ${new Date(o.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`].filter(Boolean).join(' · ')}</p>
                 </div>
                 <Badge tone={o.match >= 75 ? 'moss' : 'neutral'}>{o.match}%</Badge>
                 <IconButton icon={X} label={`Leave ${o.title} out of the email`} onClick={() => skip([o.id], true)} />
@@ -176,7 +176,7 @@ export function EmailDigestSettings({ onClose }: { onClose?: () => void }) {
           </ul>
         )}
         {skipped.length > 0 && (
-          <p className="flex flex-wrap items-center gap-2 text-caption text-parchment/50">
+          <p className="flex flex-wrap items-center gap-2 text-caption text-parchment/65">
             {skipped.length} left out of emails.
             <button type="button" onClick={() => skip(skipped.map((o) => o.id), false)} className="inline-flex items-center gap-1 text-gold-dim hover:text-gold"><RotateCcw className="h-3 w-3" /> Put them back</button>
           </p>

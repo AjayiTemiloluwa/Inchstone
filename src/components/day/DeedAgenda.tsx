@@ -45,7 +45,7 @@ export function DeedAgenda({
 
   if (entries.length === 0) {
     return (
-      <div className="sm:hidden glass rounded-2xl border border-white/10 p-6 text-center text-sm text-ink/40 animate-fadeIn">
+      <div className="sm:hidden glass rounded-2xl border border-white/10 p-6 text-center text-sm text-parchment/60 animate-fadeIn">
         Nothing scheduled yet. Tap Add Deed and give it a time.
       </div>
     )
@@ -64,9 +64,9 @@ export function DeedAgenda({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="min-w-0 break-words text-sm font-semibold text-gold/90">{g.title}</span>
-                <span className="shrink-0 font-mono text-[8px] uppercase tracking-wider text-gold/50">Google</span>
+                <span className="shrink-0 font-medium text-[12px] text-gold/50">Google</span>
               </div>
-              <p className="mt-1 font-mono text-[11px] text-gold/60">
+              <p className="mt-1 font-mono text-[12px] text-gold/60">
                 {format(new Date(g.startTime), 'h:mm a')} - {format(new Date(g.endTime), 'h:mm a')}
               </p>
             </li>
@@ -99,21 +99,21 @@ export function DeedAgenda({
                 aria-label={t.completed ? `Mark ${t.title} pending` : `Mark ${t.title} done`}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
               >
-                {t.completed ? <CheckCircle2 className="h-6 w-6 text-sage" /> : <Circle className="h-6 w-6 text-ink/30" />}
+                {t.completed ? <CheckCircle2 className="h-6 w-6 text-sage" /> : <Circle className="h-6 w-6 text-parchment/60" />}
               </button>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className={`min-w-0 break-words text-sm font-semibold leading-snug ${t.completed ? 'line-through text-ink/50' : 'text-ink'}`}>{t.title}</span>
+                  <span className={`min-w-0 break-words text-sm font-semibold leading-snug ${t.completed ? 'line-through text-parchment/60' : 'text-ink'}`}>{t.title}</span>
                   {t.isImportant && <Star className="h-3.5 w-3.5 shrink-0 fill-gold text-gold" />}
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="font-mono text-[11px] text-ink/50">
+                  <span className="font-mono text-[12px] text-parchment/60">
                     {format(new Date(t.startTime!), 'h:mm a')} - {format(new Date(t.endTime!), 'h:mm a')}
                   </span>
                   <CountdownChip task={t} now={countdownNow} />
                 </div>
               </div>
-              <span className="shrink-0 rounded-md bg-white/5 px-2 py-1 font-mono text-[11px] font-bold tabular-nums text-ink/60">
+              <span className="shrink-0 rounded-md bg-white/5 px-2 py-1 font-mono text-[12px] font-bold tabular-nums text-parchment/60">
                 {Math.round(t.weight * 10) / 10} pts
               </span>
             </div>

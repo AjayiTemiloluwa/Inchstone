@@ -26,7 +26,7 @@ export function PeriodReflection({ label, timePeriod, itemId, initialText, perio
       <Panel className="space-y-4">
         <ReflectionPicker timePeriod={timePeriod} periodKey={periodKey} itemId={itemId} onSelect={change} />
         <textarea value={text} onChange={e => change(e.target.value)} placeholder={placeholder} aria-label={`${label} reflection`}
-          className="h-48 w-full resize-none rounded-lg border border-gold/20 bg-ink/40 p-4 text-body text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20" />
+          className="h-48 w-full resize-none rounded-lg border border-gold/20 bg-ink/40 p-4 text-body text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20" />
       </Panel>
     </Section>
   )

@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { Plus, Download, Pencil, Trash2, Search, ArrowUpRight } from 'lucide-react'
 import { Loader } from '@/components/ui/Loader'
-import { Scramble } from '@/components/ui/motion'
 import { useToast } from '@/components/ui/ToastProvider'
 import {
   Page, PageHeader, Section, Panel, EmptyState, Button, RowActions, Segmented, inputClass, cx,
@@ -117,7 +116,7 @@ export default function NotesPage() {
     <Page width="wide" className="pb-24">
       <PageHeader
         eyebrow="Journal"
-        title={<Scramble text="Notes" mono={false} />}
+        title="Notes"
         meta={notes.length > 0 ? `${notes.length} ${notes.length === 1 ? 'note' : 'notes'}` : undefined}
         description="Rich text notes, each one downloadable."
         actions={
@@ -137,13 +136,13 @@ export default function NotesPage() {
         <Section
           title="All notes"
           action={filtering ? (
-            <span className="font-mono text-mono tabular-nums text-parchment/45">{visible.length} of {notes.length}</span>
+            <span className="font-mono text-mono tabular-nums text-parchment/65">{visible.length} of {notes.length}</span>
           ) : undefined}
         >
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <label className="relative block w-full sm:max-w-xs">
               <span className="sr-only">Search notes</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-parchment/35" strokeWidth={1.5} aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-parchment/65" strokeWidth={1.5} aria-hidden="true" />
               <input
                 type="search"
                 value={query}
@@ -185,7 +184,7 @@ export default function NotesPage() {
                     <div className="flex items-center justify-between gap-2 pt-1">
                       <time
                         dateTime={note.createdAt}
-                        className="font-mono text-mono tabular-nums text-parchment/40"
+                        className="font-mono text-mono tabular-nums text-parchment/65"
                       >
                         {new Date(note.createdAt).toLocaleDateString()}
                       </time>

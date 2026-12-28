@@ -1,11 +1,17 @@
 'use client'
 
 import { format } from 'date-fns'
-import { CheckCircle2, Circle, Trash2 } from 'lucide-react'
+import { Calendar, Trash2 } from 'lucide-react'
+import { EmptyState, IconButton, Panel, cx } from '@/components/ds'
+import { TickBox } from '@/components/habits/HabitBoard'
 import type { Task } from '@/stores/hierarchyStore'
 import { CountdownChip } from './CountdownChip'
 import type { GoogleEventView } from './types'
 
+const clock = (iso: string) => format(new Date(iso), 'h:mm a')
+const range = (start: string | null | undefined, end: string | null | undefined) => (start ? `${clock(start)}${end ? ` – ${clock(end)}` : ''}` : 'Any time')
+
+/** The day as a list, in time order. Tap a row for everything about it; with a mouse, points and delete are on the row. */
 export function DeedTable({
   allTasks,
   googleEvents,
@@ -27,108 +33,40 @@ export function DeedTable({
   onWeightChange: (task: Task, weight: number) => void
   totalPoints: number
 }) {
+  const at = (s?: string | null) => (s ? new Date(s).getTime() : Infinity)
+  const rows = [
+    ...allTasks.map((t) => ({ start: at(t.startTime), t, g: null })),
+    ...(showGoogle ? googleEvents : []).map((g) => ({ start: at(g.startTime), t: null, g })),
+  ].sort((a, b) => (a.start === b.start ? 0 : a.start - b.start))
+  if (rows.length === 0) return <EmptyState title="Nothing planned for this day" />
+
   return (
-            <div className="glass rounded-[8px] overflow-hidden border border-white/10 animate-fadeIn">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm min-w-[640px]">
-                <thead>
-                  <tr className="border-b border-white/10 bg-black/20">
-                    <th className="text-left p-3 text-xs font-bold uppercase text-ink/50">Time</th>
-                    <th className="text-left p-3 text-xs font-bold uppercase text-ink/50">Deed</th>
-                    <th className="text-left p-3 text-xs font-bold uppercase text-ink/50">Points</th>
-                    <th className="text-left p-3 text-xs font-bold uppercase text-ink/50">Status</th>
-                    <th className="text-left p-3 text-xs font-bold uppercase text-ink/50">Reflection</th>
-                    <th className="text-left p-3 text-xs font-bold uppercase text-ink/50 w-10"></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[...allTasks].sort((a, b) => {
-                    if (!a.startTime) return 1
-                    if (!b.startTime) return -1
-                    return new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
-                  }).map(t => {
-                    return (
-                      <tr key={t.id} className="border-b border-white/5 last:border-0 hover:bg-white/5 transition-colors cursor-pointer group" onClick={() => onOpen(t)}>
-                        <td className="p-3 font-mono text-xs text-ink/50">
-                          <div className="flex items-center gap-1.5">
-                            <span>
-                              {t.startTime ? format(new Date(t.startTime), 'h:mm a') : '—'}
-                              {t.endTime ? `–${format(new Date(t.endTime), 'h:mm a')}` : ''}
-                            </span>
-                            <CountdownChip task={t} now={countdownNow} />
-                          </div>
-                        </td>
-                        <td className="p-3">
-                          <div className="flex items-center space-x-2 min-w-[160px]">
-                            <button data-tick data-done={t.completed ? 1 : 0} onClick={(e) => { e.stopPropagation(); onToggle(t) }} className="shrink-0">
-                              {t.completed ? <CheckCircle2 className="w-4 h-4 text-sage" /> : <Circle className="w-4 h-4 text-ink/30" />}
-                            </button>
-                            <span className={t.completed ? 'line-through text-ink/50' : 'text-ink'}>{t.title}</span>
-                          </div>
-                        </td>
-                        <td className="p-3" onClick={e => e.stopPropagation()}>
-                          <div className="space-y-1">
-                            <div className="flex items-center">
-                              
-                              <input
-                                type="number" min="1" step="any" value={t.weight}
-                                onChange={e => onWeightChange(t, parseFloat(e.target.value) || 1)}
-                                className="w-14 px-1 py-0.5 text-[10px] bg-mist/30 rounded border border-transparent hover:border-mist focus:bg-paper focus:border-gold outline-none font-mono"
-                              />
-                              <span className="text-[10px] text-ink/40 ml-1">pts · {totalPoints > 0 ? Math.round((t.weight / totalPoints) * 100) : 0}%</span>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="p-3">
-                          <button data-tick data-done={t.completed ? 1 : 0}
-                            onClick={(e) => { e.stopPropagation(); onToggle(t) }}
-                            className="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold transition-all"
-                            title={t.completed ? 'Mark pending' : 'Mark done'}
-                          >
-                            <span
-                              className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${t.completed ? 'bg-sage/20 text-sage border border-sage/30' : 'bg-gold/20 text-gold border border-gold/30'}`}
-                            >
-                              {t.completed ? 'Done' : 'Pending'}
-                            </span>
-                          </button>
-                        </td>
-                        <td className="p-3 text-xs text-ink/40 max-w-[200px] truncate">{t.reflection || '—'}</td>
-                        <td className="p-3">
-                          <button
-                            onClick={(e) => onDelete(e, t.id)}
-                            className="p-1.5 opacity-0 group-hover:opacity-100 hover:bg-ember/15 rounded-lg transition text-ink/30 hover:text-danger"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                  {showGoogle && googleEvents.map(g => (
-                    <tr key={g.id} className="border-b border-white/5 last:border-0">
-                      <td className="p-3 font-mono text-xs text-gold/50">
-                        {format(new Date(g.startTime), 'h:mm a')}{g.endTime ? `–${format(new Date(g.endTime), 'h:mm a')}` : ''}
-                      </td>
-                      <td className="p-3">
-                        <div className="flex items-center space-x-2">
-                          <span className="text-gold/80">{g.title}</span>
-                        </div>
-                      </td>
-                      <td className="p-3 text-xs text-ink/30">—</td>
-                      <td className="p-3">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gold/10 text-gold/80">Google</span>
-                      </td>
-                      <td className="p-3 text-xs text-ink/30">—</td>
-                      <td className="p-3"></td>
-                    </tr>
-                  ))}
-                  {allTasks.length === 0 && (
-                    <tr><td colSpan={6} className="p-6 text-center text-ink/40">No deeds scheduled for today.</td></tr>
-                  )}
-                </tbody>
-              </table>
-              </div>
-            </div>
+    <Panel padded={false}>
+      <ul className="divide-y divide-parchment/[0.06]">
+        {rows.map(({ t, g }) => t ? (
+          <li key={t.id} className="flex items-center pl-1 pr-3">
+            <TickBox done={t.completed} label={t.title} onClick={() => onToggle(t)} />
+            <button type="button" onClick={() => onOpen(t)} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50">
+              <span className="min-w-0 flex-1">
+                <span className={cx('line-clamp-2 break-words text-[15px] leading-snug', t.completed ? 'text-parchment/60 line-through' : 'text-parchment')}>{t.title}</span>
+                <span className="block text-[13px] tabular-nums text-parchment/65">{range(t.startTime, t.endTime)}<span className="pointer-fine:hidden"> · {t.weight} {t.weight === 1 ? 'pt' : 'pts'}</span></span>
+              </span>
+              {!t.completed && <span className="hidden shrink-0 sm:block"><CountdownChip task={t} now={countdownNow} /></span>}
+            </button>
+            <span className="hidden shrink-0 items-center gap-1 pl-3 pointer-fine:flex">
+              <input type="number" min="1" step="any" value={t.weight} aria-label={`Points for ${t.title}`} onChange={(e) => onWeightChange(t, parseFloat(e.target.value) || 1)}
+                className="h-9 w-16 rounded-lg border border-parchment/15 bg-transparent px-2 text-right text-sm tabular-nums outline-none focus:border-gold" />
+              <span className="w-20 text-[13px] tabular-nums text-parchment/65">pts · {totalPoints > 0 ? Math.round((t.weight / totalPoints) * 100) : 0}%</span>
+              <IconButton icon={Trash2} label={`Delete ${t.title}`} onClick={(e) => onDelete(e, t.id)} />
+            </span>
+          </li>
+        ) : (
+          <li key={g!.id} className="flex min-h-14 items-center gap-3 px-4 py-2">
+            <Calendar className="h-4 w-4 shrink-0 text-parchment/65" aria-hidden />
+            <span className="min-w-0"><span className="line-clamp-2 text-[15px] leading-snug">{g!.title}</span><span className="block text-[13px] tabular-nums text-parchment/65">{range(g!.startTime, g!.endTime)} · Google</span></span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   )
 }

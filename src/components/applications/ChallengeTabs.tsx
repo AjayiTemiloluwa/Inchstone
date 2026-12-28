@@ -26,7 +26,7 @@ export function ChallengeTabs() {
             aria-current={active ? 'page' : undefined}
             className={cx(
               'relative flex min-h-11 min-w-0 items-center gap-2 rounded-xl border px-3 text-sm font-medium leading-tight transition-colors sm:-mb-px sm:shrink-0 sm:rounded-none sm:border-0',
-              active ? 'border-gold/40 bg-gold/10 text-parchment sm:bg-transparent' : 'border-gold/10 text-parchment/55 hover:text-parchment/80',
+              active ? 'border-gold/40 bg-gold/10 text-parchment sm:bg-transparent' : 'border-gold/10 text-parchment/65 hover:text-parchment/80',
             )}
           >
             <Icon className={cx('h-4 w-4 shrink-0', active ? 'text-gold' : 'text-gold-dim')} strokeWidth={1.6} aria-hidden="true" />

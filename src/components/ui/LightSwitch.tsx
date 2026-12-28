@@ -154,7 +154,7 @@ export function LightSwitch() {
         aria-label={dark ? 'Turn the lights on (light mode)' : 'Turn the lights off (dark mode)'}
         aria-pressed={dark}
         title={dark ? 'Pull: lights on' : 'Pull: lights off'}
-        className="absolute left-[24.5px] top-[46px] block h-[18px] w-[14px] touch-none outline-none before:absolute before:-inset-3 before:content-[''] focus-visible:rounded-full focus-visible:ring-2 focus-visible:ring-gold"
+        className="absolute left-[24.5px] top-[46px] block h-[18px] w-[14px] touch-none outline-none before:absolute before:-inset-x-[15px] before:-bottom-[10px] before:-top-[34px] before:content-[''] focus-visible:rounded-full focus-visible:ring-2 focus-visible:ring-gold"
       >
         <span
           aria-hidden="true"

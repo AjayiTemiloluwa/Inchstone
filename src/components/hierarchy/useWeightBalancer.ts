@@ -1,4 +1,5 @@
 'use client'
+import { useToast } from '@/components/ui/ToastProvider'
 
 import { useState } from 'react'
 import { useHierarchyStore, type Item } from '@/stores/hierarchyStore'
@@ -11,6 +12,7 @@ import { equalWeight } from './itemTree'
  */
 export function useWeightBalancer(siblings: Item[]) {
   const updateItem = useHierarchyStore(s => s.updateItem)
+  const { showToast } = useToast()
   const updateItemScoreMode = useHierarchyStore(s => s.updateItemScoreMode)
   const [locked, setLocked] = useState<Record<string, boolean>>({})
   const [overrides, setOverrides] = useState<Record<string, number>>({})
@@ -39,7 +41,7 @@ export function useWeightBalancer(siblings: Item[]) {
   }
 
   const changeScore = (id: string, score: number) => {
-    void updateItemScoreMode(id, 'manual', score)
+    updateItemScoreMode(id, 'manual', score).catch(() => showToast('Could not save that score', 'error'))
   }
 
   const resetWeights = () => {
@@ -53,7 +55,7 @@ export function useWeightBalancer(siblings: Item[]) {
   }
 
   const resetScores = () => {
-    siblings.forEach(m => { void updateItemScoreMode(m.id, 'auto') })
+    siblings.forEach(m => { updateItemScoreMode(m.id, 'auto').catch(() => showToast('Could not save that score', 'error')) })
   }
 
   const toggleLock = (id: string) => setLocked(prev => ({ ...prev, [id]: !prev[id] }))

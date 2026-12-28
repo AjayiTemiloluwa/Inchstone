@@ -84,7 +84,7 @@ export function InlineEdit({
       maxLength,
       className:
         inputClassName ||
-        'w-full min-w-0 flex-1 rounded-md border border-gold/40 bg-mist/20 px-2 py-1 text-sm text-ink outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-ink/30',
+        'w-full min-w-0 flex-1 rounded-md border border-gold/40 bg-mist/20 px-2 py-1 text-sm text-ink outline-none focus:ring-2 focus:ring-gold/30 placeholder:text-parchment/50',
     }
 
     return (
@@ -146,7 +146,7 @@ export function InlineEdit({
                 cancel()
               }}
               aria-label="Cancel"
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-ink/40 transition-colors hover:bg-white/5 hover:text-ink"
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-parchment/60 transition-colors hover:bg-white/5 hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -165,7 +165,7 @@ export function InlineEdit({
           e.stopPropagation()
           startEdit()
         }}
-        className={`block max-w-full cursor-text truncate text-left ${className} ${!value && placeholder ? 'italic text-ink/35' : ''}`}
+        className={`block max-w-full cursor-text truncate text-left ${className} ${!value && placeholder ? 'italic text-parchment/60' : ''}`}
       >
         {value || placeholder}
       </button>
@@ -176,7 +176,7 @@ export function InlineEdit({
             startEdit()
           }}
           aria-label="Edit"
-          className={`ml-1 grid h-6 w-6 shrink-0 place-items-center rounded-md p-1 text-ink/25 transition-colors hover:bg-gold/15 hover:text-gold ${
+          className={`ml-1 grid h-6 w-6 shrink-0 place-items-center rounded-md p-1 text-parchment/60 transition-colors hover:bg-gold/15 hover:text-gold ${
             pencil === 'always' ? '' : 'opacity-0 group-hover/ie:opacity-100 focus-visible:opacity-100'
           }`}
         >

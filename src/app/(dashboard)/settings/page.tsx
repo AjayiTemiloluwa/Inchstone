@@ -16,7 +16,6 @@ import { CheckCircle, XCircle, Smartphone, Database, ChevronDown, RotateCcw, Pla
 import { Loader } from '@/components/ui/Loader'
 import { GoogleCalendarCard } from '@/components/ui/GoogleCalendarCard'
 import { WidgetCard } from '@/components/ui/WidgetCard'
-import { Scramble } from '@/components/ui/motion'
 import { useToast } from '@/components/ui/ToastProvider'
 import { Page, PageHeader, Section, Panel, Button, Badge, cx } from '@/components/ds'
 
@@ -34,7 +33,7 @@ function SettingRow({ label, description, children, className }: {
     <div className={cx('flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6', className)}>
       <div className="min-w-0">
         <p className="text-body font-medium text-parchment">{label}</p>
-        {description && <p className="mt-1 text-caption text-parchment/55">{description}</p>}
+        {description && <p className="mt-1 text-caption text-parchment/65">{description}</p>}
       </div>
       {children && <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -139,7 +138,7 @@ export default function SettingsPage() {
     <Page width="narrow" className="pb-24">
       <PageHeader
         eyebrow="Preferences"
-        title={<Scramble text="Settings" mono={false} />}
+        title="Settings"
         description="How Inchstone looks, reaches you, and connects to the rest of your day."
       />
 
@@ -149,7 +148,7 @@ export default function SettingsPage() {
           <a
             key={g.id}
             href={`#${g.id}`}
-            className="shrink-0 rounded-full border border-gold/20 px-3.5 py-1.5 text-caption font-medium text-parchment/70 transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-gold/20 px-4 text-sm pointer-fine:min-h-9 font-medium text-parchment/70 transition-colors hover:border-gold/50 hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
           >
             {g.label}
           </a>
@@ -160,7 +159,7 @@ export default function SettingsPage() {
       <Section id="settings-profile" title="Profile">
         <Panel className="space-y-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gold/15 bg-mist font-display text-heading text-parchment/50">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-gold/15 bg-mist font-display text-heading text-parchment/65">
               {user?.imageUrl ? (
                 <img src={user.imageUrl} alt="Profile" className="h-full w-full object-cover" />
               ) : (
@@ -170,7 +169,7 @@ export default function SettingsPage() {
             <div className="min-w-0">
               <p className="break-words text-heading text-parchment">{user?.fullName || 'User'}</p>
               <p className="break-all font-mono text-mono text-parchment/60">{user?.primaryEmailAddress?.emailAddress || 'No email'}</p>
-              <p className="mt-1 text-caption text-parchment/40">Account managed via Clerk</p>
+              <p className="mt-1 text-caption text-parchment/65">Account managed via Clerk</p>
             </div>
           </div>
           <Divider />
@@ -260,7 +259,7 @@ export default function SettingsPage() {
           </SettingRow>
 
           {emailStatus !== null && emailOpen && (
-            <div className="mt-4 space-y-2 border-t border-gold/10 pt-4 text-body text-parchment/55">
+            <div className="mt-4 space-y-2 border-t border-gold/10 pt-4 text-body text-parchment/65">
               {emailStatus.ready ? (
                 <p className="flex items-start gap-2 text-moss">
                   <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
@@ -277,7 +276,7 @@ export default function SettingsPage() {
                     </span>
                   </p>
                   {emailStatus.apiKey && (
-                    <p className="text-caption text-parchment/50">
+                    <p className="text-caption text-parchment/65">
                       Resend only lets <span className="font-mono">onboarding@resend.dev</span> send to your own account,
                       so partner invites are rejected until you verify a domain. Add one at{' '}
                       <a
@@ -293,7 +292,7 @@ export default function SettingsPage() {
                     </p>
                   )}
                   {!emailStatus.apiKey && (
-                    <p className="text-caption text-parchment/50">
+                    <p className="text-caption text-parchment/65">
                       Add a <span className="font-mono">RESEND_API_KEY</span> to your environment to start sending invite
                       emails.
                     </p>
@@ -351,10 +350,10 @@ export default function SettingsPage() {
           >
             <span className="min-w-0">
               <span className="block text-body font-medium text-ember">Data &amp; reset</span>
-              <span className="mt-1 block text-caption text-parchment/50">Reseed the framework or wipe everything.</span>
+              <span className="mt-1 block text-caption text-parchment/65">Reseed the framework or wipe everything.</span>
             </span>
             <ChevronDown
-              className={cx('h-4 w-4 shrink-0 text-parchment/45 transition-transform motion-reduce:transition-none', dangerOpen && 'rotate-180')}
+              className={cx('h-4 w-4 shrink-0 text-parchment/65 transition-transform motion-reduce:transition-none', dangerOpen && 'rotate-180')}
               strokeWidth={1.5}
               aria-hidden="true"
             />

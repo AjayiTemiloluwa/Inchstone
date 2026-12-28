@@ -71,7 +71,7 @@ export function MilestoneFormModal({ goal, initial, onClose }: Props) {
     <PlanSheet
       title={initial ? 'Edit milestone' : 'Add milestone'}
       onClose={onClose}
-      zClass="z-[60]"
+      zClass="z-[110]"
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>Cancel</Button>

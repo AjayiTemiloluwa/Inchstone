@@ -204,12 +204,12 @@ export function GoogleCalendarCard() {
   const connected = status !== null && status.connected
 
   return (
-    <Card className="p-5 border hairline">
+    <Card className="p-5 border border-gold/15">
       <h2 className="text-heading text-parchment flex items-center gap-2">
         <Calendar className="w-4 h-4 text-gold-dim" strokeWidth={1.5} />
         <span>Google Calendar</span>
       </h2>
-      <p className="mt-1 text-xs text-parchment/45">
+      <p className="mt-1 text-xs text-parchment/65">
         View Google events alongside your daily deeds — optionally push deeds back.
       </p>
 
@@ -224,7 +224,7 @@ export function GoogleCalendarCard() {
               disabled={busy || status === null}
               data-cursor={`Use ${m.label.toLowerCase()} sync`}
               className={`text-left rounded-md border px-3 py-2.5 transition-colors disabled:opacity-60 ${
-                active ? 'border-gold/60 bg-gold/5' : 'border-hairline hover:border-parchment/25'
+                active ? 'border-gold/60 bg-gold/5' : 'border-gold/15 hover:border-parchment/25'
               }`}
             >
               <span className="flex items-center gap-2">
@@ -233,10 +233,10 @@ export function GoogleCalendarCard() {
                   {m.label}
                 </span>
                 {m.value === 'pull' && (
-                  <span className="font-mono text-[10px] text-gold-dim/80">recommended</span>
+                  <span className="font-mono text-[12px] text-gold-dim/80">recommended</span>
                 )}
               </span>
-              <span className="block mt-1 text-xs text-parchment/45">{m.hint}</span>
+              <span className="block mt-1 text-xs text-parchment/65">{m.hint}</span>
             </button>
           )
         })}
@@ -245,7 +245,7 @@ export function GoogleCalendarCard() {
       {/* Status + actions */}
       <div className="mt-4 flex items-center justify-between gap-3 flex-wrap">
         {status === null ? (
-          <span className="font-mono text-sm text-parchment/45">Checking…</span>
+          <span className="font-mono text-sm text-parchment/65">Checking…</span>
         ) : !configured ? (
           <span className="flex items-center gap-1.5 font-mono text-sm text-ember/80">
             <XCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
@@ -256,7 +256,7 @@ export function GoogleCalendarCard() {
             <CheckCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             Connected · {status.mode === 'two' ? 'two-way' : 'pull-only'}
             {fmtLast(status.lastSyncedAt) && (
-              <span className="text-parchment/35">· synced {fmtLast(status.lastSyncedAt)}</span>
+              <span className="text-parchment/65">· synced {fmtLast(status.lastSyncedAt)}</span>
             )}
           </span>
         ) : status.needsReconnect ? (
@@ -265,7 +265,7 @@ export function GoogleCalendarCard() {
             Google access expired. Choose a mode above to reconnect.
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 font-mono text-sm text-parchment/45">
+          <span className="flex items-center gap-1.5 font-mono text-sm text-parchment/65">
             <XCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
             Not connected
           </span>
@@ -277,7 +277,7 @@ export function GoogleCalendarCard() {
               onClick={syncNow}
               disabled={busy}
               data-cursor="Pull events from Google now"
-              className="rounded-md border-hairline px-3 py-1.5 text-sm text-parchment hover:border-gold transition-colors disabled:opacity-50 flex items-center gap-1.5"
+              className="min-h-11 rounded-lg border border-gold/15 px-3 py-1.5 pointer-fine:min-h-9 text-sm text-parchment hover:border-gold transition-colors disabled:opacity-50 flex items-center gap-1.5"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} strokeWidth={1.5} />
               Sync now
@@ -288,7 +288,7 @@ export function GoogleCalendarCard() {
               onClick={connect}
               disabled={busy}
               data-cursor="Sync your Google Calendar"
-              className="rounded-md border-hairline px-3 py-1.5 text-sm text-parchment hover:border-gold transition-colors disabled:opacity-50"
+              className="min-h-11 rounded-lg border border-gold/15 px-3 py-1.5 pointer-fine:min-h-9 text-sm text-parchment hover:border-gold transition-colors disabled:opacity-50"
             >
               Connect
             </button>
@@ -307,13 +307,13 @@ export function GoogleCalendarCard() {
       </div>
 
       {configured && !connected && choice === 'two' && (
-        <p className="mt-2 text-xs text-parchment/45">
+        <p className="mt-2 text-xs text-parchment/65">
           Two-way needs write access — Google will ask you to confirm once.
         </p>
       )}
-      {note && <p className="mt-2 text-xs font-mono text-parchment/50">{note}</p>}
+      {note && <p className="mt-2 text-xs font-mono text-parchment/65">{note}</p>}
       {redirectHint && (
-        <p className="mt-1 break-all font-mono text-[11px] text-gold-dim/80">
+        <p className="mt-1 break-all font-mono text-[12px] text-gold-dim/80">
           Redirect URI: {redirectHint}
         </p>
       )}

@@ -296,7 +296,7 @@ export default function TransactionsPage() {
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortKey)}
                 aria-label="Sort by"
-                className={cx(inputClass, 'min-h-9 w-auto py-0 pr-8 text-xs')}
+                className={cx(inputClass, 'min-h-11 w-auto py-0 pr-8 pointer-fine:min-h-9')}
             >
                 <option value="date">Date</option>
                 <option value="amount">Amount</option>
@@ -319,7 +319,7 @@ export default function TransactionsPage() {
                 description="View, filter, download, and analyze all your financial transactions."
                 actions={
                     <>
-                        <Button variant="primary" icon={Download} onClick={handleDownloadCSV}>CSV</Button>
+                        <Button variant="secondary" icon={Download} onClick={handleDownloadCSV}>CSV</Button>
                         <Button variant="secondary" icon={Download} onClick={handleDownloadJSON}>JSON</Button>
                     </>
                 }
@@ -368,7 +368,7 @@ export default function TransactionsPage() {
                                             <li key={cat} className="flex items-center gap-3 px-4 py-3 sm:px-6">
                                                 <div className="min-w-0 flex-1">
                                                     <p className="truncate text-body text-parchment">{cat}</p>
-                                                    <p className="mt-0.5 font-mono text-[11px] tabular-nums text-parchment/45">
+                                                    <p className="mt-0.5 font-mono text-[12px] tabular-nums text-parchment/65">
                                                         {data.count} {data.count === 1 ? 'entry' : 'entries'}
                                                     </p>
                                                 </div>
@@ -476,7 +476,7 @@ export default function TransactionsPage() {
                                         <p className="min-w-0 truncate text-body text-parchment">{entry.category}</p>
                                         <AmountText entry={entry} className="shrink-0 text-body" />
                                     </div>
-                                    <p className="truncate font-mono text-[11px] tabular-nums text-parchment/45">
+                                    <p className="truncate font-mono text-[12px] tabular-nums text-parchment/65">
                                         {formatDate(entry.entryDate)} · {entry.purse} · {entry.type.replace('_', ' ')}
                                         {entry.priority && ['Need', 'Want', 'Offerings', 'Savings'].includes(entry.priority) && <> · {entry.priority}</>}
                                     </p>
@@ -484,7 +484,7 @@ export default function TransactionsPage() {
                                         <p className="break-words text-caption text-parchment/60">{entry.description}</p>
                                     )}
                                     {entry.comments && (
-                                        <p className="break-words text-caption text-parchment/45">{entry.comments}</p>
+                                        <p className="break-words text-caption text-parchment/65">{entry.comments}</p>
                                     )}
                                 </li>
                             ))}
@@ -508,16 +508,16 @@ export default function TransactionsPage() {
                                 <tbody className="divide-y divide-gold/10">
                                     {sortedEntries.map(entry => (
                                         <tr key={entry.id} className="transition-colors hover:bg-gold/[0.03]">
-                                            <td className="whitespace-nowrap px-4 py-3 font-mono text-mono tabular-nums text-parchment/45">{formatDate(entry.entryDate)}</td>
+                                            <td className="whitespace-nowrap px-4 py-3 font-mono text-mono tabular-nums text-parchment/65">{formatDate(entry.entryDate)}</td>
                                             <td className="px-4 py-3"><TypeBadge type={entry.type} /></td>
                                             <td className="px-4 py-3 text-parchment">{entry.category}</td>
-                                            <td className="max-w-[200px] truncate px-4 py-3 text-parchment/55">{entry.description || '-'}</td>
+                                            <td className="max-w-[200px] truncate px-4 py-3 text-parchment/65">{entry.description || '-'}</td>
                                             <td className="px-4 py-3 text-right"><AmountText entry={entry} /></td>
                                             <td className="max-w-[160px] px-4 py-3"><PurseLabel name={entry.purse} /></td>
-                                            <td className="px-4 py-3 text-parchment/40">
+                                            <td className="px-4 py-3 text-parchment/65">
                                                 {entry.priority ? <SectionBadge priority={entry.priority} /> : '-'}
                                             </td>
-                                            <td className="max-w-[150px] truncate px-4 py-3 text-caption text-parchment/45">{entry.comments || '-'}</td>
+                                            <td className="max-w-[150px] truncate px-4 py-3 text-caption text-parchment/65">{entry.comments || '-'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -537,7 +537,7 @@ export default function TransactionsPage() {
                         >
                             Previous
                         </Button>
-                        <span className="text-center font-mono text-mono tabular-nums text-parchment/50">
+                        <span className="text-center font-mono text-mono tabular-nums text-parchment/65">
                             Page {page + 1} of {totalPages}
                         </span>
                         <Button

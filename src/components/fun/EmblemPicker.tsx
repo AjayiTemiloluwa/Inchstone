@@ -10,7 +10,7 @@ export function EmblemPicker() {
     <div className="space-y-3">
       <div>
         <p className="text-body font-medium text-parchment">Your emblem</p>
-        <p className="text-caption text-parchment/50">The icon inside your level ring. It leads every level-up.</p>
+        <p className="text-caption text-parchment/65">The icon inside your level ring. It leads every level-up.</p>
       </div>
       <div role="radiogroup" aria-label="Emblem" className="grid grid-cols-8 gap-2">
         {EMBLEMS.map(({ id, label, Icon }) => {

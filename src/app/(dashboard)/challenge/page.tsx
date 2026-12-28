@@ -1,5 +1,6 @@
 'use client'
 
+import { intoView } from '@/lib/intoView'
 import { useCallback, useEffect, useState } from 'react'
 import { Loader } from '@/components/ui/Loader'
 import { useToast } from '@/components/ui/ToastProvider'
@@ -87,7 +88,7 @@ function BottleGauge({ pct, emoji }: { pct: number | null; emoji?: string | null
   )
 }
 
-const smallInput = 'h-11 rounded-lg border border-gold/20 bg-ink/40 px-3 text-sm text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20 pointer-fine:h-9'
+const smallInput = 'h-11 rounded-lg border border-gold/20 bg-ink/40 px-3 text-sm text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20 pointer-fine:h-9'
 
 export default function ChallengePage() {
   const { showToast, confirm } = useToast()
@@ -305,7 +306,7 @@ export default function ChallengePage() {
     <Page>
       <PageHeader
         eyebrow="Fill the bottles"
-        title="Challenge"
+        title="Challenges"
         description="Name a bottle, set a target, and pour into it from here or from any reflection."
         actions={
           <Button variant="primary" icon={showCreate ? X : Plus} onClick={() => setShowCreate(v => !v)} data-cursor="Start a new bottle">
@@ -324,6 +325,7 @@ export default function ChallengePage() {
       {/* Create form */}
       {showCreate && (
         <Section title="New bottle">
+          <span ref={intoView} aria-hidden="true" className="block scroll-mt-32" />
           <Panel className="space-y-5 animate-fadeIn">
             <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <Field label="Icon">
@@ -347,7 +349,7 @@ export default function ChallengePage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-mono text-[11px] text-parchment/45">
+              <p className="font-mono text-[12px] text-parchment/65">
                 Reference it as <span className="text-gold">@{newName.trim() || 'Name'}</span> from any reflection.
               </p>
               <div className="flex items-center gap-2">
@@ -389,15 +391,15 @@ export default function ChallengePage() {
                         <p className={cx('mt-2 font-display text-[1.75rem] leading-none tabular-nums', pct !== null && pct >= 100 ? 'text-moss' : 'text-parchment')}>
                           {pct !== null ? `${pct}%` : bottle.total.toLocaleString()}
                         </p>
-                        <p className="mt-1.5 truncate font-mono text-[11px] tabular-nums text-parchment/45">
+                        <p className="mt-1.5 truncate font-mono text-[12px] tabular-nums text-parchment/65">
                           {bottle.total.toLocaleString()}{unit}
                           {bottle.target ? ` / ${bottle.target.toLocaleString()}${unit}` : ''}
                         </p>
                         {pct !== null && (
-                          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em]">
+                          <p className="mt-1 font-medium text-[12px] ">
                             {pct >= 100
                               ? <span className="text-moss">Filled</span>
-                              : <span className="text-parchment/45">{Math.max(0, (bottle.target || 0) - bottle.total).toLocaleString()} to go</span>}
+                              : <span className="text-parchment/65">{Math.max(0, (bottle.target || 0) - bottle.total).toLocaleString()} to go</span>}
                           </p>
                         )}
                       </div>
@@ -413,7 +415,7 @@ export default function ChallengePage() {
                     <div className="flex min-h-11 pointer-fine:min-h-9 items-center gap-2">
                       {targetEditId === bottle.id ? (
                         <>
-                          <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/45">Target</span>
+                          <span className="shrink-0 font-medium text-[12px] text-parchment/65">Target</span>
                           <input value={targetDraft} onChange={e => setTargetDraft(e.target.value)}
                             onKeyDown={e => { if (e.key === 'Enter') handleSaveTarget(bottle) }}
                             autoFocus inputMode="decimal" placeholder="e.g. 10000"
@@ -423,7 +425,7 @@ export default function ChallengePage() {
                         </>
                       ) : (
                         <button type="button" onClick={() => openTargetEditor(bottle)} title={bottle.target != null ? 'Edit target' : 'Set a target'}
-                          className="group/target inline-flex min-h-11 pointer-fine:min-h-9 items-center gap-1.5 rounded-lg border border-dashed border-gold/20 px-2.5 font-mono text-[11px] tabular-nums text-parchment/50 transition-colors hover:border-gold/50 hover:text-parchment/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
+                          className="group/target inline-flex min-h-11 pointer-fine:min-h-9 items-center gap-1.5 rounded-lg border border-dashed border-gold/20 px-2.5 font-mono text-[12px] tabular-nums text-parchment/65 transition-colors hover:border-gold/50 hover:text-parchment/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
                           <Target aria-hidden="true" className="h-3.5 w-3.5 text-gold-dim" strokeWidth={1.75} />
                           <span>{bottle.target != null ? `Target ${bottle.target.toLocaleString()}${unit}` : 'Set target'}</span>
                           {bottle.target != null && <Pencil aria-hidden="true" className="h-3 w-3 opacity-0 transition-opacity group-hover/target:opacity-100" />}
@@ -437,7 +439,7 @@ export default function ChallengePage() {
                         <textarea value={challengeText} onChange={e => setChallengeText(e.target.value)}
                           onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSaveChallenge(bottle) }}
                           rows={2} autoFocus placeholder="e.g. Fill this to 10,000 before the month ends"
-                          className="w-full resize-none rounded-lg border border-gold/20 bg-ink/40 p-2.5 text-sm text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20"
+                          className="w-full resize-none rounded-lg border border-gold/20 bg-ink/40 p-2.5 text-sm text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20"
                           aria-label={`Challenge for ${bottle.name}`} />
                         <div className="flex items-center gap-2">
                           <input type="date" value={challengeDue} onChange={e => setChallengeDue(e.target.value)}
@@ -459,8 +461,8 @@ export default function ChallengePage() {
                     ) : (
                       <button type="button" onClick={() => openChallengeEditor(bottle)}
                         className="flex min-h-11 items-center gap-2 rounded-lg border border-dashed border-gold/20 px-3 text-left transition-colors hover:border-gold/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
-                        <Flag aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-parchment/35" strokeWidth={1.75} />
-                        <span className="text-sm text-parchment/45">Add a challenge for this bottle…</span>
+                        <Flag aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-parchment/65" strokeWidth={1.75} />
+                        <span className="text-sm text-parchment/65">Add a challenge for this bottle…</span>
                       </button>
                     )}
 
@@ -479,7 +481,7 @@ export default function ChallengePage() {
                   <div className="border-t border-gold/10 px-4 pb-3 sm:px-5">
                     <button type="button" onClick={() => setExpandedId(expanded ? null : bottle.id)} aria-expanded={expanded}
                       data-cursor="See the pour log"
-                      className="flex min-h-11 w-full items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/45 transition-colors hover:text-gold focus-visible:outline-none focus-visible:text-gold">
+                      className="flex min-h-11 w-full items-center gap-1.5 font-medium text-[12px] text-parchment/65 transition-colors hover:text-gold focus-visible:outline-none focus-visible:text-gold">
                       <ChevronDown aria-hidden="true" className={cx('h-3.5 w-3.5 transition-transform', expanded && 'rotate-180')} />
                       <span className="tabular-nums">{bottle.entryCount} pour{bottle.entryCount === 1 ? '' : 's'}</span>
                     </button>
@@ -490,7 +492,7 @@ export default function ChallengePage() {
                           <li key={entry.id} className="flex items-center gap-3 rounded-lg px-2 py-1 text-sm hover:bg-gold/[0.04]">
                             <span className="w-16 shrink-0 font-mono text-xs font-semibold tabular-nums text-gold">{entry.amount > 0 ? '+' : ''}{entry.amount.toLocaleString()}</span>
                             <span className="min-w-0 flex-1 truncate text-parchment/60">{entry.note || (entry.sourceType === 'manual' ? 'Manual pour' : `From ${entry.sourceType}`)}</span>
-                            <span className="shrink-0 font-mono text-[10px] tabular-nums text-parchment/35">
+                            <span className="shrink-0 font-mono text-[12px] tabular-nums text-parchment/65">
                               {new Date(entry.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                             </span>
                             <IconButton icon={X} label="Remove pour" tone="danger" onClick={() => handleDeleteEntry(bottle.id, entry.id)} />
@@ -499,7 +501,7 @@ export default function ChallengePage() {
                       </ul>
                     )}
                     {expanded && bottle.entries.length === 0 && (
-                      <p className="pb-1 font-mono text-[11px] text-parchment/40">
+                      <p className="pb-1 font-mono text-[12px] text-parchment/65">
                         No pours yet — pour above or @mention from a reflection.
                       </p>
                     )}

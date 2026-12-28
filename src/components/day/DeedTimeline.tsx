@@ -161,7 +161,7 @@ export function DeedTimeline({
               {nowLineTop !== null && (
                 <button
                   onClick={() => scrollRef.current?.scrollTo({ top: Math.max(0, nowLineTop - 150), behavior: 'smooth' })}
-                  className="absolute right-3 top-3 z-30 rounded-full border border-ember/40 bg-ember/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-danger backdrop-blur hover:bg-ember/25 transition"
+                  className="absolute right-3 top-3 z-30 rounded-full border border-ember/40 bg-ember/15 px-3 py-1 text-[12px] font-bold text-danger backdrop-blur hover:bg-ember/25 transition"
                 >
                   Jump to now
                 </button>
@@ -169,7 +169,7 @@ export function DeedTimeline({
               <div ref={scrollRef} className="overflow-y-auto flex w-full scroll-smooth" data-lenis-prevent style={{ maxHeight: 'min(1536px, 65dvh)' }}>
               <div className="w-14 sm:w-20 shrink-0 border-r border-white/10 bg-black/20 relative z-10" style={{ height: `${24 * 64}px` }}>
                 {HOURS.map(hour => (
-                  <div key={hour} className="absolute left-0 right-0 text-right pr-1.5 sm:pr-3 text-[10px] font-mono text-ink/40" style={{ top: `${hour * 64 + 6}px`, height: '64px' }}>
+                  <div key={hour} className="absolute left-0 right-0 text-right pr-1.5 sm:pr-3 text-[12px] font-mono text-parchment/60" style={{ top: `${hour * 64 + 6}px`, height: '64px' }}>
                     {formatHourLabel(hour)}
                   </div>
                 ))}
@@ -180,7 +180,7 @@ export function DeedTimeline({
                 ))}
                 {nowLineTop !== null && (
                   <div className="absolute left-0 right-0 flex items-center z-20 pointer-events-none" style={{ top: `${nowLineTop}px` }}>
-                    <span className="rounded-full bg-ember px-1.5 py-0.5 font-mono text-[9px] font-bold text-ink shadow-md">{format(now, 'h:mm')}</span>
+                    <span className="rounded-full bg-ember px-1.5 py-0.5 font-mono text-[12px] font-bold text-ink shadow-md">{format(now, 'h:mm')}</span>
                     <div className="flex-1 h-px bg-ember/80" />
                   </div>
                 )}
@@ -196,10 +196,10 @@ export function DeedTimeline({
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="font-semibold truncate text-gold/90">{task.title}</span>
-                          <span className="shrink-0 font-mono text-[8px] uppercase tracking-wider text-gold/50">Google</span>
+                          <span className="shrink-0 font-medium text-[12px] text-gold/50">Google</span>
                         </div>
                         {task.startTime && task.endTime && (
-                          <span className="mt-1 block text-[10px] font-mono text-gold/50">
+                          <span className="mt-1 block text-[12px] font-mono text-gold/50">
                             {format(new Date(task.startTime), 'h:mm a')} - {format(new Date(task.endTime), 'h:mm a')}
                           </span>
                         )}
@@ -215,7 +215,7 @@ export function DeedTimeline({
                     <div
                       key={task.id}
                       onClick={(e) => { e.stopPropagation(); onOpen(task) }}
-                      className={`absolute rounded-2xl border px-3 py-2 text-left text-xs flex flex-col justify-between transition-all duration-200 cursor-pointer group/task select-none overflow-hidden task-block shadow-sm hover:shadow-lg hover:z-30 ${task.completed ? 'text-ink/50 opacity-75' : 'text-ink hover:-translate-y-0.5'}`}
+                      className={`absolute rounded-2xl border px-3 py-2 text-left text-xs flex flex-col justify-between transition-all duration-200 cursor-pointer group/task select-none overflow-hidden task-block shadow-sm hover:shadow-lg hover:z-30 ${task.completed ? 'text-parchment/60 opacity-75' : 'text-ink hover:-translate-y-0.5'}`}
                       style={{ top: `${top + 2}px`, height: `${height - 4}px`, left: `${left}%`, width: `${width}%`, zIndex: 10, borderLeft: `4px solid ${taskBorderColor}`, borderColor: `color-mix(in srgb, ${taskBorderColor} 30%, transparent)`, background: task.completed ? `color-mix(in srgb, ${taskBorderColor} 10%, transparent)` : `color-mix(in srgb, ${taskBorderColor} 18%, transparent)` }}
                     >
                       {!task.completed && task.progress > 0 && (
@@ -224,19 +224,19 @@ export function DeedTimeline({
                       <div className="flex items-start justify-between gap-1">
                         <div className="flex items-center space-x-1.5 min-w-0">
                           <button data-tick data-done={task.completed ? 1 : 0} onClick={(e) => { e.stopPropagation(); onToggle(task) }} className="shrink-0">
-                            {task.completed ? <CheckCircle2 className="w-3.5 h-3.5 text-sage" /> : <Circle className="w-3.5 h-3.5 text-ink/30" />}
+                            {task.completed ? <CheckCircle2 className="w-3.5 h-3.5 text-sage" /> : <Circle className="w-3.5 h-3.5 text-parchment/60" />}
                           </button>
                           <span className={`font-semibold truncate ${task.completed ? 'line-through' : ''}`}>{task.title}</span>
                           {task.isImportant && <Star className="w-3 h-3 shrink-0 fill-gold text-gold" />}
                         </div>
-                        <button onClick={(e) => onDelete(e, task.id)} className="shrink-0 p-0.5 opacity-0 group-hover/task:opacity-100 hover:bg-ember/15 rounded transition text-ink/30 hover:text-danger" title="Delete">
+                        <button onClick={(e) => onDelete(e, task.id)} className="shrink-0 p-0.5 opacity-0 group-hover/task:opacity-100 hover:bg-ember/15 rounded transition text-parchment/60 hover:text-danger" title="Delete">
                           <Trash2 className="w-3 h-3" />
                         </button>
                       </div>
                       <div className="space-y-1 mt-1">
                         {task.startTime && task.endTime && (
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[10px] text-ink/40 font-mono">
+                            <span className="text-[12px] text-parchment/60 font-mono">
                               {format(new Date(task.startTime), 'h:mm a')} - {format(new Date(task.endTime), 'h:mm a')}
                             </span>
                             <CountdownChip task={task} now={countdownNow} />
@@ -245,7 +245,7 @@ export function DeedTimeline({
                         {task.categoryId && (() => {
                           const category = categories.find(i => i.id === task.categoryId)
                           return category ? (
-                            <span className="inline-block text-[8px] font-bold uppercase tracking-wider bg-gold/20 text-gold px-1.5 py-0.5 rounded">
+                            <span className="inline-block text-[12px] font-bold bg-gold/20 text-gold px-1.5 py-0.5 rounded">
                               {category.title}
                             </span>
                           ) : null

@@ -112,17 +112,17 @@ export function CategoryGoalsList({
                   onClick={() => { setOpenCategoryId(isOpen ? null : category.id); setOpenItemId(null) }}
                   className="-mx-2 flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
                   <ChevronDown aria-hidden="true" strokeWidth={1.75}
-                    className={cx('h-4 w-4 shrink-0 transition-transform duration-200', isOpen ? 'rotate-180 text-gold' : 'text-parchment/40')} />
+                    className={cx('h-4 w-4 shrink-0 transition-transform duration-200', isOpen ? 'rotate-180 text-gold' : 'text-parchment/65')} />
                   <span className="truncate text-heading text-parchment">{category.title}</span>
                 </button>
                 <ScoreTag className="flex items-center gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/45">Score</span>
+                  <span className="font-medium text-[12px] text-parchment/65">Score</span>
                   {quarterMode ? (
                     <>
                       <input type="number" min="0" max="100" value={Math.round(catScore)} aria-label={`${category.title} score`}
                         onChange={e => updateItem(category.id, { progress: parseFloat(e.target.value) || 0 })}
                         className="h-9 w-16 rounded-lg border border-gold/20 bg-ink/40 px-2 text-right font-mono text-sm tabular-nums text-parchment focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20" />
-                      <span className="font-mono text-[11px] text-parchment/45">%</span>
+                      <span className="font-mono text-[12px] text-parchment/65">%</span>
                     </>
                   ) : (
                     <Percent value={catScore} className="text-heading text-parchment" />
@@ -134,7 +134,7 @@ export function CategoryGoalsList({
               {isOpen && (
                 <div className="space-y-4 border-t border-gold/10 p-4 animate-fadeIn sm:px-6 sm:pb-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">{goalsLabel}</span>
+                    <span className="font-medium text-[12px] text-parchment/65">{goalsLabel}</span>
                     <div className="flex items-center gap-2">
                       {quarterMode && (
                         <Badge tone={Math.round(weightSum) === 100 ? 'moss' : 'ember'}>Total Q-Weight {Math.round(weightSum)}%</Badge>
@@ -164,7 +164,7 @@ export function CategoryGoalsList({
                     ))}
                   </div>
                   {goals.length === 0 && !addingGoal && (
-                    <p className="text-caption text-parchment/45">{emptyText}</p>
+                    <p className="text-caption text-parchment/65">{emptyText}</p>
                   )}
                 </div>
               )}

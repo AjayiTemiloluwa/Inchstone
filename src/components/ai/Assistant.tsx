@@ -232,7 +232,7 @@ export function Assistant() {
 
   const suggestions = ctx.context === 'applications' ? ('applicationId' in ctx ? SUGGESTIONS.detail : SUGGESTIONS.list) : SUGGESTIONS.general
   const title = ctx.context === 'applications' ? 'Application assistant' : 'Inchstone assistant'
-  const iconBtn = 'flex h-10 w-10 items-center justify-center rounded-lg text-parchment/45 hover:bg-gold/[0.06] hover:text-parchment'
+  const iconBtn = 'flex h-10 w-10 items-center justify-center rounded-lg text-parchment/65 hover:bg-gold/[0.06] hover:text-parchment'
 
   return (
     <>
@@ -279,7 +279,7 @@ export function Assistant() {
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-parchment">{view === 'history' ? 'Your conversations' : convo?.title ?? title}</p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/40">
+                <p className="font-medium text-[12px] text-parchment/65">
                   {view === 'history' ? `${convos.length} saved on this device` : 'Free models · switches if one is down'}
                 </p>
               </div>
@@ -306,7 +306,7 @@ export function Assistant() {
                   <MessageSquarePlus className="h-4 w-4" aria-hidden="true" /> New chat
                 </button>
                 {convos.length === 0 ? (
-                  <p className="px-2 py-6 text-center text-sm text-parchment/45">No conversations yet.</p>
+                  <p className="px-2 py-6 text-center text-sm text-parchment/65">No conversations yet.</p>
                 ) : (
                   <ul className="space-y-1.5">
                     {convos.map((c) => (
@@ -322,10 +322,10 @@ export function Assistant() {
                           <>
                             <button type="button" onClick={() => openConvo(c)} className="min-w-0 flex-1 text-left">
                               <p className="truncate text-sm text-parchment">{c.title}</p>
-                              <p className="font-mono text-[10px] text-parchment/40">{placeLabel(c.key)} · {c.messages.length} messages · {when(c.updatedAt)}</p>
+                              <p className="font-mono text-[12px] text-parchment/65">{placeLabel(c.key)} · {c.messages.length} messages · {when(c.updatedAt)}</p>
                             </button>
                             <button type="button" onClick={() => setConfirmId(c.id)} aria-label={`Delete conversation "${c.title}"`} title="Delete"
-                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-parchment/40 transition-colors hover:bg-ember/10 hover:text-ember">
+                              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-parchment/65 transition-colors hover:bg-ember/10 hover:text-ember">
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
                           </>
@@ -346,7 +346,7 @@ export function Assistant() {
                       </div>
                     )
                     : (
-                      <button type="button" onClick={() => setConfirmId('*')} className="mt-4 w-full rounded-lg py-2 text-xs text-parchment/40 hover:text-ember">
+                      <button type="button" onClick={() => setConfirmId('*')} className="mt-4 w-full rounded-lg py-2 text-xs text-parchment/65 hover:text-ember">
                         Delete all conversations
                       </button>
                     )
@@ -422,7 +422,7 @@ export function Assistant() {
                     rows={1}
                     placeholder={ctx.context === 'applications' ? 'Ask, or paste an advert…' : 'Ask or tell me what to do…'}
                     aria-label="Message"
-                    className="max-h-40 min-h-11 flex-1 resize-none rounded-xl border border-gold/20 bg-ink/40 px-3 py-2.5 text-sm text-parchment placeholder:text-parchment/30 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20 [field-sizing:content]"
+                    className="max-h-40 min-h-11 flex-1 resize-none rounded-xl border border-gold/20 bg-ink/40 px-3 py-2.5 text-sm text-parchment placeholder:text-parchment/50 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20 [field-sizing:content]"
                   />
                   <button type="submit" disabled={!draft.trim() || busy} aria-label="Send"
                     className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold text-ink transition-opacity disabled:opacity-30">

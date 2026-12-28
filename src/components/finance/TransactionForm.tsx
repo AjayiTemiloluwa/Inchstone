@@ -184,12 +184,12 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
               {/* Only after hydration — the server has no idea what "today" means
                   for this visitor, so rendering it during SSR would just flash. */}
               {mounted && (userDate === '' ? (
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/35">today</span>
+                <span className="font-medium text-[12px] text-parchment/65">today</span>
               ) : (
                 <button
                   type="button"
                   onClick={() => setUserDate('')}
-                  className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.2em] text-gold transition-colors hover:text-gold-glow"
+                  className="inline-flex items-center gap-1 font-medium text-[12px] text-gold transition-colors hover:text-gold-glow"
                 >
                   <RotateCcw className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" /> Back to today
                 </button>
@@ -213,7 +213,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
 
           <Field label="Amount">
             <div className="relative">
-              <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-parchment/40">₦</span>
+              <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-sm text-parchment/65">₦</span>
               <input
                 type="number"
                 step="0.01"
@@ -275,7 +275,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
         </Field>
 
         <Field
-          label={<>Purse {type === 'income' && <span className="normal-case tracking-normal text-parchment/40">(income always goes to Main)</span>}</>}
+          label={<>Purse {type === 'income' && <span className="normal-case tracking-normal text-parchment/65">(income always goes to Main)</span>}</>}
           hint={type === 'income' ? 'All income is deposited into the Main purse. Use transfers to move funds to other purses.' : undefined}
         >
           <select

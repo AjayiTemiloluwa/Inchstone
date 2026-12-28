@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import prisma from '@/lib/prisma'
 import { recalculateItemProgress } from '@/lib/score'
+import { defaultSeriesEnd, occurrences, occursOn } from '@/lib/recurrence'
 
 export async function GET(req: Request) {
     try {
@@ -159,12 +160,17 @@ export async function POST(req: Request) {
         if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
         const body = await req.json()
-        const { title, recurrenceEnd, recurrencePattern } = body
+        const { recurrenceEnd, recurrencePattern } = body
+        const title = typeof body.title === 'string' ? body.title.trim() : ''
         const pattern = recurrencePattern || 'daily'
 
         if (!title) {
             return NextResponse.json({ error: 'title is required' }, { status: 400 })
         }
+
+        // Habits are told apart by name, so a second one with the same name would merge into the first.
+        const running = await prisma.task.findFirst({ where: { userId, isHabit: true, title, date: { gte: new Date(new Date().setUTCHours(0, 0, 0, 0)) } }, select: { id: true } })
+        if (running) return NextResponse.json({ error: 'You already have a habit with that name' }, { status: 409 })
 
         // Find a daily goal to attach habits to
         const anyDailyGoal = await prisma.item.findFirst({
@@ -179,9 +185,11 @@ export async function POST(req: Request) {
         // Create habit instances for the rest of the year
         const today = new Date()
         today.setUTCHours(0, 0, 0, 0)
-        const endDate = recurrenceEnd ? new Date(recurrenceEnd) : new Date(Date.UTC(new Date().getFullYear(), 11, 31, 23, 59, 59, 999))
+        const endDate = recurrenceEnd ? new Date(recurrenceEnd) : defaultSeriesEnd(today)
 
-        // Create today's instance
+        // First day: today, or for a weekday habit started at a weekend, the Monday after
+        const first = new Date(today)
+        while (pattern === 'weekdays' && !occursOn(pattern, today, first)) first.setUTCDate(first.getUTCDate() + 1)
         const todayInstance = await prisma.task.create({
             data: {
                 userId,
@@ -190,7 +198,7 @@ export async function POST(req: Request) {
                 weight: 1,
                 progress: 0,
                 completed: false,
-                date: today,
+                date: first,
                 isRecurring: true,
                 recurrencePattern: pattern,
                 recurrenceEnd: endDate,
@@ -198,67 +206,26 @@ export async function POST(req: Request) {
             }
         })
 
-        // Create future instances in batches using createMany for efficiency
-        let currentDate = new Date(today)
-        currentDate.setUTCDate(currentDate.getUTCDate() + 1)
-        let batch: any[] = []
-        let totalCreated = 1
-
-        while (currentDate <= endDate) {
-            let shouldCreate = false
-            const day = currentDate.getUTCDay()
-
-            switch (pattern) {
-                case 'daily':
-                    shouldCreate = true
-                    break
-                case 'weekly':
-                    shouldCreate = day === today.getUTCDay()
-                    break
-                case 'biweekly':
-                    shouldCreate = day === today.getUTCDay() && Math.floor((currentDate.getTime() - today.getTime()) / (7 * 24 * 60 * 60 * 1000)) % 2 === 0
-                    break
-                case 'monthly':
-                    shouldCreate = currentDate.getUTCDate() === today.getUTCDate()
-                    break
-                case 'yearly':
-                    shouldCreate = currentDate.getUTCMonth() === today.getUTCMonth() && currentDate.getUTCDate() === today.getUTCDate()
-                    break
-                case 'weekdays':
-                    shouldCreate = day >= 1 && day <= 5
-                    break
-                default:
-                    shouldCreate = false
-            }
-
-            if (shouldCreate) {
-                batch.push({
+        // Every later day, in one write
+        const later = occurrences(pattern, first, first, endDate)
+        if (later.length > 0) {
+            await prisma.task.createMany({
+                data: later.map(date => ({
                     userId,
                     goalId,
                     title,
                     weight: 1,
                     progress: 0,
                     completed: false,
-                    date: new Date(currentDate),
+                    date,
                     isRecurring: true,
                     recurrencePattern: pattern,
                     recurrenceEnd: endDate,
                     isHabit: true,
-                })
-                totalCreated++
-
-                // Execute in batches of 100 using createMany
-                if (batch.length >= 100) {
-                    await prisma.task.createMany({ data: batch })
-                    batch = []
-                }
-            }
-            currentDate.setUTCDate(currentDate.getUTCDate() + 1)
+                })),
+            })
         }
-
-        if (batch.length > 0) {
-            await prisma.task.createMany({ data: batch })
-        }
+        const totalCreated = later.length + 1
 
         return NextResponse.json({ success: true, habit: todayInstance, totalCreated })
     } catch (error) {

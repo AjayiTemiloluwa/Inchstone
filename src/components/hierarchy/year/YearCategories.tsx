@@ -105,7 +105,7 @@ export function YearCategories({ yearItem, categories, yearlyGoals, completionMa
   }
 
   return (
-    <Section title="Categories & goals" id="year-categories"
+    <Section title="Categories" id="year-categories"
       action={
         <>
           <Badge>{categories.length}</Badge>
@@ -113,7 +113,7 @@ export function YearCategories({ yearItem, categories, yearlyGoals, completionMa
             <span className="hidden sm:inline">Reset equal</span>
           </Button>
           <Button size="sm" variant="secondary" icon={addingCategory ? X : Plus} onClick={() => setAddingCategory(!addingCategory)} data-cursor="Add a life category">
-            {addingCategory ? 'Cancel' : 'Add category'}
+            {addingCategory ? 'Cancel' : <>Add<span className="hidden sm:inline"> category</span></>}
           </Button>
         </>
       }>
@@ -144,19 +144,19 @@ export function YearCategories({ yearItem, categories, yearlyGoals, completionMa
                   onClick={() => { setOpenCategoryId(isOpen ? null : category.id); setOpenItemId(null) }}
                   className="-mx-2 flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-gold/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
                   <ChevronDown aria-hidden="true" strokeWidth={1.75}
-                    className={cx('h-4 w-4 shrink-0 transition-transform duration-200', isOpen ? 'rotate-180 text-gold' : 'text-parchment/40')} />
+                    className={cx('h-4 w-4 shrink-0 transition-transform duration-200', isOpen ? 'rotate-180 text-gold' : 'text-parchment/65')} />
                   <span className="min-w-0">
                     <span className="block truncate text-heading text-parchment">{category.title}</span>
-                    {category.description && <span className="block truncate text-caption text-parchment/50">{category.description}</span>}
+                    {category.description && <span className="block truncate text-caption text-parchment/65">{category.description}</span>}
                   </span>
                 </button>
                 <div className="flex shrink-0 items-center gap-5">
                   <span className="flex flex-col items-end">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/40">Weight</span>
+                    <span className="font-medium text-[12px] text-parchment/65">Weight</span>
                     <Percent value={w} className="text-sm text-gold" />
                   </span>
                   <span className="flex flex-col items-end">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/40">Score</span>
+                    <span className="font-medium text-[12px] text-parchment/65">Score</span>
                     <Percent value={catScore} className="text-sm text-parchment" />
                   </span>
                 </div>
@@ -171,16 +171,16 @@ export function YearCategories({ yearItem, categories, yearlyGoals, completionMa
                       <CategoryActions categoryId={category.id} onEdit={() => setEditingCategoryId(category.id)} onDeleted={handleDeleted} />
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/55">Score</span>
+                      <span className="font-medium text-[12px] text-parchment/65">Score</span>
                       <PercentField label={`${category.title} score`} value={catScore}
-                        onCommit={v => { void updateItemScoreMode(category.id, 'manual', v) }} />
+                        onCommit={v => { updateItemScoreMode(category.id, 'manual', v).catch(() => showToast('Could not save that score', 'error')) }} />
                     </div>
                   </div>
                   <WeightSlider label={`${category.title} weight`} value={w} onChange={v => balancer.changeWeight(category.id, v)} />
 
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">Goals</span>
+                      <span className="font-medium text-[12px] text-parchment/65">Goals</span>
                       <div className="flex items-center gap-2">
                         <Badge tone={Math.round(goalWeightSum) === 100 ? 'moss' : 'ember'}>Total {Math.round(goalWeightSum)}%</Badge>
                         <IconButton icon={addingGoal === category.id ? X : Plus} data-cursor="Set an annual goal"
@@ -205,7 +205,7 @@ export function YearCategories({ yearItem, categories, yearlyGoals, completionMa
                           onDeleted={handleDeleted} categories={categories} onSaved={fetchItems} />
                       ))}
                     </div>
-                    {categoryGoals.length === 0 && !addingGoal && <p className="text-caption text-parchment/45">{emptyGoals}</p>}
+                    {categoryGoals.length === 0 && !addingGoal && <p className="text-caption text-parchment/65">{emptyGoals}</p>}
                   </div>
                 </div>
               )}

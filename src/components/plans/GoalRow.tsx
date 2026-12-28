@@ -55,14 +55,14 @@ export function GoalRow({ goal, onOpenDetail, onEdit, onDelete, onArchiveToggle,
           <p className={cx('truncate text-body transition-colors group-hover:text-gold', goal.isDraft ? 'italic text-parchment/70' : 'text-parchment')}>
             {excerpt}
           </p>
-          <p className="mt-0.5 font-mono text-[11px] tabular-nums text-parchment/45">
+          <p className="mt-0.5 font-mono text-[12px] tabular-nums text-parchment/65">
             {format(new Date(goal.startDate), 'MMM yyyy')} → {format(new Date(goal.targetDate), 'MMM yyyy')}
           </p>
         </button>
 
         <div className="flex min-w-0 shrink-0 flex-wrap items-center gap-1.5">
           {overdue && (
-            <span title="Target date passed" className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ember">
+            <span title="Target date passed" className="flex items-center gap-1 font-medium text-[12px] text-ember">
               <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Overdue
             </span>
           )}
@@ -77,10 +77,10 @@ export function GoalRow({ goal, onOpenDetail, onEdit, onDelete, onArchiveToggle,
       {(goal.milestones?.length ?? 0) > 0 && (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 pl-4">
           {goal.milestones!.map(m => (
-            <span key={m.id} className="inline-flex items-center gap-1.5 font-mono text-[11px] text-parchment/50" title={m.notes || m.title}>
+            <span key={m.id} className="inline-flex items-center gap-1.5 font-mono text-[12px] text-parchment/65" title={m.notes || m.title}>
               <span aria-hidden className={`inline-block h-1.5 w-1.5 rotate-45 ${m.status === 'achieved' ? 'bg-moss' : 'bg-gold-dim'}`} />
               {m.title}
-              <span className="tabular-nums text-parchment/35">{format(new Date(m.targetDate), 'MMM yyyy')}</span>
+              <span className="tabular-nums text-parchment/65">{format(new Date(m.targetDate), 'MMM yyyy')}</span>
             </span>
           ))}
         </div>

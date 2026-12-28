@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AtSign, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useToast } from '@/components/ui/ToastProvider'
 
 /**
@@ -331,7 +331,7 @@ export function BottleMentionTextarea({
               <span className="w-5 text-center text-base leading-none">{b.emoji || '🫙'}</span>
               <span className="min-w-0 flex-1 truncate font-medium">@{b.name}</span>
               {typeof b.total === 'number' && (
-                <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink/45">
+                <span className="shrink-0 font-mono text-[12px] tabular-nums text-parchment/60">
                   {b.total}{b.unit ? ` ${b.unit}` : ''}
                 </span>
               )}
@@ -345,7 +345,7 @@ export function BottleMentionTextarea({
               onMouseDown={e => { e.preventDefault(); insertBottle(mention.query.trim(), true) }}
               onMouseEnter={() => setHighlight(filtered.length)}
               className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
-                highlight === filtered.length ? 'bg-gold/15 text-gold' : 'text-ink/70 hover:bg-mist'
+                highlight === filtered.length ? 'bg-gold/15 text-gold' : 'text-parchment/70 hover:bg-mist'
               }`}
             >
               <Plus className="h-4 w-4 shrink-0 text-gold" />
@@ -354,16 +354,15 @@ export function BottleMentionTextarea({
               </span>
             </button>
           )}
-          <p className="px-3 pb-1 pt-1.5 font-mono text-[10px] text-ink/35">
+          <p className="px-3 pb-1 pt-1.5 font-mono text-[12px] text-parchment/60">
             Pick a bottle, then type the amount — e.g. @Workout 400
           </p>
         </div>
       )}
 
       {showHint && (
-        <p className="mt-1.5 flex items-center gap-1 text-[10px] text-ink/40">
-          <AtSign className="h-3 w-3 text-gold-dim" />
-          Type <span className="mx-0.5 font-mono text-gold-dim">@bottle amount</span> to fill a challenge bottle — e.g. @Workout 400
+        <p className="mt-1.5 text-[13px] leading-snug text-parchment/65">
+          Type <span className="mx-0.5 font-mono text-gold-dim">@bottle amount</span> to fill a challenge bottle, such as @Workout 400
         </p>
       )}
     </div>

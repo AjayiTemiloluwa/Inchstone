@@ -126,16 +126,16 @@ export function SectionList({ onGoalClick, onGoalEdit, onGoalAdd }: Props) {
                   className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg px-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40"
                 >
                   <ChevronDown
-                    className={cx('h-4 w-4 shrink-0 text-parchment/40 transition-transform', !isOpen && '-rotate-90')}
+                    className={cx('h-4 w-4 shrink-0 text-parchment/65 transition-transform', !isOpen && '-rotate-90')}
                     aria-hidden="true"
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-display text-lg leading-snug text-parchment">{section.name}</span>
                     {section.description && (
-                      <span className="mt-0.5 block truncate text-caption text-parchment/50">{section.description}</span>
+                      <span className="mt-0.5 block truncate text-caption text-parchment/65">{section.description}</span>
                     )}
                   </span>
-                  <span className="shrink-0 font-mono text-[11px] tabular-nums text-parchment/45">
+                  <span className="shrink-0 font-mono text-[12px] tabular-nums text-parchment/65">
                     {counts.total === 0
                       ? 'empty'
                       : `${counts.total} ${counts.total === 1 ? 'goal' : 'goals'}${counts.achieved > 0 ? `, ${counts.achieved} achieved` : ''}`}
@@ -151,7 +151,7 @@ export function SectionList({ onGoalClick, onGoalEdit, onGoalAdd }: Props) {
               {isOpen && (
                 <div id={bodyId} className="border-t border-gold/10 px-3 pb-3 sm:px-5">
                   {active.length === 0 && archived.length === 0 && (
-                    <p className="py-4 text-caption text-parchment/45">No goals here yet.</p>
+                    <p className="py-4 text-caption text-parchment/65">No goals here yet.</p>
                   )}
 
                   {active.length > 0 && (

@@ -82,5 +82,5 @@ export const HABIT_PATTERN_LABEL: Record<string, string> = {
 
 /** Shared modal chrome: bottom sheet on phones, centred card from sm up. */
 export const BACKDROP_CLASS =
-  'fixed inset-0 z-50 flex items-end justify-center bg-ink/70 sm:items-center sm:p-4'
+  'fixed inset-0 z-[110] flex items-end justify-center bg-ink/70 sm:items-center sm:p-4'
 export const SHEET_SAFE_AREA = 'pb-[env(safe-area-inset-bottom)]'

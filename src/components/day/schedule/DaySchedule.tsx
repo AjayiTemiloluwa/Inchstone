@@ -233,7 +233,7 @@ export function DaySchedule({
         {/* Hour gutter */}
         <div className="relative w-14 shrink-0 select-none border-r border-gold/10 sm:w-16" aria-hidden>
           {Array.from({ length: 24 }, (_, h) => (
-            <span key={h} className="absolute right-2 -translate-y-1/2 font-mono text-[10px] tabular-nums text-parchment/40" style={{ top: h * HOUR_PX }}>
+            <span key={h} className="absolute right-2 -translate-y-1/2 font-mono text-[12px] tabular-nums text-parchment/65" style={{ top: h * HOUR_PX }}>
               {h === 0 ? '' : label12(h * 60)}
             </span>
           ))}
@@ -262,7 +262,7 @@ export function DaySchedule({
           {ghost && (
             <div className="pointer-events-none absolute left-1 right-1 z-20 rounded-lg border-2 border-dashed border-gold/60 bg-gold/[0.12] px-2 py-1"
               style={{ top: (ghost.start / 60) * HOUR_PX, height: Math.max(18, ((ghost.end - ghost.start) / 60) * HOUR_PX) }}>
-              <span className="font-mono text-[11px] font-semibold text-gold">{label12(ghost.start)} – {label12(ghost.end)}</span>
+              <span className="font-mono text-[12px] font-semibold text-gold">{label12(ghost.start)} – {label12(ghost.end)}</span>
             </div>
           )}
 
@@ -278,10 +278,10 @@ export function DaySchedule({
                   className="absolute z-10 overflow-hidden rounded-lg border border-parchment/15 bg-parchment/[0.06] px-2 py-1 text-left transition-colors hover:border-parchment/35">
                   <span className="absolute inset-y-1 left-0 w-[3px] rounded-full bg-parchment/40" />
                   <span className="flex items-center gap-1.5 pl-1">
-                    <span className="rounded bg-parchment/15 px-1 font-mono text-[9px] font-bold text-parchment/70">{ev.source === 'google' ? 'G' : 'EV'}</span>
+                    <span className="rounded bg-parchment/15 px-1 font-mono text-[12px] font-bold text-parchment/70">{ev.source === 'google' ? 'G' : 'EV'}</span>
                     <span className="truncate text-xs font-medium text-parchment/85">{ev.title}</span>
                   </span>
-                  {!compact && <span className="block pl-1 font-mono text-[10px] text-parchment/45">{label12(item.start)} – {label12(item.end)}</span>}
+                  {!compact && <span className="block pl-1 font-mono text-[12px] text-parchment/65">{label12(item.start)} – {label12(item.end)}</span>}
                 </button>
               )
             }
@@ -308,20 +308,20 @@ export function DaySchedule({
                 <div className="flex items-start gap-1.5 pl-1">
                   <button data-tick data-done={t.completed ? 1 : 0} type="button" onClick={(e) => { e.stopPropagation(); onToggle(t) }}
                     aria-label={t.completed ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`}
-                    className={cx('mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors',
+                    className={cx('tap mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors',
                       t.completed ? 'border-moss bg-moss text-ink' : 'border-gold/50 hover:border-gold')}
                     style={hasHue && !t.completed ? { borderColor: tint(0.75) } : undefined}>
                     {t.completed && <Check className="h-3 w-3" strokeWidth={3} />}
                   </button>
-                  <span className={cx('min-w-0 flex-1 truncate text-xs font-semibold', t.completed ? 'text-parchment/50 line-through' : 'text-parchment')}>{t.title}</span>
-                  {t.isFrog && <span className="text-[11px] leading-none" aria-label="Frog">🐸</span>}
+                  <span className={cx('min-w-0 flex-1 truncate text-xs font-semibold', t.completed ? 'text-parchment/65 line-through' : 'text-parchment')}>{t.title}</span>
+                  {t.isFrog && <span className="text-[12px] leading-none" aria-label="Frog">🐸</span>}
                   {t.isImportant && <Bell className="h-3 w-3 shrink-0 text-gold" aria-label="Very important" />}
-                  {(t.isRecurring || t.isHabit) && <Repeat className="h-3 w-3 shrink-0 text-parchment/40" aria-label="Repeats" />}
+                  {(t.isRecurring || t.isHabit) && <Repeat className="h-3 w-3 shrink-0 text-parchment/65" aria-label="Repeats" />}
                   {t.priority === 'high' && <Star className="h-3 w-3 shrink-0 fill-gold text-gold" aria-label="High priority" />}
                 </div>
                 {!compact && (
-                  <span className="block pl-6 font-mono text-[10px] text-parchment/55">
-                    {label12(item.start)} – {label12(item.end)} · {t.weight} pts
+                  <span className="block pl-6 font-mono text-[12px] text-parchment/65">
+                    {label12(item.start)} – {label12(item.end)} · {t.weight} {t.weight === 1 ? 'pt' : 'pts'}
                   </span>
                 )}
                 {/* Resize handle */}
@@ -342,7 +342,7 @@ export function DaySchedule({
             <div className="pointer-events-none absolute inset-x-0 z-40 flex items-center" style={{ top: (nowMin / 60) * HOUR_PX }}>
               <span className="-ml-[5px] h-2.5 w-2.5 rounded-full bg-ember shadow-[0_0_0_3px_rgb(var(--ink-rgb)/0.9)]" />
               <span className="h-[2px] flex-1 bg-ember" />
-              <span className="mr-1 rounded-full bg-ember px-1.5 py-px font-mono text-[9px] font-bold text-ink">{label12(nowMin)}</span>
+              <span className="mr-1 rounded-full bg-ember px-1.5 py-px font-mono text-[12px] font-bold text-ink">{label12(nowMin)}</span>
             </div>
           )}
         </div>

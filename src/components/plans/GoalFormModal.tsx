@@ -144,7 +144,7 @@ export function GoalFormModal({ sectionId, planStartMonth, planEndMonth, initial
     >
       {/* Six PDP fields — placeholders are the prompts themselves */}
       {PDP_FIELDS.map(f => (
-        <Field key={f.key} label={f.key === 'overallGoal' ? f.label : <>{f.label}<span className="normal-case tracking-normal text-parchment/35"> (optional)</span></>}>
+        <Field key={f.key} label={f.key === 'overallGoal' ? f.label : <>{f.label}<span className="normal-case tracking-normal text-parchment/65"> (optional)</span></>}>
           <textarea
             id={`goal-${f.key}`}
             rows={f.rows}
@@ -158,7 +158,7 @@ export function GoalFormModal({ sectionId, planStartMonth, planEndMonth, initial
 
       {/* Dates + status */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label={<>Start date<span className="normal-case tracking-normal text-parchment/35"> (defaults to plan start)</span></>}>
+        <Field label={<>Start date<span className="normal-case tracking-normal text-parchment/65"> (defaults to plan start)</span></>}>
           <input
             id="goal-start"
             type="date"
@@ -168,7 +168,7 @@ export function GoalFormModal({ sectionId, planStartMonth, planEndMonth, initial
           />
         </Field>
         {/* Sixth PDP field */}
-        <Field label={<>Target date for completion<span className="normal-case tracking-normal text-parchment/35"> (defaults to plan end)</span></>}>
+        <Field label={<>Target date for completion<span className="normal-case tracking-normal text-parchment/65"> (defaults to plan end)</span></>}>
           <input
             id="goal-target"
             type="date"

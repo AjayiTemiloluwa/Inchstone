@@ -39,14 +39,14 @@ export function HierarchySummaryCard({
           </h3>
           <div className="flex items-center gap-4">
             <label className="flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/45">Score</span>
+              <span className="font-medium text-[12px] text-parchment/65">Score</span>
               <input type="number" min="0" max="100" value={Math.round(score)}
                 onChange={e => onScoreChange(parseFloat(e.target.value) || 0)}
                 className="h-9 w-16 rounded-lg border border-gold/20 bg-ink/40 px-2 text-right font-mono text-sm tabular-nums text-parchment focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20" />
-              <span className="font-mono text-[11px] text-parchment/45">%</span>
+              <span className="font-mono text-[12px] text-parchment/65">%</span>
             </label>
             <span className="flex items-baseline gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/45">Weight</span>
+              <span className="font-medium text-[12px] text-parchment/65">Weight</span>
               <Percent value={weight} className="text-sm text-gold" />
             </span>
           </div>
@@ -57,7 +57,7 @@ export function HierarchySummaryCard({
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-parchment/50">{childrenLabel}</span>
+          <span className="font-medium text-[12px] text-parchment/65">{childrenLabel}</span>
           <Badge tone={balanced ? 'moss' : 'ember'}>Total {Math.round(childrenTotal)}%</Badge>
         </div>
         {children}

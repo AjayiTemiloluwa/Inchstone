@@ -78,7 +78,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, item })
   } catch (error: any) {
     console.error('Failed to create item', error)
-    return NextResponse.json({ error: error.message || 'Internal Server Error', stack: error.stack }, { status: 500 })
+    return NextResponse.json({ error: 'Could not create that item' }, { status: 500 })
   }
 }
 

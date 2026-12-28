@@ -42,7 +42,7 @@ export function ProgressSegments({
         )}
       </div>
       {caption && (
-        <p className="font-mono text-[11px] tabular-nums text-parchment/45">
+        <p className="font-mono text-[12px] tabular-nums text-parchment/65">
           {counts.total === 0
             ? 'No goals yet'
             : `${counts.total} ${counts.total === 1 ? 'goal' : 'goals'}${parts.length > 0 ? ` · ${parts.join(' · ')}` : ''}`}

@@ -111,7 +111,7 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
     <section className={`space-y-4 ${className}`}>
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-sm font-display font-bold text-ink uppercase tracking-wider">Done today</h2>
-        <p className="text-[10px] text-ink/40 font-mono">{doneTasks.length} completed</p>
+        <p className="text-[12px] text-parchment/60 font-mono">{doneTasks.length} completed</p>
       </div>
 
       <div className="flex items-center gap-2 border border-white/10 rounded-lg bg-black/10 p-1">
@@ -120,7 +120,7 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
           className={`flex-1 sm:flex-none min-h-[40px] sm:min-h-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition ${
             view === 'hour'
               ? 'bg-gold/10 text-gold border border-gold/30'
-              : 'text-ink/50 hover:text-ink hover:bg-white/5'
+              : 'text-parchment/60 hover:text-ink hover:bg-white/5'
           }`}
         >
           <Clock className="w-3 h-3 shrink-0" /> By hour
@@ -130,7 +130,7 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
           className={`flex-1 sm:flex-none min-h-[40px] sm:min-h-0 flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs rounded-md transition ${
             view === 'challenge'
               ? 'bg-gold/10 text-gold border border-gold/30'
-              : 'text-ink/50 hover:text-ink hover:bg-white/5'
+              : 'text-parchment/60 hover:text-ink hover:bg-white/5'
           }`}
         >
           <FlaskConical className="w-3 h-3 shrink-0" /> By challenge
@@ -140,13 +140,13 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
       {view === 'hour' && (
         <div className="space-y-2">
           {byHour.length === 0 && (
-            <p className="text-[10px] text-ink/40 text-center py-4">No completed deeds yet today.</p>
+            <p className="text-[12px] text-parchment/60 text-center py-4">No completed deeds yet today.</p>
           )}
           {byHour.map(([hour, tasks]) => (
             <div key={hour} className="space-y-1.5">
               <div className="flex items-center gap-2 px-2">
-                <span className="text-[9px] font-bold text-ink/40 font-mono">{hourLabel(hour)}</span>
-                <span className="ml-auto text-[9px] font-mono text-ink/30">{tasks.length} deed{tasks.length !== 1 ? 's' : ''}</span>
+                <span className="text-[12px] font-bold text-parchment/60 font-mono">{hourLabel(hour)}</span>
+                <span className="ml-auto text-[12px] font-mono text-parchment/60">{tasks.length} deed{tasks.length !== 1 ? 's' : ''}</span>
               </div>
               <div className="space-y-1">
                 {tasks.map(t => (
@@ -155,17 +155,17 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
                     className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/5 bg-black/20 hover:border-gold/40 transition group"
                   >
                     <CheckIcon completed={true} />
-                    <span className={`flex-1 min-w-0 text-sm ${t.completed ? 'line-through text-ink/50' : 'text-ink'}`}>
+                    <span className={`flex-1 min-w-0 text-sm ${t.completed ? 'line-through text-parchment/60' : 'text-ink'}`}>
                       {t.title}
                     </span>
                     {t.startTime && (
-                      <span className="text-[10px] font-mono text-ink/40 shrink-0">
+                      <span className="text-[12px] font-mono text-parchment/60 shrink-0">
                         {format(parseISO(t.startTime), 'h:mm a')}
                       </span>
                     )}
                     {t.reflection && (
                       <span
-                        className="hidden sm:block max-w-[40%] truncate text-[10px] text-ink/30 italic shrink-0"
+                        className="hidden sm:block max-w-[40%] truncate text-[12px] text-parchment/60 italic shrink-0"
                         title={t.reflection}
                       >
                         “{t.reflection.length > 40 ? t.reflection.slice(0, 40) + '…' : t.reflection}”
@@ -174,7 +174,7 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
                     {onDeleteTask && (
                       <button
                         onClick={(e) => { e.stopPropagation(); void handleDelete(t.id) }}
-                        className="p-1.5 sm:p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-ember/15 rounded transition text-ink/30 hover:text-danger shrink-0"
+                        className="p-1.5 sm:p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-ember/15 rounded transition text-parchment/60 hover:text-danger shrink-0"
                         title="Delete"
                       >
                         <DelIcon />
@@ -191,7 +191,7 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
       {view === 'challenge' && (
         <div className="space-y-2">
           {byChallenge.length === 0 && (
-            <p className="text-[10px] text-ink/40 text-center py-4">No completed deeds with challenges yet.</p>
+            <p className="text-[12px] text-parchment/60 text-center py-4">No completed deeds with challenges yet.</p>
           )}
           {byChallenge.map(([challengeName, tasks]) => {
             const bottle = bottleFor(challengeName)
@@ -200,8 +200,8 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
               <div key={challengeName} className="space-y-1.5">
                 <div className="flex items-center gap-2 px-2">
                   {bottle?.emoji && <span className="shrink-0">{bottle.emoji}</span>}
-                  <span className="text-[9px] font-bold text-ink/40">{label}</span>
-                  <span className="ml-auto text-[9px] font-mono text-ink/30">{tasks.length} deed{tasks.length !== 1 ? 's' : ''}</span>
+                  <span className="text-[12px] font-bold text-parchment/60">{label}</span>
+                  <span className="ml-auto text-[12px] font-mono text-parchment/60">{tasks.length} deed{tasks.length !== 1 ? 's' : ''}</span>
                 </div>
                 <div className="space-y-1">
                   {tasks.map(t => (
@@ -210,16 +210,16 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
                       className="flex items-center gap-2 px-3 py-2 rounded-lg border border-white/5 bg-black/20 hover:border-gold/40 transition group"
                     >
                       <CheckIcon completed={true} />
-                      <span className={`flex-1 min-w-0 text-sm ${t.completed ? 'line-through text-ink/50' : 'text-ink'}`}>{t.title}</span>
+                      <span className={`flex-1 min-w-0 text-sm ${t.completed ? 'line-through text-parchment/60' : 'text-ink'}`}>{t.title}</span>
                       {t.startTime && (
-                        <span className="text-[10px] font-mono text-ink/40 shrink-0">
+                        <span className="text-[12px] font-mono text-parchment/60 shrink-0">
                           {format(parseISO(t.startTime), 'h:mm a')}
                         </span>
                       )}
                       {onDeleteTask && (
                         <button
                           onClick={(e) => { e.stopPropagation(); void handleDelete(t.id) }}
-                          className="p-1.5 sm:p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-ember/15 rounded transition text-ink/30 hover:text-danger shrink-0"
+                          className="p-1.5 sm:p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-ember/15 rounded transition text-parchment/60 hover:text-danger shrink-0"
                           title="Delete"
                         >
                           <DelIcon />
@@ -235,7 +235,7 @@ export function DoneView({ tasks, onDeleteTask, className = '' }: DoneViewProps)
       )}
 
       {loadingBottles && view === 'challenge' && (
-        <p className="text-[10px] text-ink/40 text-center py-2">Loading challenges…</p>
+        <p className="text-[12px] text-parchment/60 text-center py-2">Loading challenges…</p>
       )}
     </section>
   )
@@ -246,7 +246,7 @@ function CheckIcon({ completed }: { completed: boolean }) {
     completed ? (
       <span className="w-4 h-4 text-sage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><polyline points="20 6 9 17 4 12"/></svg></span>
     ) : (
-      <span className="w-4 h-4 text-ink/30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="12" cy="12" r="10"/></svg></span>
+      <span className="w-4 h-4 text-parchment/60"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4"><circle cx="12" cy="12" r="10"/></svg></span>
     )
   )
 }

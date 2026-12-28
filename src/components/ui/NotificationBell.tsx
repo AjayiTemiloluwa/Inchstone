@@ -57,30 +57,30 @@ export function NotificationBell() {
   return (
     <div ref={box} className="relative">
       <button type="button" onClick={toggle} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'} aria-expanded={open}
-        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-parchment/60 transition-colors hover:bg-parchment/[0.06] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
+        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-parchment/70 pointer-fine:h-9 pointer-fine:w-9 transition-colors hover:bg-parchment/[0.06] hover:text-parchment focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40">
         <Bell className="h-[18px] w-[18px]" strokeWidth={1.7} />
-        {unread > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-ember ring-2 ring-ink" aria-hidden />}
+        {unread > 0 && <span className="absolute right-2.5 top-2.5 h-2 w-2 pointer-fine:right-1.5 pointer-fine:top-1.5 rounded-full bg-ember ring-2 ring-ink" aria-hidden />}
       </button>
       {open && (
         <div role="dialog" aria-label="Today's notifications"
-          className="absolute right-0 top-10 z-50 w-[min(92vw,22rem)] overflow-hidden rounded-xl border border-parchment/10 bg-surface-solid shadow-xl">
+          className="fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+3.75rem)] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[22rem] overflow-hidden rounded-xl border border-parchment/10 bg-surface-solid shadow-xl">
           <div className="flex items-center justify-between border-b border-parchment/10 px-3.5 py-2.5">
             <span className="text-[13px] font-semibold text-parchment">Today</span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-parchment/45">{items.length} sent</span>
+            <span className="text-xs text-parchment/60">{items.length} sent</span>
           </div>
           <ul className="max-h-[60vh] overflow-y-auto">
-            {items.length === 0 && <li className="px-3.5 py-6 text-center text-sm text-parchment/55">Nothing has been sent today yet.</li>}
+            {items.length === 0 && <li className="px-3.5 py-6 text-center text-sm text-parchment/65">Nothing has been sent today yet.</li>}
             {items.map((n) => {
               const row = (
-                <div className="flex gap-2.5 px-3.5 py-2.5 hover:bg-parchment/5">
+                <div className="flex min-h-11 gap-2.5 px-3.5 py-2.5 hover:bg-parchment/5">
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1.5 text-[13px] font-medium text-parchment">
                       <span className="truncate">{n.title}</span>
-                      {n.late && <span className="shrink-0 rounded-full border border-ember/40 px-1.5 text-[9px] font-bold uppercase tracking-wide text-ember">missed</span>}
+                      {n.late && <span className="shrink-0 rounded-full border border-ember/40 px-1.5 text-[12px] font-bold text-ember">missed</span>}
                     </p>
                     <p className="mt-0.5 line-clamp-2 text-xs text-parchment/65">{n.body}</p>
                   </div>
-                  <time className="shrink-0 font-mono text-[10px] text-parchment/50" dateTime={n.createdAt}>
+                  <time className="shrink-0 font-mono text-[12px] text-parchment/65" dateTime={n.createdAt}>
                     {new Date(n.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
                   </time>
                 </div>

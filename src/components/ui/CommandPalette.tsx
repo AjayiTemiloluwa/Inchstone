@@ -21,6 +21,7 @@ const NAV: Array<Omit<Command, 'action'>> = [
   { id: 'calendar', label: 'Calendar', icon: '📅', keywords: 'month weeks schedule' },
   { id: 'day-today', label: 'Open today', hint: format(new Date(), 'EEE, MMM d'), icon: '☀️', keywords: 'day deeds habits now' },
   { id: 'week', label: 'This week', icon: '🗒️', keywords: 'seven days plan' },
+  { id: 'habits', label: 'Habits', icon: '✅', keywords: 'streak tracker graph check in heatmap' },
   { id: 'plans', label: 'Long-term plans', icon: '🎯', keywords: 'goals decades milestones' },
   { id: 'challenge', label: 'Challenge bottles', icon: '🧪', keywords: 'bottles pour challenge' },
   { id: 'challenge/applications', label: 'Application Tracker', icon: '📋', keywords: 'scholarship job school grant visa deadline excel' },
@@ -117,20 +118,20 @@ export function CommandPalette() {
         }}
       >
         <div className="flex items-center gap-2.5 border-b border-white/10 px-4">
-          <span className="text-parchment/40 text-sm">⌘</span>
+          <span className="text-parchment/65 text-sm">⌘</span>
           <input
             autoFocus
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActive(0) }}
             placeholder="Where to?"
-            className="flex-1 bg-transparent py-3.5 text-sm text-parchment placeholder:text-parchment/30 focus:outline-none"
+            className="flex-1 bg-transparent py-3.5 text-sm text-parchment placeholder:text-parchment/50 focus:outline-none"
           />
-          <kbd className="rounded border border-white/10 bg-black/20 px-1.5 py-0.5 font-mono text-[10px] text-parchment/40">esc</kbd>
+          <kbd className="rounded border border-white/10 bg-black/20 px-1.5 py-0.5 font-mono text-[12px] text-parchment/65">esc</kbd>
         </div>
 
         <div ref={listRef} className="max-h-[min(50dvh,24rem)] overflow-y-auto p-2" data-lenis-prevent>
           {filtered.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-parchment/40">No matches for “{query}”</p>
+            <p className="px-3 py-8 text-center text-sm text-parchment/65">No matches for “{query}”</p>
           ) : (
             filtered.map((cmd, i) => (
               <button
@@ -144,16 +145,16 @@ export function CommandPalette() {
               >
                 <span className="text-base w-6 text-center shrink-0">{cmd.icon}</span>
                 <span className="flex-1 text-sm font-medium truncate">{cmd.label}</span>
-                {cmd.hint && <span className="font-mono text-[10px] text-parchment/40 shrink-0">{cmd.hint}</span>}
-                {i === active && <span className="font-mono text-[10px] text-gold shrink-0">↵</span>}
+                {cmd.hint && <span className="font-mono text-[12px] text-parchment/65 shrink-0">{cmd.hint}</span>}
+                {i === active && <span className="font-mono text-[12px] text-gold shrink-0">↵</span>}
               </button>
             ))
           )}
         </div>
 
         <div className="flex items-center justify-between border-t border-white/10 px-4 py-2">
-          <p className="font-mono text-[10px] text-parchment/30">↑↓ navigate · ↵ open</p>
-          <p className="font-mono text-[10px] text-parchment/30">Inchstone</p>
+          <p className="font-mono text-[12px] text-parchment/65">↑↓ navigate · ↵ open</p>
+          <p className="font-mono text-[12px] text-parchment/65">Inchstone</p>
         </div>
       </div>
     </div>
