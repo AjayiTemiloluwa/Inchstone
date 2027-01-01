@@ -17,7 +17,12 @@ export interface EnvelopeData {
   remaining: number
   planned: number
   overPlanned: boolean
-  allocation: { id: string; sourcePurse: string; purse: string } | null
+  allocation: { id: string; amount: number; sourcePurse: string; purse: string } | null
+  /** The envelope's own purse, and what is in it now. */
+  home: string
+  inHome: number
+  /** Where this envelope's spending most likely comes from. */
+  payFrom: string
   categories: { category: string; budgetId: string | null; planned: number; spent: number }[]
 }
 
@@ -42,9 +47,11 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
   const tone = SECTION_TONE[e.section]
   const [assigning, setAssigning] = useState(false)
   const [showPlan, setShowPlan] = useState(false)
-  const [amount, setAmount] = useState(e.assigned ? String(e.assigned) : '')
+  const planned = e.allocation?.amount ?? 0 // what you assigned; e.assigned also counts money added or moved here directly
+  const [amount, setAmount] = useState(planned ? String(planned) : '')
   const [source, setSource] = useState(e.allocation?.sourcePurse ?? 'Main')
-  const [dest, setDest] = useState(e.allocation?.purse ?? purses.find((p) => p.name !== 'Main')?.name ?? '')
+  const [dest, setDest] = useState(planned && e.allocation ? e.allocation.purse : e.home)
+  const elsewhere = planned > 0 && e.allocation && e.allocation.purse !== e.home ? e.allocation : null
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [newCat, setNewCat] = useState('')
@@ -56,9 +63,9 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
   const meterTone = over ? 'ember' : used >= 85 ? 'gold' : e.section === 'Offerings' ? 'moss' : 'gold'
   const suggestions = SECTION_CATEGORIES[e.section]?.map((c) => c.label) ?? []
 
-  const saveAssignment = async (value: string) => {
+  const saveAssignment = async (value: string, into = dest || source) => {
     setBusy(true); setError(null)
-    const r = await api('POST', '/api/allocations', { section: e.section, month, amount: value === '' ? 0 : value, sourcePurse: source, purse: dest || source })
+    const r = await api('POST', '/api/allocations', { section: e.section, month, amount: value === '' ? 0 : value, sourcePurse: source, purse: into })
     setBusy(false)
     if (!r.ok) { setError(r.error ?? 'Could not assign that.'); return }
     showToast(value === '' || Number(value) === 0 ? `${COPY[e.section].title} cleared` : `${naira(Number(value))} assigned to ${COPY[e.section].title}`, 'success')
@@ -101,7 +108,13 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
       <Meter value={used} tone={meterTone} label={`${COPY[e.section].title} used`} />
       {over && <p role="alert" className="text-caption text-ember">You have spent more than you assigned here. Assign more from Main, or ease off this envelope.</p>}
       {!over && e.assigned === 0 && <p className="text-caption text-parchment/60">No money assigned yet. Give this envelope a job.</p>}
-      {e.allocation && e.assigned > 0 && <p className="text-caption text-parchment/65">Funded from <strong className="text-parchment/80">{e.allocation.sourcePurse}</strong> into <strong className="text-parchment/80">{e.allocation.purse}</strong>.</p>}
+      <p className="text-caption text-parchment/65"><strong className="font-mono tabular-nums text-parchment/85">{naira(e.inHome)}</strong> is in your {e.home} purse now.</p>
+      {elsewhere && e.inHome === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/20 px-3 py-2">
+          <p className="min-w-0 flex-1 text-caption text-parchment/75">This month’s {naira(planned)} is being kept in {elsewhere.purse}.</p>
+          <Button size="sm" variant="secondary" disabled={busy || elsewhere.sourcePurse === e.home} onClick={() => void saveAssignment(String(planned), e.home)}>Move it to {e.home}</Button>
+        </div>
+      )}
 
       {assigning ? (
         <form className="space-y-3 rounded-xl border border-gold/20 p-3 animate-fadeIn" onSubmit={(ev) => { ev.preventDefault(); void saveAssignment(amount) }}>
@@ -117,13 +130,13 @@ export function EnvelopeCard({ envelope: e, month, purses, onChanged }: Props) {
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="ghost" onClick={() => { setAssigning(false); setError(null) }}>Cancel</Button>
-            {e.assigned > 0 && <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveAssignment('')}>Clear</Button>}
+            {planned > 0 && <Button type="button" variant="ghost" disabled={busy} onClick={() => void saveAssignment('')}>Clear</Button>}
             <Button type="submit" variant="primary" disabled={busy || !dest}>{busy ? 'Saving…' : 'Assign'}</Button>
           </div>
         </form>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <Button variant={e.assigned > 0 ? 'ghost' : 'primary'} onClick={() => setAssigning(true)}>{e.assigned > 0 ? 'Change amount' : 'Assign money'}</Button>
+          <Button variant={planned > 0 ? 'ghost' : 'primary'} onClick={() => setAssigning(true)}>{planned > 0 ? 'Change amount' : 'Assign money'}</Button>
           <Button variant="ghost" icon={ChevronDown} aria-expanded={showPlan} onClick={() => setShowPlan((v) => !v)}>Plan by category</Button>
         </div>
       )}

@@ -44,7 +44,7 @@ export default function FinancePage() {
   const [data, setData] = useState<Overview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
-  const [sheet, setSheet] = useState<'add' | 'transfer' | null>(null)
+  const [sheet, setSheet] = useState<{ kind: 'add' | 'transfer'; purse?: string } | null>(null)
   // Monthly savings goal: kept in this browser under the same key the earlier page used, so an existing target carries over.
   const [goal, setGoal] = useState(0)
   const [editGoal, setEditGoal] = useState(false)
@@ -80,11 +80,11 @@ export default function FinancePage() {
       <PageHeader
         eyebrow={<>Ledger · <span className="tabular-nums">{data.integrity.entryCount}</span> entries</>}
         title="Every sum, accounted for."
-        description={`Income, expenses & savings — ${monthLabel(month)}. Give every naira a job: income lands in Main, you assign it to envelopes, and spending is measured against them.`}
+        description={`Income, expenses & savings — ${monthLabel(month)}. Give every naira a job: add income to Main or straight to a purse, assign it to envelopes, and spending is measured against them.`}
         actions={
           <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-            <Button variant="primary" icon={Plus} onClick={() => setSheet('add')}>Add transaction</Button>
-            <Button variant="ghost" icon={ArrowLeftRight} onClick={() => setSheet('transfer')} disabled={data.purses.length < 2}>Transfer</Button>
+            <Button variant="primary" icon={Plus} onClick={() => setSheet({ kind: 'add' })}>Add transaction</Button>
+            <Button variant="ghost" icon={ArrowLeftRight} onClick={() => setSheet({ kind: 'transfer' })} disabled={data.purses.length < 2}>Move money</Button>
           </div>
         }
       />
@@ -159,7 +159,7 @@ export default function FinancePage() {
       </Section>
 
       <Section title="Where your money sits" id="finance-accounts">
-        <AccountsPanel purses={data.purses} onChanged={reload} onTransfer={() => setSheet('transfer')} />
+        <AccountsPanel purses={data.purses} onChanged={reload} onTransfer={(purse) => setSheet({ kind: 'transfer', purse })} onAdd={(purse) => setSheet({ kind: 'add', purse })} />
       </Section>
 
       <Section title="Recent activity" id="finance-activity">
@@ -167,7 +167,7 @@ export default function FinancePage() {
       </Section>
 
       <Section title={`${monthLabel(month)} ledger`} id="finance-ledger" description="Every entry in order with a running balance, and the proof that each purse adds up.">
-        <MonthLedger month={month} recon={data.reconciliation} income={data.income} spent={data.spent} refreshKey={tick} />
+        <MonthLedger month={month} recon={data.reconciliation} income={data.income} spent={data.spent} refreshKey={tick} onChanged={reload} />
       </Section>
 
       <Section title="Ledger check" id="finance-integrity">
@@ -184,7 +184,7 @@ export default function FinancePage() {
           <details className="pt-1 text-caption text-parchment/65">
             <summary className="cursor-pointer text-parchment/80">How this stays honest</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5">
-              <li>Money can only enter as income (always into Main) or leave as spending. Moving it between purses always writes both sides together or neither.</li>
+              <li>Money can only enter as income (into the purse you choose) or leave as spending. Moving it between purses always writes both sides together or neither.</li>
               <li>No purse can go below zero at any point in time, so you cannot spend, move or back-date money that was not there.</li>
               <li>Entries are never deleted. Undo and Edit keep the original in your history, and balances ignore voided entries.</li>
               <li>Every amount is checked to the kobo, in naira only, and a double tap or retry cannot record the same entry twice.</li>
@@ -194,11 +194,11 @@ export default function FinancePage() {
         </Panel>
       </Section>
 
-      <FinanceSheet open={sheet === 'add'} onClose={() => setSheet(null)} title="Add a transaction">
-        <TransactionForm purses={data.purses} envelopePurse={Object.fromEntries(data.sections.flatMap((s) => (s.allocation && s.assigned > 0 ? [[s.section, s.allocation.purse]] : [])))} onSuccess={() => { reload() }} />
+      <FinanceSheet open={sheet?.kind === 'add'} onClose={() => setSheet(null)} title={sheet?.purse ? `Add money to ${sheet.purse}` : 'Add a transaction'}>
+        <TransactionForm purses={purseOpts} addTo={sheet?.purse} envelopePurse={Object.fromEntries(data.sections.map((s) => [s.section, s.payFrom]))} onSuccess={() => { reload() }} />
       </FinanceSheet>
-      <FinanceSheet open={sheet === 'transfer'} onClose={() => setSheet(null)} title="Move money between purses">
-        <TransferForm purses={purseOpts} onDone={() => { setSheet(null); reload() }} />
+      <FinanceSheet open={sheet?.kind === 'transfer'} onClose={() => setSheet(null)} title="Move money between purses">
+        <TransferForm purses={purseOpts} initialFrom={sheet?.purse} onDone={() => { setSheet(null); reload() }} />
       </FinanceSheet>
     </Page>
   )

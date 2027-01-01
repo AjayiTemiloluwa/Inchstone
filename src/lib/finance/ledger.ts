@@ -2,7 +2,7 @@
 //
 // Model: a LEDGER of immutable entries, in the style of double-entry bookkeeping.
 //   · Purses are accounts that hold real money. Net worth = the sum of all purses.
-//   · income        → money enters the system (always lands in Main)
+//   · income        → money enters the system, into Main or straight into the purse it is meant for
 //   · expense       → money leaves the system, from the purse it is spent from; tagged with the
 //                     envelope (Need / Want / Offerings / Savings) it belongs to
 //                     An expense paid from several purses is one row PER PURSE sharing a groupId, so every
@@ -16,12 +16,23 @@
 //       can never "spend" money that was not there yet)
 //   I2  every transfer group has equal money out and in
 //   I3  all money is whole kobo (2 decimals), positive, and below a sane ceiling
-//   I4  income only lands in Main; transfers join two different live purses
+//   I4  income lands in one live purse; transfers join two different live purses
 //
 // Money is compared in integer kobo, never in floats, so 0.1 + 0.2 can never open a 1-kobo hole.
 
 export const SECTIONS = ['Need', 'Want', 'Offerings', 'Savings'] as const
 export type SectionName = (typeof SECTIONS)[number]
+
+/** Each envelope keeps its money in a purse of its own, so what you set aside is always visible by name. */
+export const HOME_PURSE: Record<SectionName, string> = { Need: 'Needs', Want: 'Wants', Offerings: 'Offerings', Savings: 'Savings' }
+export const HOME_ICON: Record<SectionName, string> = { Need: '🏠', Want: '🌴', Offerings: '🎁', Savings: '🏦' }
+
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+/** The envelope a typed purse name means: "Needs", "needs" and "Need" are all the Need envelope. */
+export const envelopeNamed = (name: string) => SECTIONS.find((s) => same(HOME_PURSE[s], name) || same(s, name))
+/** The purse an envelope lives in. Before it is first used it does not exist yet, and its usual name is given. */
+export const homeOf = (section: SectionName, purses: { name: string }[]) =>
+  (purses.find((p) => same(p.name, HOME_PURSE[section])) ?? purses.find((p) => same(p.name, section)))?.name ?? HOME_PURSE[section]
 
 export type EntryType = 'income' | 'expense' | 'transfer_in' | 'transfer_out'
 
@@ -209,6 +220,41 @@ export function monthSummary(entries: MonthEntry[], month: string) {
     }
   }
   return { incomeK, spentK, netK: incomeK - spentK, bySectionK: bySection, byCategoryK: byCategory, savingsRatePct: incomeK > 0 ? Math.round(((incomeK - spentK) / incomeK) * 1000) / 10 : null }
+}
+
+export interface EnvelopeFunding { section: SectionName; home: string; amountK: number; purse: string | null }
+
+/**
+ * What each envelope was given this month, in kobo: its plan, plus income put straight into its purse, plus
+ * money moved in, minus money moved out. Never below zero: moving out money from earlier months is not a debt.
+ * A plan whose money was put in another purse (Need kept in Savings) still belongs to its own envelope, so moving
+ * that money home later is not counted as extra.
+ */
+export function envelopeGivenK(entries: LedgerEntry[], month: string, envelopes: EnvelopeFunding[]): Record<SectionName, number> {
+  const rows = entries.filter((e) => live(e) && inMonth(e, month))
+  const moves = new Map<string, { from?: string; to?: string; k: number }>()
+  for (const e of rows) {
+    if (e.allocationId || !e.groupId || (e.type !== 'transfer_in' && e.type !== 'transfer_out')) continue
+    const m = moves.get(e.groupId) ?? { k: toKobo(e.amount) }
+    if (e.type === 'transfer_out') m.from = e.purse; else m.to = e.purse
+    moves.set(e.groupId, m)
+  }
+  const moved = (from: string, to: string) => [...moves.values()].reduce((s, m) => s + (m.from === from && m.to === to ? m.k : m.from === to && m.to === from ? -m.k : 0), 0)
+  const given = Object.fromEntries(envelopes.map((v) => [v.section, v.amountK])) as Record<SectionName, number>
+  for (const v of envelopes) {
+    for (const e of rows) {
+      if (e.purse !== v.home) continue
+      if (e.type === 'income' || (e.type === 'transfer_in' && !e.allocationId)) given[v.section] += toKobo(e.amount)
+      else if (e.type === 'transfer_out') given[v.section] -= toKobo(e.amount)
+    }
+    if (!v.purse || v.purse === v.home) continue
+    const broughtHome = Math.min(v.amountK, Math.max(0, moved(v.purse, v.home)))
+    given[v.section] -= broughtHome
+    const host = envelopes.find((h) => h.home === v.purse)
+    if (host) given[host.section] += broughtHome
+  }
+  for (const v of envelopes) given[v.section] = Math.max(0, given[v.section])
+  return given
 }
 
 /** The 50/30/20 guideline, adapted with Offerings first: 10 / 40 / 20 / 30 of income. Used as a benchmark, never a rule. */

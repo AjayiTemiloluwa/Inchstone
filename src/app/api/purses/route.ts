@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@clerk/nextjs/server'
 import prisma from '@/lib/prisma'
-import { auditLedger, fromKobo } from '@/lib/finance/ledger'
-import { FinanceError, archivePurse, createPurse, ensureDefaultPurses, updatePurse } from '@/lib/finance/service'
+import { SECTIONS, auditLedger } from '@/lib/finance/ledger'
+import { FinanceError, archivePurse, createPurse, ensureDefaultPurses, payFrom, placesOf, updatePurse } from '@/lib/finance/service'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,17 +19,18 @@ export async function GET() {
     await ensureDefaultPurses(userId)
     const now = new Date()
     const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-    const [purses, entries, plans] = await Promise.all([
-      prisma.purse.findMany({ where: { userId, archivedAt: null }, orderBy: { createdAt: 'asc' } }),
+    const [all, entries, plans] = await Promise.all([
+      prisma.purse.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       prisma.financialEntry.findMany({ where: { userId } }),
       prisma.sectionAllocation.findMany({ where: { userId, month, amount: { gt: 0 } }, select: { section: true, purse: true } }),
     ])
     const balances = auditLedger(entries).balancesKobo // voided entries are excluded
-    const purseBalances: Record<string, number> = {}
-    for (const p of purses) purseBalances[p.name] = fromKobo(balances[p.name] ?? 0)
-    // The purse each envelope's money was put into this month: the natural first guess for where its spending comes from.
-    const envelopePurse = Object.fromEntries(plans.map((p) => [p.section, p.purse]))
-    return NextResponse.json({ purses, purseBalances, envelopePurse })
+    const purses = all.filter((p) => !p.archivedAt)
+    const places = placesOf(all, balances) // the purses, plus each envelope's own purse even before it holds anything
+    const purseBalances = Object.fromEntries(places.map((p) => [p.name, p.balance]))
+    // The natural first guess for where each envelope's spending comes from.
+    const envelopePurse = Object.fromEntries(SECTIONS.map((s) => [s, payFrom(s, places, plans.find((p) => p.section === s)?.purse)]))
+    return NextResponse.json({ purses, places, purseBalances, envelopePurse })
   } catch (error) {
     return fail(error)
   }
