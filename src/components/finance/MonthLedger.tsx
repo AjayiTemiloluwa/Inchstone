@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import { ShieldCheck, TriangleAlert } from 'lucide-react'
 import { Badge, Panel, cx } from '@/components/ds'
+import type { PaidFrom } from '@/lib/finance/ledger'
 import { api, naira } from './money'
+import { collapseSplits } from './splits'
 
 export interface Reconciliation {
   rows: { name: string; opening: number; income: number; spent: number; transfersIn: number; transfersOut: number; closing: number }[]
@@ -12,7 +14,7 @@ export interface Reconciliation {
   reconciles: boolean
 }
 
-interface Entry { id: string; type: string; amount: number; category: string; description: string | null; purse: string; entryDate: string; allocationId: string | null; createdAt: string }
+interface Entry { id: string; type: string; amount: number; category: string; description: string | null; purse: string; entryDate: string; allocationId: string | null; groupId: string | null; sources?: PaidFrom[]; createdAt: string }
 
 /** Every entry of the month in order with a running balance, framed by the opening and closing balance, plus the per-purse proof. */
 export function MonthLedger({ month, recon, income, spent, refreshKey }: { month: string; recon: Reconciliation; income: number; spent: number; refreshKey: number }) {
@@ -31,7 +33,7 @@ export function MonthLedger({ month, recon, income, spent, refreshKey }: { month
 
   // Transfers move money between purses, so they never change the running net worth; only income and spending do.
   let running = recon.openingNetWorth
-  const lines = (entries ?? []).filter((e) => e.type !== 'transfer_in').map((e) => {
+  const lines = collapseSplits(entries ?? []).filter((e) => e.type !== 'transfer_in').map((e) => {
     if (e.type === 'income') running += e.amount
     else if (e.type === 'expense') running -= e.amount
     return { e, balance: running }
@@ -100,7 +102,7 @@ export function MonthLedger({ month, recon, income, spent, refreshKey }: { month
                 <span className="w-12 shrink-0 font-mono text-[12px] tabular-nums text-parchment/65">{new Date(e.entryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-parchment">{e.allocationId || isTransfer ? (e.description ?? 'Transfer') : e.category}</span>
-                  <span className="block text-caption text-parchment/65">{e.purse}{isTransfer ? ' · between your purses' : ''}</span>
+                  <span className="block text-caption text-parchment/65">{e.sources ? e.sources.map((s) => `${s.purse} ${naira(s.amount)}`).join(' + ') : e.purse}{isTransfer ? ' · between your purses' : ''}</span>
                 </span>
                 <span className={cx('shrink-0 font-mono text-sm tabular-nums', e.type === 'income' ? 'text-moss' : 'text-parchment')}>{isTransfer ? naira(e.amount) : `${e.type === 'income' ? '+' : '-'}${naira(e.amount)}`}</span>
                 <span className="hidden w-28 shrink-0 text-right font-mono text-xs tabular-nums text-parchment/60 sm:block" title="Running balance">{isTransfer ? '' : naira(balance)}</span>

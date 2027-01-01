@@ -5,6 +5,8 @@
 //   · income        → money enters the system (always lands in Main)
 //   · expense       → money leaves the system, from the purse it is spent from; tagged with the
 //                     envelope (Need / Want / Offerings / Savings) it belongs to
+//                     An expense paid from several purses is one row PER PURSE sharing a groupId, so every
+//                     balance and total still just adds up rows; the group is edited and voided as one
 //   · transfer_out / transfer_in → money moves between purses. They only ever exist as a PAIR of
 //                     equal amounts sharing a groupId, so a transfer can never create or destroy money.
 //   · Nothing is deleted: a mistake is VOIDED (kept for the audit trail, excluded from balances).
@@ -78,6 +80,33 @@ export function parseText(raw: unknown, label: string, max: number, required = f
   const t = raw.trim()
   if (t.length > max) return { ok: false, error: `${label} is too long (max ${max} characters).` }
   return { ok: true, value: t }
+}
+
+export interface PaidFrom { purse: string; amount: number }
+
+/** An expense can be paid from this many purses at most. */
+export const MAX_SOURCES = 10
+
+/**
+ * Where an expense was paid from: one or more purses, each with the amount taken from it.
+ * The parts must be real amounts, name each purse once, and add up to the expense to the kobo.
+ */
+export function parseSources(raw: unknown, total: number): Parsed<PaidFrom[]> {
+  if (!Array.isArray(raw) || raw.length === 0) return { ok: false, error: 'Choose the purse this was paid from.' }
+  if (raw.length > MAX_SOURCES) return { ok: false, error: `An expense can be split across at most ${MAX_SOURCES} purses.` }
+  const out: PaidFrom[] = []
+  for (const r of raw as { purse?: unknown; amount?: unknown }[]) {
+    const purse = parseText(r?.purse, 'Purse', 40, true)
+    if (!purse.ok) return purse
+    // One purse pays for all of it, so its amount can be left out.
+    const amount = raw.length === 1 && (r.amount === undefined || r.amount === null || r.amount === '') ? { ok: true as const, value: total } : parseAmount(r.amount)
+    if (!amount.ok) return { ok: false, error: `${purse.value}: ${amount.error}` }
+    if (out.some((o) => o.purse.toLowerCase() === purse.value!.toLowerCase())) return { ok: false, error: `"${purse.value}" is listed twice. Put its full amount on one line.` }
+    out.push({ purse: purse.value!, amount: amount.value })
+  }
+  const gap = toKobo(total) - out.reduce((s, o) => s + toKobo(o.amount), 0)
+  if (gap !== 0) return { ok: false, error: `The purse amounts are ₦${fromKobo(Math.abs(gap)).toFixed(2)} ${gap > 0 ? 'less' : 'more'} than the expense (₦${total.toFixed(2)}).` }
+  return { ok: true, value: out }
 }
 
 export function isSection(v: unknown): v is SectionName {

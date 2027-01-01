@@ -195,7 +195,7 @@ export default function FinancePage() {
       </Section>
 
       <FinanceSheet open={sheet === 'add'} onClose={() => setSheet(null)} title="Add a transaction">
-        <TransactionForm purses={data.purses} onSuccess={() => { reload() }} />
+        <TransactionForm purses={data.purses} envelopePurse={Object.fromEntries(data.sections.flatMap((s) => (s.allocation && s.assigned > 0 ? [[s.section, s.allocation.purse]] : [])))} onSuccess={() => { reload() }} />
       </FinanceSheet>
       <FinanceSheet open={sheet === 'transfer'} onClose={() => setSheet(null)} title="Move money between purses">
         <TransferForm purses={purseOpts} onDone={() => { setSheet(null); reload() }} />

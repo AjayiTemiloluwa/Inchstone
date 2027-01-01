@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Archive, Pencil, Plus } from 'lucide-react'
 import { Button, Panel, RowActions, inputClass } from '@/components/ds'
 import { useToast } from '@/components/ui/ToastProvider'
+import { AttachSheet } from './AttachSheet'
 import { Notice, PurseMark } from './ui'
 import { api, naira } from './money'
 
@@ -20,6 +21,7 @@ export function AccountsPanel({ purses, onChanged, onTransfer }: { purses: Purse
   const [renaming, setRenaming] = useState<string | null>(null)
   const [renameValue, setRenameValue] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [attaching, setAttaching] = useState<string | null>(null)
 
   const add = async (e: React.FormEvent) => {
     e.preventDefault(); setError(null)
@@ -58,6 +60,7 @@ export function AccountsPanel({ purses, onChanged, onTransfer }: { purses: Purse
                 <p className="truncate text-sm font-semibold text-parchment">{p.icon} {p.name}</p>
               )}
               <p className="font-mono text-sm tabular-nums text-gold">{naira(p.balance)}</p>
+              <button type="button" onClick={() => setAttaching(p.name)} className="mt-1 min-h-8 text-caption text-parchment/70 underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold">Attach a transaction</button>
             </div>
             {p.name !== 'Main' && renaming !== p.id && (
               <RowActions label={`${p.name} actions`} actions={[
@@ -82,6 +85,7 @@ export function AccountsPanel({ purses, onChanged, onTransfer }: { purses: Purse
         </div>
       )}
       {error && <Notice tone="error">{error}</Notice>}
+      {attaching && <AttachSheet purse={attaching} onClose={() => setAttaching(null)} onSaved={() => { showToast(`Paid from ${attaching}`, 'success'); setAttaching(null); onChanged() }} />}
     </div>
   )
 }

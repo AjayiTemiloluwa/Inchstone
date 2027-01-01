@@ -77,8 +77,8 @@ export const TABLES: Record<string, TableSpec> = {
   },
   finance_entries: {
     model: 'financialEntry',
-    about: 'Money in and out. type: income | expense | transfer. amount in currency (usually NGN), category, purse (wallet), description.',
-    fields: ['id', 'entryDate', 'type', 'amount', 'currency', 'category', 'purse', 'description', 'comments', 'priority'],
+    about: 'Money in and out. type: income | expense | transfer. amount in currency (usually NGN), category, purse (wallet), description. An expense paid from several purses is one row per purse sharing a groupId.',
+    fields: ['id', 'entryDate', 'type', 'amount', 'currency', 'category', 'purse', 'groupId', 'description', 'comments', 'priority'],
     date: 'entryDate',
     search: ['description', 'category', 'comments', 'purse'],
   },

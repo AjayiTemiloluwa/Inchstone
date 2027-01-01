@@ -9,8 +9,8 @@ import type { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import {
   CURRENCY, MAIN, RESERVED_CATEGORIES, SECTIONS, auditLedger, balancesKobo, fromKobo, isSection, monthSummary,
-  parseAmount, parseEntryDate, parseText, runwayMonths, toKobo, BENCHMARK_PCT,
-  type LedgerEntry, type SectionName,
+  parseAmount, parseEntryDate, parseSources, parseText, runwayMonths, toKobo, BENCHMARK_PCT,
+  type LedgerEntry, type PaidFrom, type SectionName,
 } from './ledger'
 
 export class FinanceError extends Error {
@@ -136,6 +136,15 @@ export async function archivePurse(userId: string, id: string) {
 export interface RecordInput {
   type?: unknown; amount?: unknown; category?: unknown; description?: unknown; comments?: unknown
   priority?: unknown; purse?: unknown; entryDate?: unknown; itemId?: unknown; currency?: unknown; requestId?: unknown
+  /** Expenses only: [{ purse, amount }], the purses it was paid from. Wins over `purse`. */
+  sources?: unknown
+}
+
+/** Swap the purse names a person typed for the real, live purses, keeping each amount. */
+async function resolveSources(tx: Tx, userId: string, sources: PaidFrom[]) {
+  const out: PaidFrom[] = []
+  for (const s of sources) out.push({ purse: (await usablePurse(tx, userId, s.purse)).name, amount: s.amount })
+  return out
 }
 
 function cleanText(input: RecordInput) {
@@ -170,22 +179,30 @@ export async function recordEntry(userId: string, input: RecordInput) {
     if (!isSection(input.priority)) throw new FinanceError(`Choose the envelope this spending belongs to: ${SECTIONS.join(', ')}.`)
     priority = input.priority
   }
+  const asked = input.type === 'expense' && input.sources !== undefined && input.sources !== null
+    ? need(parseSources(input.sources, amount))
+    : [{ purse: MAIN, amount }]
+  if (input.type === 'expense' && (input.sources === undefined || input.sources === null) && input.purse) {
+    asked[0].purse = need(parseText(input.purse, 'Purse', 40, true))!
+  }
 
   return locked(userId, async (tx) => {
     if (requestId) {
       const dup = await tx.financialEntry.findUnique({ where: { userId_requestId: { userId, requestId } } })
       if (dup) return { entry: dup, duplicate: true }
     }
-    // Income always lands in Main; spending leaves from the purse it names (default Main).
-    const purse = input.type === 'income' ? await usablePurse(tx, userId, MAIN) : await usablePurse(tx, userId, input.purse ?? MAIN)
+    // Income always lands in Main; spending leaves from the purse or purses it names (default Main).
+    const parts = await resolveSources(tx, userId, asked)
     const ledger = await loadLedger(tx, userId)
-    assertSound([...ledger, { type: input.type as string, amount, purse: purse.name, entryDate, createdAt: new Date() }])
-    const entry = await tx.financialEntry.create({
-      data: {
-        userId, type: input.type as string, amount, currency: CURRENCY, entryDate, purse: purse.name, priority,
-        itemId: typeof input.itemId === 'string' && input.itemId ? input.itemId : null, requestId, ...text,
-      },
-    })
+    const now = new Date()
+    const groupId = parts.length > 1 ? randomUUID() : null
+    assertSound([...ledger, ...parts.map((p) => ({ type: input.type as string, ...p, entryDate, groupId, createdAt: now }))])
+    const rows = parts.map((p, i) => ({
+      id: randomUUID(), userId, type: input.type as string, ...p, currency: CURRENCY, entryDate, priority, groupId,
+      itemId: typeof input.itemId === 'string' && input.itemId ? input.itemId : null, requestId: i === 0 ? requestId : null, ...text,
+    }))
+    await tx.financialEntry.createMany({ data: rows })
+    const entry = await tx.financialEntry.findUniqueOrThrow({ where: { id: rows[0].id } })
     return { entry, duplicate: false }
   })
 }
@@ -218,7 +235,7 @@ export async function transfer(userId: string, input: { amount?: unknown; from?:
   })
 }
 
-/** Void a mistake. A transfer is voided as a pair; envelope funding is changed through the plan, not here. */
+/** Void a mistake. A transfer is voided as a pair, a split expense as a whole; envelope funding is changed through the plan, not here. */
 export async function voidEntry(userId: string, id: string, reason?: unknown) {
   const why = need(parseText(reason, 'Reason', 200)) ?? 'Voided by user'
   return locked(userId, async (tx) => {
@@ -240,6 +257,7 @@ export async function voidEntry(userId: string, id: string, reason?: unknown) {
 /**
  * Edit an entry. Text fields change in place. Anything that moves money (amount, date, purse) voids the
  * old row and writes a replacement that points back at it, so history is never rewritten.
+ * An expense split across purses is edited as one thing: `amount` is its total, `sources` its purses.
  */
 export async function editEntry(userId: string, id: string, patch: RecordInput) {
   return locked(userId, async (tx) => {
@@ -249,34 +267,51 @@ export async function editEntry(userId: string, id: string, patch: RecordInput) 
     if (old.type !== 'income' && old.type !== 'expense') throw new FinanceError('Transfers cannot be edited. Void it and make a new one.')
     if (old.allocationId) throw new FinanceError('Envelope funding is changed through the plan.')
 
+    // Every purse this expense was paid from (one row each); a plain entry is just itself.
+    const legs = old.groupId ? await tx.financialEntry.findMany({ where: { userId, groupId: old.groupId, voidedAt: null }, orderBy: { id: 'asc' } }) : [old]
+    const oldTotal = fromKobo(legs.reduce((s, l) => s + toKobo(l.amount), 0))
+
     const next = {
-      amount: patch.amount !== undefined ? need(parseAmount(patch.amount)) : old.amount,
+      amount: patch.amount !== undefined ? need(parseAmount(patch.amount)) : oldTotal,
       entryDate: patch.entryDate !== undefined ? need(parseEntryDate(patch.entryDate)) : old.entryDate,
-      purse: old.type === 'income' ? MAIN : patch.purse !== undefined ? (await usablePurse(tx, userId, patch.purse)).name : old.purse,
       ...(patch.category !== undefined || patch.description !== undefined || patch.comments !== undefined
         ? cleanText({ category: patch.category ?? old.category, description: patch.description ?? old.description, comments: patch.comments ?? old.comments })
         : { category: old.category, description: old.description, comments: old.comments }),
       priority: old.type === 'expense' ? (patch.priority !== undefined ? (isSection(patch.priority) ? patch.priority : (() => { throw new FinanceError(`Envelope must be one of ${SECTIONS.join(', ')}.`) })()) : old.priority) : null,
     }
-    const moneyChanged = toKobo(next.amount) !== toKobo(old.amount) || next.entryDate.getTime() !== old.entryDate.getTime() || next.purse !== old.purse
+    const before: PaidFrom[] = legs.map((l) => ({ purse: l.purse, amount: l.amount }))
+    let parts: PaidFrom[]
+    if (old.type === 'income') parts = [{ purse: MAIN, amount: next.amount }]
+    else if (patch.sources !== undefined && patch.sources !== null) parts = need(parseSources(patch.sources, next.amount))
+    else if (patch.purse !== undefined) parts = [{ purse: need(parseText(patch.purse, 'Purse', 40, true))!, amount: next.amount }]
+    else if (before.length === 1) parts = [{ purse: before[0].purse, amount: next.amount }]
+    else if (toKobo(next.amount) === toKobo(oldTotal)) parts = before
+    else throw new FinanceError('This expense was paid from more than one purse. Say how much came from each.')
+
+    const samePurses = parts.length === before.length && parts.every((p) => before.some((b) => sameName(b.purse, p.purse) && toKobo(b.amount) === toKobo(p.amount)))
+    const moneyChanged = !samePurses || next.entryDate.getTime() !== old.entryDate.getTime()
 
     if (!moneyChanged) {
-      return tx.financialEntry.update({ where: { id }, data: { category: next.category, description: next.description, comments: next.comments, priority: next.priority } })
+      await tx.financialEntry.updateMany({ where: { userId, id: { in: legs.map((l) => l.id) } }, data: { category: next.category, description: next.description, comments: next.comments, priority: next.priority } })
+      return tx.financialEntry.findUniqueOrThrow({ where: { id } })
     }
+    parts = await resolveSources(tx, userId, parts)
     const now = new Date()
+    const oldIds = legs.map((l) => l.id)
+    const groupId = parts.length > 1 ? randomUUID() : null
     const ledger = await loadLedger(tx, userId)
     assertSound([
-      ...ledger.map((e) => (e.id === id ? { ...e, voidedAt: now } : e)),
-      { type: old.type, amount: next.amount, purse: next.purse, entryDate: next.entryDate, createdAt: now },
+      ...ledger.map((e) => (oldIds.includes(e.id) ? { ...e, voidedAt: now } : e)),
+      ...parts.map((p) => ({ type: old.type, ...p, entryDate: next.entryDate, groupId, createdAt: now })),
     ])
-    await tx.financialEntry.update({ where: { id }, data: { voidedAt: now, voidReason: 'Replaced by an edit' } })
-    return tx.financialEntry.create({
-      data: {
-        userId, type: old.type, amount: next.amount, currency: CURRENCY, entryDate: next.entryDate, purse: next.purse,
-        category: next.category, description: next.description, comments: next.comments, priority: next.priority,
-        itemId: old.itemId, replacesId: old.id,
-      },
-    })
+    await tx.financialEntry.updateMany({ where: { userId, id: { in: oldIds } }, data: { voidedAt: now, voidReason: 'Replaced by an edit' } })
+    const rows = parts.map((p, i) => ({
+      id: randomUUID(), userId, type: old.type, ...p, currency: CURRENCY, entryDate: next.entryDate, groupId,
+      category: next.category, description: next.description, comments: next.comments, priority: next.priority,
+      itemId: old.itemId, replacesId: legs[i]?.id ?? old.id,
+    }))
+    await tx.financialEntry.createMany({ data: rows })
+    return tx.financialEntry.findUniqueOrThrow({ where: { id: rows[0].id } })
   })
 }
 
