@@ -8,12 +8,14 @@ import { AttachSheet } from './AttachSheet'
 import { Notice, PurseMark } from './ui'
 import { api, naira } from './money'
 
-export interface PurseData { id: string; name: string; icon: string; color: string; balance: number }
+export interface PurseData { /** null: an envelope's purse that opens the first time money goes in */ id: string | null; name: string; icon: string; color: string; balance: number }
 
 const PURSE_ICONS = ['👜', '🏦', '💰', '💳', '🐷', '📦', '🎯', '🌴', '🚗', '🏠', '📚', '✈️']
 
-/** The places your money physically sits. Net worth is the sum of these; envelopes are funded by moving money between them. */
-export function AccountsPanel({ purses, onChanged, onTransfer }: { purses: PurseData[]; onChanged: () => void; onTransfer: () => void }) {
+const linkClass = 'min-h-9 text-caption text-parchment/70 underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold'
+
+/** Everywhere your money sits: Main, each envelope's own purse, and any you add. Net worth is the sum of these. */
+export function AccountsPanel({ purses, onChanged, onTransfer, onAdd }: { purses: PurseData[]; onChanged: () => void; onTransfer: (from?: string) => void; onAdd: (purse: string) => void }) {
   const { showToast, confirm } = useToast()
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
@@ -49,10 +51,10 @@ export function AccountsPanel({ purses, onChanged, onTransfer }: { purses: Purse
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {purses.map((p) => (
-          <Panel key={p.id} className="flex items-center gap-3">
+          <Panel key={p.name} className="flex items-center gap-3">
             <PurseMark name={p.name} color={p.color} />
             <div className="min-w-0 flex-1">
-              {renaming === p.id ? (
+              {p.id && renaming === p.id ? (
                 <input autoFocus value={renameValue} onChange={(e) => setRenameValue(e.target.value)} maxLength={30} aria-label="Purse name"
                   onBlur={() => void rename(p)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setRenaming(null) }}
                   className={inputClass} />
@@ -60,9 +62,13 @@ export function AccountsPanel({ purses, onChanged, onTransfer }: { purses: Purse
                 <p className="truncate text-sm font-semibold text-parchment">{p.icon} {p.name}</p>
               )}
               <p className="font-mono text-sm tabular-nums text-gold">{naira(p.balance)}</p>
-              <button type="button" onClick={() => setAttaching(p.name)} className="mt-1 min-h-8 text-caption text-parchment/70 underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold">Attach a transaction</button>
+              <p className="mt-1 flex flex-wrap gap-x-3">
+                <button type="button" onClick={() => onAdd(p.name)} aria-label={`Add money to ${p.name}`} className={linkClass}>Add money</button>
+                {p.balance > 0 && <button type="button" onClick={() => onTransfer(p.name)} aria-label={`Move money out of ${p.name}`} className={linkClass}>Move</button>}
+                {p.balance > 0 && <button type="button" onClick={() => setAttaching(p.name)} aria-label={`Attach a transaction to ${p.name}`} className={linkClass}>Attach</button>}
+              </p>
             </div>
-            {p.name !== 'Main' && renaming !== p.id && (
+            {p.id && p.name !== 'Main' && renaming !== p.id && (
               <RowActions label={`${p.name} actions`} actions={[
                 { label: 'Rename', icon: Pencil, onSelect: () => { setRenaming(p.id); setRenameValue(p.name) } },
                 { label: 'Remove', icon: Archive, destructive: true, onSelect: () => { void archive(p) } },
@@ -81,7 +87,7 @@ export function AccountsPanel({ purses, onChanged, onTransfer }: { purses: Purse
       ) : (
         <div className="flex flex-wrap gap-2">
           <Button variant="ghost" icon={Plus} onClick={() => setAdding(true)}>New purse</Button>
-          <Button variant="ghost" onClick={onTransfer} disabled={purses.length < 2}>Move money between purses</Button>
+          <Button variant="ghost" onClick={() => onTransfer()} disabled={purses.length < 2}>Move money between purses</Button>
         </div>
       )}
       {error && <Notice tone="error">{error}</Notice>}

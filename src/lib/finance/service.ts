@@ -8,7 +8,7 @@ import { randomUUID } from 'crypto'
 import type { Prisma } from '@prisma/client'
 import prisma from '@/lib/prisma'
 import {
-  CURRENCY, MAIN, RESERVED_CATEGORIES, SECTIONS, auditLedger, balancesKobo, fromKobo, isSection, monthSummary,
+  CURRENCY, HOME_ICON, HOME_PURSE, MAIN, RESERVED_CATEGORIES, SECTIONS, auditLedger, balancesKobo, envelopeGivenK, envelopeNamed, fromKobo, homeOf, isSection, monthSummary,
   parseAmount, parseEntryDate, parseSources, parseText, runwayMonths, toKobo, BENCHMARK_PCT,
   type LedgerEntry, type PaidFrom, type SectionName,
 } from './ledger'
@@ -46,7 +46,11 @@ async function usablePurse(tx: Tx, userId: string, name: unknown, label = 'Purse
   const t = parseText(name, label, 40, true)
   if (!t.ok) throw new FinanceError(t.error)
   const purses = await tx.purse.findMany({ where: { userId } })
+  const envelope = envelopeNamed(t.value!)
   const hit = purses.find((p) => p.name === t.value) ?? purses.find((p) => sameName(p.name, t.value!))
+    ?? (envelope && purses.find((p) => sameName(p.name, homeOf(envelope, purses))))
+  // An envelope's own purse is opened the first time money is put in it.
+  if (!hit && envelope) return tx.purse.create({ data: { userId, name: HOME_PURSE[envelope], icon: HOME_ICON[envelope] } })
   if (!hit) throw new FinanceError(`${label} "${t.value}" does not exist.`)
   if (hit.archivedAt) throw new FinanceError(`${label} "${hit.name}" is archived.`)
   return hit
@@ -75,10 +79,27 @@ export async function ensureDefaultPurses(userId: string) {
   const n = await prisma.purse.count({ where: { userId } })
   if (n === 0) {
     await prisma.purse.createMany({
-      data: [{ userId, name: MAIN, icon: '👜', color: '#3B82F6' }, { userId, name: 'Savings', icon: '🏦', color: '#8B5CF6' }],
+      data: [{ userId, name: MAIN }, ...SECTIONS.map((s) => ({ userId, name: HOME_PURSE[s], icon: HOME_ICON[s] }))],
       skipDuplicates: true,
     })
   }
+}
+
+export interface Place { id: string | null; name: string; icon: string; color: string; balance: number }
+
+/** Everywhere money can sit: every live purse, and each envelope's own purse even before it holds anything (id null). */
+export function placesOf(purses: { id: string; name: string; icon: string; color: string; archivedAt: Date | null }[], balances: Record<string, number>): Place[] {
+  const open = purses.filter((p) => !p.archivedAt).map(({ id, name, icon, color }) => ({ id, name, icon, color, balance: fromKobo(balances[name] ?? 0) }))
+  const unopened = SECTIONS.filter((s) => !purses.some((p) => envelopeNamed(p.name) === s))
+    .map((s) => ({ id: null, name: HOME_PURSE[s], icon: HOME_ICON[s], color: '#3B82F6', balance: 0 }))
+  return [...open, ...unopened].sort((a, b) => Number(b.name === MAIN) - Number(a.name === MAIN))
+}
+
+/** Where an envelope's spending most likely comes from: its own purse, else where its plan was put, else Main. */
+export function payFrom(section: SectionName, places: Place[], plannedInto?: string | null) {
+  const has = (name?: string | null) => places.some((p) => p.name === name && p.balance > 0)
+  const home = homeOf(section, places)
+  return has(home) ? home : plannedInto && has(plannedInto) ? plannedInto : MAIN
 }
 
 export async function createPurse(userId: string, input: { name?: unknown; icon?: unknown; color?: unknown }) {
@@ -182,7 +203,7 @@ export async function recordEntry(userId: string, input: RecordInput) {
   const asked = input.type === 'expense' && input.sources !== undefined && input.sources !== null
     ? need(parseSources(input.sources, amount))
     : [{ purse: MAIN, amount }]
-  if (input.type === 'expense' && (input.sources === undefined || input.sources === null) && input.purse) {
+  if ((input.type === 'income' || input.sources === undefined || input.sources === null) && input.purse) {
     asked[0].purse = need(parseText(input.purse, 'Purse', 40, true))!
   }
 
@@ -191,7 +212,7 @@ export async function recordEntry(userId: string, input: RecordInput) {
       const dup = await tx.financialEntry.findUnique({ where: { userId_requestId: { userId, requestId } } })
       if (dup) return { entry: dup, duplicate: true }
     }
-    // Income always lands in Main; spending leaves from the purse or purses it names (default Main).
+    // Income lands in the purse it names; spending leaves from the purse or purses it names (default Main for both).
     const parts = await resolveSources(tx, userId, asked)
     const ledger = await loadLedger(tx, userId)
     const now = new Date()
@@ -281,7 +302,7 @@ export async function editEntry(userId: string, id: string, patch: RecordInput) 
     }
     const before: PaidFrom[] = legs.map((l) => ({ purse: l.purse, amount: l.amount }))
     let parts: PaidFrom[]
-    if (old.type === 'income') parts = [{ purse: MAIN, amount: next.amount }]
+    if (old.type === 'income') parts = [{ purse: patch.purse !== undefined ? need(parseText(patch.purse, 'Purse', 40, true))! : old.purse, amount: next.amount }]
     else if (patch.sources !== undefined && patch.sources !== null) parts = need(parseSources(patch.sources, next.amount))
     else if (patch.purse !== undefined) parts = [{ purse: need(parseText(patch.purse, 'Purse', 40, true))!, amount: next.amount }]
     else if (before.length === 1) parts = [{ purse: before[0].purse, amount: next.amount }]
@@ -327,7 +348,7 @@ export async function setAllocation(userId: string, input: { section?: unknown; 
 
   return locked(userId, async (tx) => {
     const source = await usablePurse(tx, userId, input.sourcePurse ?? MAIN, 'Source purse')
-    const dest = await usablePurse(tx, userId, input.purse ?? MAIN, 'Destination purse')
+    const dest = await usablePurse(tx, userId, input.purse ?? HOME_PURSE[section], 'Destination purse')
     if (amount > 0 && source.id === dest.id) throw new FinanceError('The money must land in a different purse than it came from.')
 
     const existing = await tx.sectionAllocation.findUnique({ where: { userId_section_month: { userId, section, month } } })
@@ -390,8 +411,8 @@ export async function upsertBudget(userId: string, input: { section?: unknown; c
 export async function getOverview(userId: string, month: string) {
   monthKey(month)
   await ensureDefaultPurses(userId)
-  const [purses, entries, allocations, budgets] = await Promise.all([
-    prisma.purse.findMany({ where: { userId, archivedAt: null }, orderBy: { createdAt: 'asc' } }),
+  const [allPurses, entries, allocations, budgets] = await Promise.all([
+    prisma.purse.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
     prisma.financialEntry.findMany({ where: { userId } }),
     prisma.sectionAllocation.findMany({ where: { userId, month } }),
     prisma.budget.findMany({ where: { userId, month } }),
@@ -407,9 +428,17 @@ export async function getOverview(userId: string, month: string) {
   const needAvgK = Math.round(prev.reduce((s, pm) => s + monthSummary(ledger, pm).bySectionK.Need, 0) / 3)
   const savingsK = bal['Savings'] ?? 0
 
+  const places = placesOf(allPurses, bal)
+  const funding = SECTIONS.map((section) => {
+    const alloc = allocations.find((a) => a.section === section && a.amount > 0)
+    return { section, home: homeOf(section, places), amountK: alloc ? toKobo(alloc.amount) : 0, purse: alloc?.purse ?? null }
+  })
+  const givenK = envelopeGivenK(ledger, month, funding)
+
   const sections = SECTIONS.map((section) => {
     const alloc = allocations.find((a) => a.section === section)
-    const assignedK = alloc ? toKobo(alloc.amount) : 0
+    const assignedK = givenK[section]
+    const home = homeOf(section, places)
     const spentK = sum.bySectionK[section]
     const lines = budgets.filter((b) => b.section === section)
     const plannedK = lines.reduce((s, l) => s + toKobo(l.amount), 0)
@@ -421,7 +450,8 @@ export async function getOverview(userId: string, month: string) {
       actualPct: sum.incomeK > 0 ? Math.round((spentK / sum.incomeK) * 1000) / 10 : null,
       assigned: fromKobo(assignedK), spent: fromKobo(spentK), remaining: fromKobo(assignedK - spentK),
       planned: fromKobo(plannedK), overPlanned: plannedK > assignedK,
-      allocation: alloc ? { id: alloc.id, sourcePurse: alloc.sourcePurse, purse: alloc.purse } : null,
+      allocation: alloc ? { id: alloc.id, amount: alloc.amount, sourcePurse: alloc.sourcePurse, purse: alloc.purse } : null,
+      home, inHome: fromKobo(bal[home] ?? 0), payFrom: payFrom(section, places, alloc && alloc.amount > 0 ? alloc.purse : null),
       categories: [...cats].map((category) => {
         const line = lines.find((l) => l.category === category)
         return { category, budgetId: line?.id ?? null, planned: line ? line.amount : 0, spent: fromKobo(sum.byCategoryK[category] ?? 0) }
@@ -468,7 +498,7 @@ export async function getOverview(userId: string, month: string) {
   return {
     month,
     currency: CURRENCY,
-    purses: purses.map((p) => ({ id: p.id, name: p.name, icon: p.icon, color: p.color, balance: fromKobo(bal[p.name] ?? 0) })),
+    purses: places,
     netWorth: fromKobo(audit.netWorthKobo),
     readyToAssign: fromKobo(bal[MAIN] ?? 0), // money still sitting in Main with no job
     income: fromKobo(sum.incomeK), spent: fromKobo(sum.spentK), net: fromKobo(sum.netK),

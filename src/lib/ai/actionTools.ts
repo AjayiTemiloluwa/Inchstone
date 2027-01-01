@@ -251,11 +251,11 @@ export const ACTION_TOOLS: Tool[] = [
   },
   {
     mutates: true,
-    spec: spec('log_money', 'Record income or an expense, like the Finance page. Income always goes to the Main purse; expenses come from the named purse (default Main), need enough balance, and must say which envelope they belong to.', {
+    spec: spec('log_money', 'Record income or an expense, like the Finance page. Income goes into the named purse (default Main); expenses come from the named purse (default Main), need enough balance, and must say which envelope they belong to.', {
       type: { type: 'string', enum: ['income', 'expense'], description: 'income or expense' },
       amount: n('Amount (positive)'),
       category: s('Category, e.g. Food, Transport, Salary'),
-      purse: s('Purse name for an expense (default Main)'),
+      purse: s('Purse the money went into (income) or came from (expense). Default Main. Each envelope has its own purse: Needs, Wants, Offerings, Savings'),
       paid_from: {
         type: 'array', description: 'Only when an expense was paid from MORE THAN ONE purse: how much came from each. Must add up to amount. Leave purse out.',
         items: { type: 'object', properties: { purse: s('Purse name'), amount: n('Amount taken from it') }, required: ['purse', 'amount'], additionalProperties: false },

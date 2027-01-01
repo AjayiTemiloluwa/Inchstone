@@ -8,10 +8,10 @@ import { api, naira, newRequestId } from './money'
 
 interface PurseOpt { name: string; balance: number }
 
-/** Move money between two of your own purses. Both sides are written together or not at all. */
-export function TransferForm({ purses, onDone }: { purses: PurseOpt[]; onDone: () => void }) {
-  const [from, setFrom] = useState(purses.find((p) => p.name === 'Main')?.name ?? purses[0]?.name ?? '')
-  const [to, setTo] = useState(purses.find((p) => p.name !== from)?.name ?? '')
+/** Move money from any purse to any other, or back to Main. Both sides are written together or not at all. */
+export function TransferForm({ purses, onDone, initialFrom }: { purses: PurseOpt[]; onDone: () => void; initialFrom?: string }) {
+  const [from, setFrom] = useState(initialFrom ?? purses.find((p) => p.name === 'Main')?.name ?? purses[0]?.name ?? '')
+  const [to, setTo] = useState(purses.find((p) => p.name !== from)?.name ?? '') // Main comes first, so money leaves a purse for Main unless you say otherwise
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
@@ -44,14 +44,20 @@ export function TransferForm({ purses, onDone }: { purses: PurseOpt[]; onDone: (
           </select>
         </Field>
       </div>
-      <Field label="Amount" hint={`Available in ${from}: ${naira(available)}`}>
-        <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" autoFocus className={inputClass} required />
-      </Field>
+      <div className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <Field label="Amount">
+            <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" autoFocus className={inputClass} required />
+          </Field>
+        </div>
+        <Button type="button" variant="ghost" disabled={available <= 0} onClick={() => setAmount(String(available))}>All of it</Button>
+      </div>
+      <p className="text-caption text-parchment/65">{from} has {naira(available)}</p>
       <Field label="Note (optional)">
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="What is this for?" className={inputClass} />
       </Field>
       {error && <Notice tone="error">{error}</Notice>}
-      <Button type="submit" variant="primary" className="w-full" disabled={busy || !to || !amount}>{busy ? 'Moving…' : 'Move money'}</Button>
+      <Button type="submit" variant="primary" className="w-full" disabled={busy || !to || !amount}>{busy ? 'Moving…' : to ? `Move to ${to}` : 'Move money'}</Button>
     </form>
   )
 }

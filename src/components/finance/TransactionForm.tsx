@@ -11,7 +11,8 @@ import { Button, Field, Panel, Segmented, cx, inputClass } from '@/components/ds
 import { Notice, labelClass } from './ui'
 import { newRequestId } from './money'
 import { PaidFrom } from './PaidFrom'
-import { leftToPlace, toSources, type PaidRow } from './splits'
+import { PursePicker } from './PursePicker'
+import { isCovered, toSources, type PaidRow } from './splits'
 import { usePurses, type PurseBalance } from './usePurses'
 
 const SECTION_OPTIONS: { value: CustomCategoryScope; label: string }[] = [
@@ -24,15 +25,18 @@ const SECTION_OPTIONS: { value: CustomCategoryScope; label: string }[] = [
 interface TransactionFormProps {
   onSuccess: () => void
   purses?: PurseBalance[]
-  /** The purse each envelope was funded into, offered first when spending from that envelope. */
+  /** The purse each envelope's spending most likely comes from. */
   envelopePurse?: Record<string, string>
+  /** Opened from a purse to put money in it. */
+  addTo?: string
 }
 
 /** No-op subscription — lets useSyncExternalStore expose a client-only flag. */
 const noopSubscribe = () => () => {}
 
-export function TransactionForm({ onSuccess, purses: externalPurses, envelopePurse: externalEnvelopePurse }: TransactionFormProps) {
-  const [type, setType] = useState<'income' | 'expense'>('expense')
+export function TransactionForm({ onSuccess, purses: externalPurses, envelopePurse: externalEnvelopePurse, addTo }: TransactionFormProps) {
+  const [type, setType] = useState<'income' | 'expense'>(addTo ? 'income' : 'expense')
+  const [incomePurse, setIncomePurse] = useState(addTo ?? 'Main')
   // One id per logical entry, reused if the same submit is retried, so a double tap or a flaky network can never record it twice.
   const requestIdRef = useRef(newRequestId())
   const [amount, setAmount] = useState('')
@@ -48,7 +52,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses, envelopePur
   const given = !!externalPurses && externalPurses.length > 0
   const fetched = usePurses(!given)
   const purses = given ? externalPurses : fetched?.purses ?? []
-  // null means "not chosen yet": follow the envelope, whose money sits in the purse it was funded into.
+  // null means "not chosen yet": follow the envelope's own purse.
   const [paidRows, setPaidRows] = useState<PaidRow[] | null>(null)
   const funded = (given ? externalEnvelopePurse : fetched?.envelopePurse)?.[section]
   const defaultPurse = purses.find((p) => p.name === funded)?.name ?? purses[0]?.name ?? ''
@@ -70,7 +74,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses, envelopePur
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
-  const unplaced = type === 'expense' && rows.length > 1 && leftToPlace(rows, amount) !== 0
+  const unplaced = type === 'expense' && !isCovered(rows, amount)
 
   const categorySuggestions: BudgetCategoryOption[] = type === 'expense'
     ? (SECTION_CATEGORIES[section] || [])
@@ -102,7 +106,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses, envelopePur
           comments,
           entryDate,
           priority: type === 'expense' ? section : null,
-          ...(type === 'expense' ? { sources: toSources(rows, amount) } : { purse: 'Main' }),
+          ...(type === 'expense' ? { sources: toSources(rows, amount) } : { purse: incomePurse }),
           requestId: requestIdRef.current,
         })
       })
@@ -260,7 +264,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses, envelopePur
         </Field>
 
         {type === 'income' ? (
-          <p className="text-caption text-parchment/65">All income goes into your Main purse. Use a transfer to move it to another one.</p>
+          <PursePicker label="Add it to" purses={purses} value={incomePurse} onChange={setIncomePurse} />
         ) : purses.length > 0 && (
           <PaidFrom purses={purses} total={amount} rows={rows} onChange={setPaidRows} />
         )}
@@ -272,7 +276,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses, envelopePur
           data-cursor="Log it in the purse"
           className="w-full"
         >
-          {loading ? 'Adding...' : type === 'income' ? 'Add to Main' : 'Add expense'}
+          {loading ? 'Adding...' : type === 'income' ? `Add to ${incomePurse}` : 'Add expense'}
         </Button>
       </form>
     </Panel>

@@ -48,12 +48,16 @@ export function RecentActivity({ refreshKey, onChanged }: { refreshKey: number; 
           const funding = !!e.allocationId
           return (
             <li key={e.id}>
-              <Panel className="flex items-center gap-3 !py-3">
+              <Panel className="relative flex items-center gap-3 !py-3">
                 <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold/20 text-gold-dim">
                   {e.type.startsWith('transfer') ? <ArrowLeftRight className="h-4 w-4" /> : e.type === 'income' ? '↓' : '↑'}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-parchment">{funding ? (e.description ?? 'Envelope funding') : e.type.startsWith('transfer') ? (e.description ?? 'Transfer') : e.category}</p>
+                  <div className="truncate text-sm text-parchment">
+                    {e.type === 'income' || e.type === 'expense'
+                      ? <button type="button" onClick={() => setEditing(e)} className="block max-w-full truncate text-left underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline">{e.category}</button>
+                      : e.description ?? (funding ? 'Envelope funding' : 'Transfer')}
+                  </div>
                   <p className="flex flex-wrap items-center gap-x-2 text-caption text-parchment/65">
                     <span>{new Date(e.entryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
                     <span>{e.sources ? e.sources.map((s) => `${s.purse} ${naira(s.amount)}`).join(' + ') : e.purse}</span>
@@ -64,7 +68,7 @@ export function RecentActivity({ refreshKey, onChanged }: { refreshKey: number; 
                   {e.type === 'income' ? '+' : out && !e.type.startsWith('transfer') ? '-' : ''}{naira(e.amount)}
                 </span>
                 {!funding && (
-                  <span className="flex shrink-0">
+                  <span className="relative z-10 flex shrink-0">
                     {(e.type === 'income' || e.type === 'expense') && <IconButton icon={Pencil} label={`Edit ${e.category}`} onClick={() => setEditing(e)} />}
                     <IconButton icon={Undo2} label={`Undo ${e.category}`} onClick={() => void undo(e)} />
                   </span>

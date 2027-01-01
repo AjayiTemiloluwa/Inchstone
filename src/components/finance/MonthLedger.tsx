@@ -5,6 +5,7 @@ import { ShieldCheck, TriangleAlert } from 'lucide-react'
 import { Badge, Panel, cx } from '@/components/ds'
 import type { PaidFrom } from '@/lib/finance/ledger'
 import { api, naira } from './money'
+import { EditEntrySheet } from './EditEntrySheet'
 import { collapseSplits } from './splits'
 
 export interface Reconciliation {
@@ -17,7 +18,8 @@ export interface Reconciliation {
 interface Entry { id: string; type: string; amount: number; category: string; description: string | null; purse: string; entryDate: string; allocationId: string | null; groupId: string | null; sources?: PaidFrom[]; createdAt: string }
 
 /** Every entry of the month in order with a running balance, framed by the opening and closing balance, plus the per-purse proof. */
-export function MonthLedger({ month, recon, income, spent, refreshKey }: { month: string; recon: Reconciliation; income: number; spent: number; refreshKey: number }) {
+export function MonthLedger({ month, recon, income, spent, refreshKey, onChanged }: { month: string; recon: Reconciliation; income: number; spent: number; refreshKey: number; onChanged: () => void }) {
+  const [editing, setEditing] = useState<Entry | null>(null)
   const [entries, setEntries] = useState<Entry[] | null>(null)
 
   useEffect(() => {
@@ -98,10 +100,13 @@ export function MonthLedger({ month, recon, income, spent, refreshKey }: { month
           {lines.map(({ e, balance }) => {
             const isTransfer = e.type === 'transfer_out'
             return (
-              <li key={e.id} className="flex items-center gap-3 px-4 py-2.5">
+              <li key={e.id} className="relative flex items-center gap-3 px-4 py-2.5">
                 <span className="w-12 shrink-0 font-mono text-[12px] tabular-nums text-parchment/65">{new Date(e.entryDate).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm text-parchment">{e.allocationId || isTransfer ? (e.description ?? 'Transfer') : e.category}</span>
+                  <span className="block truncate text-sm text-parchment">
+                    {e.allocationId || isTransfer ? (e.description ?? 'Transfer')
+                      : <button type="button" onClick={() => setEditing(e)} className="block max-w-full truncate text-left underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline">{e.category}</button>}
+                  </span>
                   <span className="block text-caption text-parchment/65">{e.sources ? e.sources.map((s) => `${s.purse} ${naira(s.amount)}`).join(' + ') : e.purse}{isTransfer ? ' · between your purses' : ''}</span>
                 </span>
                 <span className={cx('shrink-0 font-mono text-sm tabular-nums', e.type === 'income' ? 'text-moss' : 'text-parchment')}>{isTransfer ? naira(e.amount) : `${e.type === 'income' ? '+' : '-'}${naira(e.amount)}`}</span>
@@ -112,6 +117,7 @@ export function MonthLedger({ month, recon, income, spent, refreshKey }: { month
           <li className="flex items-center justify-between gap-3 bg-gold/[0.04] px-4 py-2.5 text-caption font-semibold text-parchment"><span>Closing balance</span><span className="font-mono tabular-nums text-gold">{naira(recon.closingNetWorth)}</span></li>
         </ul>
       </Panel>
+      {editing && <EditEntrySheet key={editing.id} entry={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); onChanged() }} />}
     </div>
   )
 }

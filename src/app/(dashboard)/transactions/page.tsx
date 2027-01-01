@@ -494,9 +494,9 @@ export default function TransactionsPage() {
                         {/* Below lg: two-line row cards (never a sideways-scrolling table) */}
                         <ul className="divide-y divide-gold/10 lg:hidden">
                             {sortedEntries.map(entry => (
-                                <li key={entry.id} className="space-y-1 px-4 py-3">
+                                <li key={entry.id} className="relative space-y-1 px-4 py-3">
                                     <div className="flex items-center justify-between gap-3">
-                                        <p className="min-w-0 truncate text-body text-parchment">{entry.category}</p>
+                                        <div className="min-w-0 truncate text-body text-parchment">{canEdit(entry) ? <button type="button" onClick={() => setEditing(whole(entry))} className="block max-w-full truncate text-left after:absolute after:inset-0 after:content-['']">{entry.category}</button> : entry.category}</div>
                                         <span className="flex shrink-0 items-center gap-1">
                                             <AmountText entry={entry} className="text-body" />
                                             {canEdit(entry) && <IconButton icon={Pencil} label={`Edit ${entry.category}`} onClick={() => setEditing(whole(entry))} />}
@@ -533,7 +533,7 @@ export default function TransactionsPage() {
                                 </thead>
                                 <tbody className="divide-y divide-gold/10">
                                     {sortedEntries.map(entry => (
-                                        <tr key={entry.id} className="transition-colors hover:bg-gold/[0.03]">
+                                        <tr key={entry.id} onClick={canEdit(entry) ? () => setEditing(whole(entry)) : undefined} className={cx('transition-colors hover:bg-gold/[0.03]', canEdit(entry) && 'cursor-pointer')}>
                                             <td className="whitespace-nowrap px-4 py-3 font-mono text-mono tabular-nums text-parchment/65">{formatDate(entry.entryDate)}</td>
                                             <td className="px-4 py-3"><TypeBadge type={entry.type} /></td>
                                             <td className="px-4 py-3 text-parchment">{entry.category}</td>
