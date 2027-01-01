@@ -256,6 +256,10 @@ export const ACTION_TOOLS: Tool[] = [
       amount: n('Amount (positive)'),
       category: s('Category, e.g. Food, Transport, Salary'),
       purse: s('Purse name for an expense (default Main)'),
+      paid_from: {
+        type: 'array', description: 'Only when an expense was paid from MORE THAN ONE purse: how much came from each. Must add up to amount. Leave purse out.',
+        items: { type: 'object', properties: { purse: s('Purse name'), amount: n('Amount taken from it') }, required: ['purse', 'amount'], additionalProperties: false },
+      },
       date: s('Day YYYY-MM-DD (default today)'),
       description: s('What it was'),
       currency: s('Currency code, default NGN'),
@@ -268,6 +272,7 @@ export const ACTION_TOOLS: Tool[] = [
       const r = await call(financeApi.POST, 'POST', '/api/financial', {
         type: a.type, amount, category: String(a.category || '').slice(0, 80),
         purse: typeof a.purse === 'string' ? a.purse : undefined,
+        sources: a.type === 'expense' && Array.isArray(a.paid_from) && a.paid_from.length ? a.paid_from : undefined,
         priority: a.type === 'expense' ? a.envelope : undefined,
         entryDate: date ? at(date, [12, 0], ctx.tzOffset) : new Date().toISOString(),
         description: typeof a.description === 'string' ? a.description.slice(0, 300) : null,

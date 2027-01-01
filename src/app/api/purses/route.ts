@@ -17,14 +17,19 @@ export async function GET() {
     const { userId } = await auth()
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     await ensureDefaultPurses(userId)
-    const [purses, entries] = await Promise.all([
+    const now = new Date()
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+    const [purses, entries, plans] = await Promise.all([
       prisma.purse.findMany({ where: { userId, archivedAt: null }, orderBy: { createdAt: 'asc' } }),
       prisma.financialEntry.findMany({ where: { userId } }),
+      prisma.sectionAllocation.findMany({ where: { userId, month, amount: { gt: 0 } }, select: { section: true, purse: true } }),
     ])
     const balances = auditLedger(entries).balancesKobo // voided entries are excluded
     const purseBalances: Record<string, number> = {}
     for (const p of purses) purseBalances[p.name] = fromKobo(balances[p.name] ?? 0)
-    return NextResponse.json({ purses, purseBalances })
+    // The purse each envelope's money was put into this month: the natural first guess for where its spending comes from.
+    const envelopePurse = Object.fromEntries(plans.map((p) => [p.section, p.purse]))
+    return NextResponse.json({ purses, purseBalances, envelopePurse })
   } catch (error) {
     return fail(error)
   }

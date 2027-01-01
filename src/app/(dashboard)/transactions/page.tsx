@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, SlidersHorizontal } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Download, Pencil, SlidersHorizontal } from 'lucide-react'
 import {
     Badge,
     Button,
@@ -20,6 +20,10 @@ import {
     type Tone,
 } from '@/components/ds'
 import { PurseMark, Sheet, labelClass } from '@/components/finance/ui'
+import { EditEntrySheet } from '@/components/finance/EditEntrySheet'
+import { naira } from '@/components/finance/money'
+import { collapseSplits } from '@/components/finance/splits'
+import type { PaidFrom } from '@/lib/finance/ledger'
 
 interface Entry {
     id: string
@@ -31,6 +35,9 @@ interface Entry {
     entryDate: string
     priority: string | null
     purse: string
+    groupId: string | null
+    /** Only on an expense paid from several purses: each purse and what it gave. */
+    sources?: PaidFrom[]
 }
 
 interface Purse {
@@ -99,6 +106,14 @@ function AmountText({ entry, className = '' }: { entry: Entry; className?: strin
     )
 }
 
+const canEdit = (e: Entry) => e.type === 'income' || e.type === 'expense'
+
+function paidFrom(e: Entry, onePurse: boolean) {
+    if (!e.sources) return e.purse
+    if (onePurse) return `${e.purse} (part of ${naira(e.sources.reduce((s, p) => s + p.amount, 0))})`
+    return e.sources.map((p) => `${p.purse} ${naira(p.amount)}`).join(' + ')
+}
+
 function formatDate(d: string) {
     return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
@@ -114,7 +129,8 @@ export default function TransactionsPage() {
     const [sortBy, setSortBy] = useState<SortKey>('date')
     const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc')
     const [page, setPage] = useState(0)
-    const [totalCount, setTotalCount] = useState(0)
+    const [totalCount, setTotalCount] = useState(0) // rows, for paging
+    const [transactionCount, setTransactionCount] = useState(0) // what a person would count: a split expense once
     const [analysis, setAnalysis] = useState<{
         totalIncome: number
         totalExpense: number
@@ -124,8 +140,11 @@ export default function TransactionsPage() {
         monthlyTrend: Record<string, { income: number; expense: number }>
     } | null>(null)
 
+    const [editing, setEditing] = useState<Entry | null>(null)
+    const [version, setVersion] = useState(0) // bumped after an edit, to load the list again
+
     // Loading is derived: it is true until the latest query key has finished loading.
-    const queryKey = JSON.stringify([filterPurse, filterCategory, filterType, startDate, endDate, page])
+    const queryKey = JSON.stringify([filterPurse, filterCategory, filterType, startDate, endDate, page, version])
     const [loadedKey, setLoadedKey] = useState<string | null>(null)
     const loading = loadedKey !== queryKey
 
@@ -153,6 +172,7 @@ export default function TransactionsPage() {
                     if (cancelled) return
                     setEntries(data.entries || [])
                     setTotalCount(data.totalCount || 0)
+                    setTransactionCount(data.transactionCount ?? data.totalCount ?? 0)
                     setAnalysis({
                         totalIncome: data.totalIncome || 0,
                         totalExpense: data.totalExpense || 0,
@@ -220,7 +240,10 @@ export default function TransactionsPage() {
         URL.revokeObjectURL(url)
     }
 
-    const sortedEntries = [...entries].sort((a, b) => {
+    // A split expense shows once with its full amount; filtered to one purse, it shows what that purse gave.
+    const shown = filterPurse ? entries : collapseSplits(entries)
+    const whole = (e: Entry) => collapseSplits([e])[0]
+    const sortedEntries = [...shown].sort((a, b) => {
         let cmp = 0
         if (sortBy === 'date') cmp = new Date(a.entryDate).getTime() - new Date(b.entryDate).getTime()
         else if (sortBy === 'amount') cmp = a.amount - b.amount
@@ -456,7 +479,7 @@ export default function TransactionsPage() {
             {/* Transactions */}
             <Section
                 id="tx-all"
-                title={<>All transactions · <span className="tabular-nums">{totalCount}</span> total</>}
+                title={<>All transactions · <span className="tabular-nums">{transactionCount}</span> total</>}
                 action={sortControl}
             >
                 {loading ? (
@@ -472,12 +495,15 @@ export default function TransactionsPage() {
                         <ul className="divide-y divide-gold/10 lg:hidden">
                             {sortedEntries.map(entry => (
                                 <li key={entry.id} className="space-y-1 px-4 py-3">
-                                    <div className="flex items-baseline justify-between gap-3">
+                                    <div className="flex items-center justify-between gap-3">
                                         <p className="min-w-0 truncate text-body text-parchment">{entry.category}</p>
-                                        <AmountText entry={entry} className="shrink-0 text-body" />
+                                        <span className="flex shrink-0 items-center gap-1">
+                                            <AmountText entry={entry} className="text-body" />
+                                            {canEdit(entry) && <IconButton icon={Pencil} label={`Edit ${entry.category}`} onClick={() => setEditing(whole(entry))} />}
+                                        </span>
                                     </div>
                                     <p className="truncate font-mono text-[12px] tabular-nums text-parchment/65">
-                                        {formatDate(entry.entryDate)} · {entry.purse} · {entry.type.replace('_', ' ')}
+                                        {formatDate(entry.entryDate)} · {paidFrom(entry, !!filterPurse)} · {entry.type.replace('_', ' ')}
                                         {entry.priority && ['Need', 'Want', 'Offerings', 'Savings'].includes(entry.priority) && <> · {entry.priority}</>}
                                     </p>
                                     {entry.description && (
@@ -513,7 +539,14 @@ export default function TransactionsPage() {
                                             <td className="px-4 py-3 text-parchment">{entry.category}</td>
                                             <td className="max-w-[200px] truncate px-4 py-3 text-parchment/65">{entry.description || '-'}</td>
                                             <td className="px-4 py-3 text-right"><AmountText entry={entry} /></td>
-                                            <td className="max-w-[160px] px-4 py-3"><PurseLabel name={entry.purse} /></td>
+                                            <td className="px-4 py-2">
+                                                <div className="flex items-center justify-between gap-1">
+                                                    {entry.sources && !filterPurse
+                                                        ? <ul className="text-caption text-parchment/70">{entry.sources.map(s => <li key={s.purse} className="whitespace-nowrap">{s.purse} {naira(s.amount)}</li>)}</ul>
+                                                        : entry.sources ? <span className="text-caption text-parchment/70">{paidFrom(entry, true)}</span> : <PurseLabel name={entry.purse} />}
+                                                    {canEdit(entry) && <IconButton icon={Pencil} label={`Edit ${entry.category}`} onClick={() => setEditing(whole(entry))} />}
+                                                </div>
+                                            </td>
                                             <td className="px-4 py-3 text-parchment/65">
                                                 {entry.priority ? <SectionBadge priority={entry.priority} /> : '-'}
                                             </td>
@@ -551,6 +584,7 @@ export default function TransactionsPage() {
                     </nav>
                 )}
             </Section>
+            {editing && <EditEntrySheet key={editing.id} entry={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); setVersion((v) => v + 1) }} />}
         </Page>
     )
 }

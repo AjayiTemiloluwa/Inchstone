@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react'
+import React, { useState, useRef, useSyncExternalStore } from 'react'
 import { format } from 'date-fns'
 import { SECTION_CATEGORIES, INCOME_CATEGORIES, BudgetCategoryOption } from './budgetCategories'
 import { CategorySelect } from './CategorySelect'
@@ -10,6 +10,9 @@ import { RotateCcw } from 'lucide-react'
 import { Button, Field, Panel, Segmented, cx, inputClass } from '@/components/ds'
 import { Notice, labelClass } from './ui'
 import { newRequestId } from './money'
+import { PaidFrom } from './PaidFrom'
+import { leftToPlace, toSources, type PaidRow } from './splits'
+import { usePurses, type PurseBalance } from './usePurses'
 
 const SECTION_OPTIONS: { value: CustomCategoryScope; label: string }[] = [
   { value: 'Need', label: 'Need' },
@@ -18,27 +21,21 @@ const SECTION_OPTIONS: { value: CustomCategoryScope; label: string }[] = [
   { value: 'Savings', label: 'Savings' },
 ]
 
-interface Purse {
-  id: string
-  name: string
-  icon: string
-  color: string
-}
-
 interface TransactionFormProps {
   onSuccess: () => void
-  purses?: Purse[]
+  purses?: PurseBalance[]
+  /** The purse each envelope was funded into, offered first when spending from that envelope. */
+  envelopePurse?: Record<string, string>
 }
 
 /** No-op subscription — lets useSyncExternalStore expose a client-only flag. */
 const noopSubscribe = () => () => {}
 
-export function TransactionForm({ onSuccess, purses: externalPurses }: TransactionFormProps) {
+export function TransactionForm({ onSuccess, purses: externalPurses, envelopePurse: externalEnvelopePurse }: TransactionFormProps) {
   const [type, setType] = useState<'income' | 'expense'>('expense')
   // One id per logical entry, reused if the same submit is retried, so a double tap or a flaky network can never record it twice.
   const requestIdRef = useRef(newRequestId())
   const [amount, setAmount] = useState('')
-  const [lastExpensePurse, setLastExpensePurse] = useState('')
   const [category, setCategory] = useState('')
   const [description, setDescription] = useState('')
   const [comments, setComments] = useState('')
@@ -47,12 +44,15 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
   // means no setState-in-effect dance to hold a "today" default in sync.
   const [userDate, setUserDate] = useState('')
   const [section, setSection] = useState<CustomCategoryScope>('Need')
-  const [purse, setPurse] = useState('')
-  // Derived: externally supplied purses win; otherwise the fetched fallback.
-  // No setState needed during render or effect.
-  const [fetchedPurses, setFetchedPurses] = useState<Purse[]>([])
-  const purses = externalPurses && externalPurses.length > 0 ? externalPurses : fetchedPurses
-  const effectivePurse = purse || purses[0]?.name || ''
+  // Purses passed in win; otherwise they are fetched here.
+  const given = !!externalPurses && externalPurses.length > 0
+  const fetched = usePurses(!given)
+  const purses = given ? externalPurses : fetched?.purses ?? []
+  // null means "not chosen yet": follow the envelope, whose money sits in the purse it was funded into.
+  const [paidRows, setPaidRows] = useState<PaidRow[] | null>(null)
+  const funded = (given ? externalEnvelopePurse : fetched?.envelopePurse)?.[section]
+  const defaultPurse = purses.find((p) => p.name === funded)?.name ?? purses[0]?.name ?? ''
+  const rows = paidRows ?? [{ purse: defaultPurse, amount: '' }]
 
   // The live local day (yyyy-MM-dd). A minute is plenty for a date field, and
   // `respectReducedMotion: false` keeps it truthful for users who asked for
@@ -70,16 +70,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
 
-  // Fetch purses only when none were passed in.
-  useEffect(() => {
-    if (externalPurses && externalPurses.length > 0) return
-    fetch('/api/purses')
-      .then(r => r.json())
-      .then(data => {
-        if (data.purses?.length > 0) setFetchedPurses(data.purses)
-      })
-      .catch(() => { })
-  }, [externalPurses])
+  const unplaced = type === 'expense' && rows.length > 1 && leftToPlace(rows, amount) !== 0
 
   const categorySuggestions: BudgetCategoryOption[] = type === 'expense'
     ? (SECTION_CATEGORIES[section] || [])
@@ -89,6 +80,10 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
     e.preventDefault()
     if (!category.trim()) {
       setError('Pick a category — or use "Others…" to type your own.')
+      return
+    }
+    if (unplaced) {
+      setError('The purse amounts must add up to the full expense.')
       return
     }
     setLoading(true)
@@ -107,7 +102,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
           comments,
           entryDate,
           priority: type === 'expense' ? section : null,
-          purse: effectivePurse,
+          ...(type === 'expense' ? { sources: toSources(rows, amount) } : { purse: 'Main' }),
           requestId: requestIdRef.current,
         })
       })
@@ -133,6 +128,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
         setCategory('')
         setDescription('')
         setComments('')
+        setPaidRows(null)
         setUserDate('') // ready for the next entry — back to today
         setSuccess(true)
         onSuccess()
@@ -156,18 +152,7 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
         <Segmented
           ariaLabel="Transaction type"
           value={type}
-          onChange={(next) => {
-            if (next === 'expense') {
-              setType('expense')
-              // Restore the previously selected expense purse if any
-              if (lastExpensePurse) setPurse(lastExpensePurse)
-            } else {
-              // Remember the current purse before forcing Main
-              if (purse && purse !== 'Main') setLastExpensePurse(purse)
-              setType('income')
-              setPurse('Main')
-            }
-          }}
+          onChange={(next) => setType(next === 'expense' ? 'expense' : 'income')}
           options={[
             { value: 'expense', label: 'Expense (debit)' },
             { value: 'income', label: 'Income (credit)' },
@@ -274,32 +259,20 @@ export function TransactionForm({ onSuccess, purses: externalPurses }: Transacti
           />
         </Field>
 
-        <Field
-          label={<>Purse {type === 'income' && <span className="normal-case tracking-normal text-parchment/65">(income always goes to Main)</span>}</>}
-          hint={type === 'income' ? 'All income is deposited into the Main purse. Use transfers to move funds to other purses.' : undefined}
-        >
-          <select
-            value={effectivePurse}
-            onChange={(e) => setPurse(e.target.value)}
-            disabled={type === 'income'}
-            className={cx(inputClass, type === 'income' && 'cursor-not-allowed opacity-60')}
-          >
-            {purses.map(p => (
-              <option key={p.id} value={p.name}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </Field>
+        {type === 'income' ? (
+          <p className="text-caption text-parchment/65">All income goes into your Main purse. Use a transfer to move it to another one.</p>
+        ) : purses.length > 0 && (
+          <PaidFrom purses={purses} total={amount} rows={rows} onChange={setPaidRows} />
+        )}
 
         <Button
           type="submit"
           variant="primary"
-          disabled={loading}
+          disabled={loading || purses.length === 0}
           data-cursor="Log it in the purse"
           className="w-full"
         >
-          {loading ? 'Adding...' : `Add to ${effectivePurse || 'Purse'}`}
+          {loading ? 'Adding...' : type === 'income' ? 'Add to Main' : 'Add expense'}
         </Button>
       </form>
     </Panel>

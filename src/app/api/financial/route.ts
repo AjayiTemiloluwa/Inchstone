@@ -32,14 +32,28 @@ export async function GET(req: Request) {
     const take = Math.min(Math.max(parseInt(sp.get('limit') || '0', 10) || 0, 0), 1000) || undefined
     const skip = Math.max(parseInt(sp.get('offset') || '0', 10) || 0, 0) || undefined
 
-    const [entries, totalCount] = await Promise.all([
+    const [entries, totalCount, splits] = await Promise.all([
       prisma.financialEntry.findMany({ where, orderBy: [{ entryDate: 'desc' }, { createdAt: 'desc' }], take, skip }),
       prisma.financialEntry.count({ where }),
+      prisma.financialEntry.groupBy({ by: ['groupId'], where: { AND: [where, { type: 'expense', groupId: { not: null } }] }, _count: { _all: true } }),
     ])
+    // totalCount pages through rows; transactionCount counts a split expense once.
+    const transactionCount = totalCount - splits.reduce((n, g) => n + g._count._all - 1, 0)
+
+    // An expense paid from several purses is one row per purse: give each row the full list, so a page
+    // (or a filter on one purse) can show the whole expense even when it only holds one of the parts.
+    const groupIds = [...new Set(entries.flatMap((e) => (e.type === 'expense' && e.groupId ? [e.groupId] : [])))]
+    const parts = groupIds.length
+      ? await prisma.financialEntry.findMany({ where: { userId, type: 'expense', groupId: { in: groupIds } }, select: { groupId: true, purse: true, amount: true }, orderBy: { amount: 'desc' } })
+      : []
+    const withSources = entries.map((e) => (e.type === 'expense' && e.groupId
+      ? { ...e, sources: parts.filter((p) => p.groupId === e.groupId).map(({ purse, amount }) => ({ purse, amount })) }
+      : e))
 
     // Totals and the category breakdown only count real income and spending; transfers and voided rows are not either.
     let totalIncome = 0, totalExpense = 0
     const categoryBreakdown: Record<string, { total: number; count: number; type: string }> = {}
+    const counted = new Set<string>() // a split expense is one entry, however many purses paid for it
     for (const e of entries) {
       if (e.voidedAt) continue
       if (e.type === 'income') totalIncome += e.amount
@@ -47,9 +61,10 @@ export async function GET(req: Request) {
       else continue
       const c = (categoryBreakdown[e.category] ??= { total: 0, count: 0, type: e.type })
       c.total += e.amount
-      c.count += 1
+      if (!e.groupId || !counted.has(e.groupId)) c.count += 1
+      if (e.groupId) counted.add(e.groupId)
     }
-    return NextResponse.json({ entries, totalIncome, totalExpense, totalCount, categoryBreakdown })
+    return NextResponse.json({ entries: withSources, totalIncome, totalExpense, totalCount, transactionCount, categoryBreakdown })
   } catch (error) {
     return fail(error)
   }
@@ -81,7 +96,7 @@ export async function PUT(req: Request) {
   }
 }
 
-/** Edit an entry: text in place; amount, date or purse by voiding the old row and writing a replacement. */
+/** Edit an entry: text in place; amount, date or the purses it was paid from by voiding the old row and writing a replacement. */
 export async function PATCH(req: Request) {
   try {
     const { userId } = await auth()
